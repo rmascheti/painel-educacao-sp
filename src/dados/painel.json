@@ -1,0 +1,130 @@
+{
+ "visao": {
+  "vagas": {
+   "livres": 40656,
+   "parteCreche": 48.2,
+   "regioes": 13,
+   "noLimite": [
+    {
+     "nome": "Creche",
+     "valor": 0
+    },
+    {
+     "nome": "Pré-escola",
+     "valor": 2
+    },
+    {
+     "nome": "Fundamental I",
+     "valor": 4
+    },
+    {
+     "nome": "Fundamental II",
+     "valor": 7
+    }
+   ]
+  },
+  "infra": {
+   "unidades": 1899,
+   "analisadas": 3611,
+   "etapas": [
+    {
+     "nome": "Creche",
+     "valor": 66.8
+    },
+    {
+     "nome": "Pré-escola",
+     "valor": 40.7
+    },
+    {
+     "nome": "Fundamental",
+     "valor": 17.5
+    }
+   ]
+  },
+  "orcamento": {
+   "entregue": [
+    {
+     "nome": "Custeio",
+     "valor": 79.5
+    },
+    {
+     "nome": "Pessoal",
+     "valor": 71.8
+    },
+    {
+     "nome": "Investimentos",
+     "valor": 9.1
+    }
+   ]
+  },
+  "medias": {
+   "fila": 1.6,
+   "espacos": 17.5
+  },
+  "regioes": [
+   {
+    "nome": "São Miguel",
+    "etapasNoLimite": [
+     "Pré-escola",
+     "Fundamental I",
+     "Fundamental II"
+    ],
+    "fila": 0.9,
+    "alertaFila": false,
+    "escolasComFalta": 7,
+    "escolas": 54,
+    "alertaEspacos": false,
+    "alertas": 3
+   },
+   {
+    "nome": "Campo Limpo",
+    "etapasNoLimite": [
+     "Pré-escola",
+     "Fundamental I"
+    ],
+    "fila": 2.1,
+    "alertaFila": true,
+    "escolasComFalta": 9,
+    "escolas": 66,
+    "alertaEspacos": false,
+    "alertas": 3
+   },
+   {
+    "nome": "Penha",
+    "etapasNoLimite": [
+     "Fundamental II"
+    ],
+    "fila": 2.4,
+    "alertaFila": true,
+    "escolasComFalta": 10,
+    "escolas": 42,
+    "alertaEspacos": true,
+    "alertas": 3
+   },
+   {
+    "nome": "Itaquera",
+    "etapasNoLimite": [
+     "Fundamental II"
+    ],
+    "fila": 1.7,
+    "alertaFila": true,
+    "escolasComFalta": 8,
+    "escolas": 34,
+    "alertaEspacos": true,
+    "alertas": 3
+   },
+   {
+    "nome": "Jaçanã/Tremembé",
+    "etapasNoLimite": [
+     "Fundamental II"
+    ],
+    "fila": 1.7,
+    "alertaFila": true,
+    "escolasComFalta": 8,
+    "escolas": 40,
+    "alertaEspacos": true,
+    "alertas": 3
+   }
+  ]
+ }
+}

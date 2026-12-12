@@ -1,0 +1,74 @@
+# Painel da rede municipal de ensino de São Paulo
+
+Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne vagas, infraestrutura das escolas e orçamento em uma leitura rápida por região, com dados abertos da Prefeitura de São Paulo.
+
+![Visão executiva do painel](docs/visao-executiva.png)
+
+## O que o painel responde
+
+1. Em quais etapas e regiões a oferta de vagas não acompanha a demanda?
+2. Quais regiões têm mais escolas sem espaços essenciais?
+3. O orçamento planejado está sendo executado?
+
+## Situação das telas
+
+| Tela | Situação |
+|---|---|
+| Visão executiva | Pronta |
+| Matrículas e vagas, Infraestrutura, Orçamento | Em desenvolvimento |
+| Servidores, Alimentação, Modelo e metodologia | Planejadas |
+
+## Tecnologias
+
+- **Interface:** React, TypeScript e Vite, sem biblioteca de gráficos: as barras são HTML e CSS.
+- **Dados:** Python e pandas, com modelo dimensional e testes de integridade. O resultado agregado é um JSON lido pelo painel, sem backend.
+- **Acessibilidade:** navegação por teclado, tooltips acessíveis e alertas que não dependem só da cor.
+
+## Como rodar
+
+Requer Node.js 22.12 ou mais recente.
+
+```bash
+npm install
+npm run dev       # desenvolvimento
+npm run build     # verifica os tipos e gera dist/
+npm run preview   # serve dist/ localmente
+```
+
+## Estrutura
+
+```text
+dados/            # coleta, modelo dimensional e agregação (Python)
+src/
+  App.tsx         # layout e navegação
+  paginas.ts      # lista de telas e ordem do menu
+  telas/          # uma tela por arquivo
+  componentes/    # menu, cartões e tooltip
+  dados/          # painel.json (gerado) e formatação
+  estilo.css      # cores, tipografia e responsividade
+```
+
+## Dados e critérios
+
+Fonte: [Portal de Dados Abertos da Prefeitura de São Paulo](https://dados.prefeitura.sp.gov.br).
+
+| Tema | Base | Referência |
+|---|---|---|
+| Vagas e matrículas | Perfil das turmas | jun/2026 |
+| Fila de creche | Demanda e matrículas por distrito | ago/2026 |
+| Espaços das escolas | Ambientes das unidades educacionais | set/2026 |
+| Orçamento | Execução orçamentária | até 19/11/2026 |
+
+Uma região recebe um alerta para:
+
+- cada etapa com 98% ou mais das vagas ocupadas;
+- fila de creche acima da média da cidade, em proporção a quem procura vaga;
+- parcela de escolas de ensino fundamental sem 2 ou mais de 5 espaços acima da média da cidade.
+
+**Limitações:** os limites são critérios deste projeto, não normas oficiais. A falta de um espaço indica ausência no cadastro, e não necessariamente na escola. Unidades com cadastro incompleto ficaram fora da análise.
+
+O painel já vem com os dados agregados. Para refazer a coleta e o tratamento, veja [`dados/`](dados/README.md).
+
+---
+
+Projeto independente de portfólio, sem vínculo com a Prefeitura de São Paulo.

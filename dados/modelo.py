@@ -1,0 +1,293 @@
+"""Gera o modelo dimensional a partir dos arquivos baixados em dados/bruto/.
+
+Saída: dados/saida/*.csv (UTF-8, separador vírgula) + _validacao.json
+Uso:   python -I dados/modelo.py   (depois de coletar.py)
+
+Tabelas e regras de uso: dados/README.md. O script aborta se algum teste de integridade ou de conciliação falhar.
+"""
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+import pandas as pd
+
+PASTA = Path(__file__).resolve().parent
+BRUTO = PASTA / "bruto"
+SAIDA = PASTA / "saida"
+
+TURMAS = [
+    "perfil_das_turmas_122024.csv",
+    "perfil_das_turmas_122025.csv",
+    "perfil-das-turmas_062026.csv",
+]
+DEMANDA = {
+    "2024-12-31": "publicacao-demanda-e-matriculas-dez-2024.csv",
+    "2025-12-31": "publicacao-demanda-e-matriculas-dez-2025-.csv",
+    "2026-08-31": "publicacao-demanda-e-matricula-ago-2026.csv",
+}
+CADASTRO = "escolas122025.csv"
+AMBIENTES = "ambientes_set26.csv"
+ORCAMENTO = "basedadosexecucaoconsolidados_2026.csv"
+ORCAMENTO_CONFERENCIA = {
+    2024: "basedadosexecucao_1224-1.csv",
+    2025: "basedadosexecucao_1225.csv",
+    2026: "basedadosexecucao_2026.csv",
+}
+ORGAO_SME = "16"
+ANO_INICIAL_ORCAMENTO = 2018
+
+# id, etapa, macroetapa (elo com o orçamento), regular (conta aluno uma única vez), ordem
+ETAPAS = [
+    ("CRECHE", "Creche", "Educação Infantil", True, 1),
+    ("PRE", "Pré-escola", "Educação Infantil", True, 2),
+    ("FUND1", "Fundamental I", "Ensino Fundamental", True, 3),
+    ("FUND2", "Fundamental II", "Ensino Fundamental", True, 4),
+    ("MEDIO", "Ensino Médio", "Ensino Médio", True, 5),
+    ("EJA", "EJA", "Educação de Jovens e Adultos", True, 6),
+    ("ESPEC", "Educação Especial (EMEBS)", "Educação Especial", True, 7),
+    ("CONVEE", "Educação Especial conveniada", "Educação Especial", False, 8),
+    ("EDPROF", "Educação Profissional", "Ensino Profissional", False, 9),
+    ("MOVA", "MOVA (alfabetização)", "Educação de Jovens e Adultos", False, 10),
+    ("COMPL", "Atividades complementares", "Não se aplica", False, 11),
+]
+COMPLEMENTARES = {
+    "ATCOMP", "CELP", "CMCT", "PAEE C", "PAEE COLAB", "PAP", "PAP CO", "PAP COLAB", "REC", "SRM",
+}
+DRE = {
+    "BT": "Butantã", "CL": "Campo Limpo", "CS": "Capela do Socorro",
+    "FB": "Freguesia/Brasilândia", "G": "Guaianases", "IP": "Ipiranga", "IQ": "Itaquera",
+    "JT": "Jaçanã/Tremembé", "MP": "São Miguel", "PE": "Penha", "PJ": "Pirituba",
+    "SA": "Santo Amaro", "SM": "São Mateus",
+}
+# espaço analisado -> descrições aceitas no cadastro de ambientes
+ESPACOS = {
+    "Sanitário acessível": ["SANITARIO PARA DEFICIENTES"],
+    "Parque infantil": ["PARQUE INFANTIL", "PLAY GROUND"],
+    "Refeitório": ["REFEITORIO"],
+    "Brinquedoteca": ["BRINQUEDOTECA"],
+    "Quadra": ["QUADRA COBERTA", "QUADRA DESCOBERTA", "GINASIO DE ESPORTES"],
+    "Sala de leitura": ["SALA DE LEITURA", "BIBLIOTECA"],
+    "Lab. de informática": ["LABORATORIO DE INFORMATICA"],
+    "Lab. de ciências": ["LABORATORIO DE CIENCIAS"],
+}
+REDE = {"DIR": "Direta", "CON": "Parceira", "PAR": "Particular"}
+VALORES = {
+    "Vl_Orcado_Ano": "vl_orcado_inicial",
+    "Vl_Orcado_Atualizado": "vl_orcado_atualizado",
+    "Vl_CongeladoLiquido": "vl_congelado",
+    "Vl_EmpenhadoLiquido": "vl_empenhado",
+    "Vl_Liquidado": "vl_liquidado",
+    "Vl_Pago": "vl_pago",
+}
+
+testes: list[dict] = []
+
+
+def testar(nome: str, ok: bool, detalhe: object = "") -> None:
+    testes.append({"teste": nome, "ok": bool(ok), "detalhe": str(detalhe)})
+    print(f"[{'OK' if ok else 'FALHA'}] {nome} {detalhe}")
+
+
+def ler(caminho: Path, **kw) -> pd.DataFrame:
+    for enc in ("utf-8-sig", "cp1252", "latin-1"):
+        try:
+            return pd.read_csv(caminho, sep=";", encoding=enc, dtype=str, **kw)
+        except UnicodeDecodeError:
+            continue
+    raise ValueError(f"encoding não reconhecido: {caminho}")
+
+
+def chave(texto: object) -> str:
+    """Maiúsculas, sem acento e sem espaços sobrando."""
+    s = unicodedata.normalize("NFKD", str(texto)).encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", s).strip().upper()
+
+
+def numero_br(s: pd.Series) -> pd.Series:
+    """'1.234,56' -> 1234.56. Falha se houver texto não numérico."""
+    return pd.to_numeric(s.str.strip().str.replace(".", "", regex=False).str.replace(",", ".", regex=False))
+
+
+def classificar_etapa(etapa: str, serie: str) -> str:
+    etapa = etapa.strip()
+    if etapa == "FUND":
+        ano = re.search(r"(\d)\.ANO", serie)
+        if not ano:
+            raise ValueError(f"série do fundamental não reconhecida: {serie}")
+        return "FUND1" if int(ano.group(1)) <= 5 else "FUND2"
+    if etapa in COMPLEMENTARES:
+        return "COMPL"
+    if etapa in {e[0] for e in ETAPAS}:
+        return etapa
+    raise ValueError(f"etapa não mapeada: {etapa}")
+
+
+def carregar_turmas() -> pd.DataFrame:
+    partes = []
+    for nome in TURMAS:
+        t = ler(BRUTO / "escolas_matriculas" / nome)
+        t.columns = [c.strip() for c in t.columns]
+        partes.append(pd.DataFrame({
+            "data_ref": pd.to_datetime(t["Data-base"], format="%d/%m/%Y").dt.strftime("%Y-%m-%d"),
+            "id_turma": pd.to_numeric(t["CD_TURMA"]),
+            "id_escola": pd.to_numeric(t["CD_UNIDADE_EDUCACAO"]),
+            "id_etapa": [classificar_etapa(e, s) for e, s in zip(t["Etapa"], t["DESCSERV"])],
+            "serie": t["DESCSERV"].str.strip(),
+            "turno": t["DESCTURNO"].str.strip(),
+            "vagas": pd.to_numeric(t["VAGAS_OFERECIDAS"]),
+            "matriculas": pd.to_numeric(t["MATRICULADOS"]),
+            "_distrito": t["DISTRITO"].map(chave),
+            "_dre": t["DRE"].map(chave),
+            "_rede": t["REDE"].str.strip(),
+            "_tipo": t["TIPO_ESCOLA"].str.strip(),
+            "_nome": t["NOME_ESCOLA"].str.strip(),
+            "_inep": t["CD_INEP_ESCOLA"].str.strip(),
+        }))
+    return pd.concat(partes, ignore_index=True)
+
+
+def carregar_demanda() -> pd.DataFrame:
+    matriculas = {1: "CRECHE", 2: "PRE", 3: "FUND1", 4: "FUND2"}
+    partes = []
+    for data, nome in DEMANDA.items():
+        d = ler(BRUTO / "escolas_matriculas" / nome, header=None, skiprows=2)
+        d = d[d[1].notna()].copy()
+        d["distrito"] = d[0].map(chave)
+        nums = list(range(1, 23))
+        d[nums] = d[nums].apply(numero_br).fillna(0).astype(int)
+        total, d = d[d.distrito == "TOTAL"], d[d.distrito != "TOTAL"]
+        testar(f"demanda {data}: soma dos distritos = linha TOTAL",
+               len(total) == 1 and (d[nums].sum() == total[nums].iloc[0]).all())
+        for col, etapa in matriculas.items():
+            x = pd.DataFrame({"data_ref": data, "distrito": d.distrito, "id_etapa": etapa,
+                              "matriculas": d[col]})
+            # colunas 11-14 creche; 15-18 pré; 19 e 20 fundamental (sem detalhamento)
+            base = {"CRECHE": 11, "PRE": 15}.get(etapa)
+            x["fila_ate_30_dias"] = d[base] if base else pd.NA
+            x["fila_mais_30_dias"] = d[base + 1] if base else pd.NA
+            x["fila_unidade_especifica"] = d[base + 2] if base else pd.NA
+            x["fila_total"] = d[base + 3] if base else d[{"FUND1": 19, "FUND2": 20}[etapa]]
+            partes.append(x)
+    return pd.concat(partes, ignore_index=True)
+
+
+def montar_escola(turmas: pd.DataFrame) -> pd.DataFrame:
+    """Uma linha por escola com turma em algum retrato; atributos do retrato mais recente."""
+    e = turmas.sort_values("data_ref").drop_duplicates("id_escola", keep="last")
+    e = e[["id_escola", "_nome", "_tipo", "_rede", "_dre", "_distrito", "_inep"]]
+    e.columns = ["id_escola", "nome", "tipo", "rede", "dre", "distrito", "cod_inep"]
+    por_nome = {chave(v): v for v in DRE.values()}
+    e["dre"] = e.dre.map(lambda d: DRE.get(d) or por_nome.get(d))
+    e["rede"] = e.rede.map(REDE)
+    c = ler(BRUTO / "escolas_matriculas" / CADASTRO)
+    c = pd.DataFrame({
+        "id_escola": pd.to_numeric(c["CODESC"]),
+        "subprefeitura": c["SUBPREF"].str.strip(),
+        "latitude": pd.to_numeric(c["LATITUDE"], errors="coerce") / 1e6,
+        "longitude": pd.to_numeric(c["LONGITUDE"], errors="coerce") / 1e6,
+    })
+    fora = ~(c.latitude.between(-24.1, -23.3) & c.longitude.between(-46.9, -46.3))
+    c.loc[fora, ["latitude", "longitude"]] = float("nan")
+    e = e.merge(c, on="id_escola", how="left", validate="1:1", indicator=True)
+    e["no_cadastro"] = e.pop("_merge") == "both"
+    return e.sort_values("id_escola")
+
+
+def carregar_orcamento() -> pd.DataFrame:
+    o = ler(BRUTO / "orcamento" / ORCAMENTO)
+    o = o[(o.Cd_Orgao.str.strip() == ORGAO_SME)
+          & (pd.to_numeric(o.Cd_AnoExecucao) >= ANO_INICIAL_ORCAMENTO)].copy()
+    o["ano"] = pd.to_numeric(o.Cd_AnoExecucao)
+    for origem, destino in VALORES.items():
+        o[destino] = numero_br(o[origem])
+    for ano, nome in ORCAMENTO_CONFERENCIA.items():
+        c = ler(BRUTO / "orcamento" / nome)
+        c = c[c.Cd_Orgao.str.strip() == ORGAO_SME]
+        dif = max(abs(numero_br(c[k]).sum() - o.loc[o.ano == ano, v].sum()) for k, v in VALORES.items())
+        testar(f"orçamento {ano}: consolidado = arquivo anual", dif < 0.01, f"dif. máx. R$ {dif:.2f}")
+    return o
+
+
+def carregar_ambientes(escolas: pd.Series) -> pd.DataFrame:
+    """Uma linha por escola e tipo de ambiente; `espaco` só nos tipos analisados no painel."""
+    a = ler(BRUTO / "escolas_matriculas" / AMBIENTES)
+    a = pd.DataFrame({"id_escola": pd.to_numeric(a["CODLOC"]), "ambiente": a["DESCAMB"].str.strip()})
+    a = a[a.id_escola.isin(escolas)].drop_duplicates().sort_values(["id_escola", "ambiente"])
+    a["espaco"] = a.ambiente.map({d: e for e, ds in ESPACOS.items() for d in ds})
+    return a
+
+
+def main() -> None:
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    turmas, demanda = carregar_turmas(), carregar_demanda()
+
+    dim_etapa = pd.DataFrame(ETAPAS, columns=["id_etapa", "etapa", "macroetapa", "regular", "ordem"])
+    dim_escola = montar_escola(turmas)
+    distritos = sorted(set(demanda.distrito))
+    dim_distrito = pd.DataFrame({"id_distrito": range(1, len(distritos) + 1), "distrito": distritos})
+    centro = dim_escola.groupby("distrito")[["latitude", "longitude"]].mean().round(6)
+    dim_distrito = dim_distrito.merge(centro, left_on="distrito", right_index=True, how="left")
+    id_distrito = dim_distrito.set_index("distrito").id_distrito
+    dim_escola["id_distrito"] = dim_escola.pop("distrito").map(id_distrito)
+
+    fato_turma = turmas[[c for c in turmas if not c.startswith("_")]]
+    demanda["id_distrito"] = demanda.pop("distrito").map(id_distrito)
+    fato_demanda = demanda[["data_ref", "id_distrito", "id_etapa", "matriculas", "fila_ate_30_dias",
+                            "fila_mais_30_dias", "fila_unidade_especifica", "fila_total"]]
+
+    orc = carregar_orcamento()
+    atributos = {"Ds_Grupo": "grupo_despesa", "Ds_Programa": "programa", "Ds_SubFuncao": "subfuncao",
+                 "ProjAtiv_Descricao": "projeto_atividade", "Ds_Unidade": "unidade_orcamentaria"}
+    orc = orc.rename(columns=atributos)
+    nomes = list(atributos.values())
+    orc[nomes] = orc[nomes].apply(lambda s: s.str.strip())
+    dim_class = orc[nomes].drop_duplicates().sort_values(nomes).reset_index(drop=True)
+    dim_class.insert(0, "id_classificacao", dim_class.index + 1)
+    macro = set(dim_etapa.macroetapa)
+    dim_class["macroetapa"] = dim_class.subfuncao.where(dim_class.subfuncao.isin(macro), "Não se aplica")
+    medidas = list(VALORES.values())
+    fato_orc = (orc.merge(dim_class, on=nomes, validate="m:1")
+                .groupby(["ano", "id_classificacao"], as_index=False)[medidas].sum().round(2))
+
+    datas = sorted(set(fato_turma.data_ref) | set(fato_demanda.data_ref))
+    dim_tempo = pd.DataFrame({"data_ref": datas})
+    dim_tempo["ano"] = dim_tempo.data_ref.str[:4].astype(int)
+    dim_tempo["mes"] = dim_tempo.data_ref.str[5:7].astype(int)
+    dim_tempo["fechamento_ano"] = dim_tempo.mes == 12
+
+    fato_amb = carregar_ambientes(dim_escola.id_escola)
+
+    # integridade
+    testar("fato_turma: turma única por data", not fato_turma.duplicated(["data_ref", "id_turma"]).any(), len(fato_turma))
+    testar("fato_demanda: chave única", not fato_demanda.duplicated(["data_ref", "id_distrito", "id_etapa"]).any(), len(fato_demanda))
+    testar("96 distritos, todos com coordenada", len(dim_distrito) == 96 and dim_distrito.notna().all().all())
+    testar("dim_escola sem rede/DRE/distrito nulos", dim_escola[["rede", "dre", "id_distrito"]].notna().all().all(), len(dim_escola))
+    testar("fato_turma: medidas sem nulos ou negativos", fato_turma[["vagas", "matriculas"]].ge(0).all().all())
+    testar("fato_orcamento conserva o total", (fato_orc[medidas].sum() - orc[medidas].sum()).abs().max() < 1, len(fato_orc))
+    testar("fato_ambiente: chave única", not fato_amb.duplicated(["id_escola", "ambiente"]).any(), len(fato_amb))
+    testar("fato_ambiente: todos os espaços analisados existem na base", set(fato_amb.espaco.dropna()) == set(ESPACOS))
+    # conciliação entre fontes independentes
+    a = fato_turma.groupby(["data_ref", "id_etapa"]).matriculas.sum()
+    b = fato_demanda.groupby(["data_ref", "id_etapa"]).matriculas.sum()
+    for dt_turma, dt_dem in (("2024-12-31", "2024-12-31"), ("2025-12-18", "2025-12-31")):
+        for et in ("CRECHE", "PRE", "FUND1", "FUND2"):
+            x, y = int(a[dt_turma, et]), int(b[dt_dem, et])
+            testar(f"matrículas {et} {dt_dem[:7]}: turmas × demanda (tol. 0,5%)", abs(x - y) / y <= 0.005, f"{x} × {y}")
+
+    tabelas = {"dim_tempo": dim_tempo, "dim_etapa": dim_etapa, "dim_distrito": dim_distrito,
+               "dim_escola": dim_escola, "dim_classificacao": dim_class, "fato_turma": fato_turma,
+               "fato_demanda": fato_demanda, "fato_orcamento": fato_orc, "fato_ambiente": fato_amb}
+    falhas = [t for t in testes if not t["ok"]]
+    (SAIDA / "_validacao.json").write_text(json.dumps(testes, ensure_ascii=False, indent=2), encoding="utf-8")
+    if falhas:
+        raise SystemExit(f"{len(falhas)} teste(s) falharam; tabelas não foram gravadas.")
+    for nome, df in tabelas.items():
+        df.to_csv(SAIDA / f"{nome}.csv", index=False, encoding="utf-8")
+        print(f"{nome:18} {len(df):>8} linhas")
+
+
+if __name__ == "__main__":
+    main()

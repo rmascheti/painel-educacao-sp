@@ -1,0 +1,14 @@
+node_modules/
+dist/
+
+# dados baixados e tabelas geradas
+/dados/bruto
+/dados/saida
+__pycache__/
+.venv/
+
+*.local
+.env*
+.vercel/
+.DS_Store
+*.log
