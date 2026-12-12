@@ -1,7 +1,7 @@
 """Agrega o modelo dimensional no JSON consumido pelo painel React.
 
 Saída: src/dados/painel.json (indicadores) escolas.json (vagas por escola) e
-       espacos.json (espaços que faltam em cada escola)
+       espacos.json (espaços que faltam em cada escola) e professores.json (por escola)
 Uso:   python -I dados/agregar.py   (depois de modelo.py)
 
 Os critérios dos indicadores estão no README.md do projeto.
@@ -260,26 +260,39 @@ def orcamento(t: dict[str, pd.DataFrame]) -> dict:
             "matriculas": {m: int(mat[depois][m] - mat[antes][m]) for m in mat.index}}
 
 
-def servidores(t: dict[str, pd.DataFrame]) -> dict:
-    """Cargos efetivos de professor e parcela com 60 anos ou mais."""
+MAX_OCULTO = 2
+
+
+def servidores(t: dict[str, pd.DataFrame]) -> tuple[dict, list]:
+    """Cargos efetivos de professor e parcela com 60 anos ou mais.
+
+    Por escola, de 0 a MAX_OCULTO professores com 60+ viram None, para não indicar a idade de ninguém.
+    """
     s = t["fato_servidor"]
     s = s[s.cargo.fillna("").str.startswith("PROF.") & (s.vinculo == "EFETIVO")]
-    velho = s.faixa_idade == "60 ou mais"
 
     def parcela(df: pd.DataFrame) -> dict:
-        n, v = int(df.cargos.sum()), int(df.cargos[velho.reindex(df.index)].sum())
+        n, v = int(df.cargos.sum()), int(df.cargos[df.faixa_idade == "60 ou mais"].sum())
         return {"total": n, "com60": v, "valor": pct(v, n)}
 
     hoje = s[s.data_ref == s.data_ref.max()]
     area = hoje.cargo.map(AREAS)
+    na_escola = hoje.dropna(subset="id_escola").merge(
+        t["dim_escola"][["id_escola", "nome", "tipo", "id_distrito"]], on="id_escola", validate="m:1")
+    distritos = [{"id": int(i), **parcela(g)} for i, g in na_escola.groupby("id_distrito")]
+    escolas = []
+    for (tipo, nome, distrito, _), g in na_escola.groupby(["tipo", "nome", "id_distrito", "id_escola"]):
+        p = parcela(g)
+        escolas.append([nome_escola(tipo, nome), int(distrito), p["total"], p["com60"] if p["com60"] > MAX_OCULTO else None])
     return {
         **parcela(hoje),
         "anos": [{"ano": int(d[:4]), **parcela(g)} for d, g in s.groupby("data_ref")],
         "regioes": [{"nome": d, **parcela(g)} for d, g in hoje.groupby("dre")],
+        "distritos": distritos,
         "areas": sorted(({"nome": a, **parcela(g)} for a, g in hoje.groupby(area)), key=lambda a: -a["valor"]),
         "idades": [{"nome": f, "total": int(n)} for f, n in hoje.groupby("faixa_idade").cargos.sum()
                    .reindex(["até 29", "30 a 39", "40 a 49", "50 a 59", "60 ou mais"]).items()],
-    }
+    }, escolas
 
 
 def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
@@ -300,7 +313,7 @@ def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
     }
 
 
-def gravar(nome: str, conteudo: dict, **kw) -> None:
+def gravar(nome: str, conteudo: dict | list, **kw) -> None:
     arquivo = SAIDA / nome
     arquivo.write_text(json.dumps(conteudo, ensure_ascii=False, allow_nan=False, **kw) + "\n", encoding="utf-8")
     print(f"{arquivo.relative_to(RAIZ)}: {arquivo.stat().st_size / 1024:.1f} KB")
@@ -310,10 +323,12 @@ def main() -> None:
     t = {p.stem: pd.read_csv(p) for p in MODELO.glob("*.csv")}
     vagas, escolas = matriculas_e_vagas(t)
     infra, sem_espaco = infraestrutura(t)
+    profs, professores = servidores(t)
     gravar("painel.json", {"visao": visao_executiva(t), "vagas": vagas, "infra": infra, "orcamento": orcamento(t),
-                           "servidores": servidores(t), "alimentacao": alimentacao(t)}, separators=(",", ":"))
+                           "servidores": profs, "alimentacao": alimentacao(t)}, separators=(",", ":"))
     gravar("escolas.json", escolas, separators=(",", ":"))
     gravar("espacos.json", sem_espaco, separators=(",", ":"))
+    gravar("professores.json", professores, separators=(",", ":"))
 
 
 if __name__ == "__main__":

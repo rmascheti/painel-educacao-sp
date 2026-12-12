@@ -37,9 +37,12 @@ export function FilaCreche() {
       <section className="cartao">
         <h2>
           Fila e vagas livres por região
-          <Dica sobre="Fila e vagas livres por região">
-            Fila em ago/26 e vagas em jun/26. As barras usam a mesma escala. As datas são diferentes: não subtraia uma da outra.
-          </Dica>
+          <Dica
+            sobre="Fila e vagas livres por região"
+            resumo="Crianças à espera e vagas livres, na mesma escala."
+            atencao="As datas são diferentes: não subtraia uma da outra."
+            dados="fila de ago/26; vagas de jun/26"
+          />
         </h2>
         <div className="rolavel">
           <table className="barras">
@@ -61,9 +64,12 @@ export function FilaCreche() {
       <section className="cartao">
         <h2>
           Onde a fila é maior que as vagas livres
-          <Dica sobre="Onde a fila é maior que as vagas livres">
-            Fila em ago/26 e vagas em jun/26. Clique em um distrito para ver as creches e onde há vaga.
-          </Dica>
+          <Dica
+            sobre="Onde a fila é maior que as vagas livres"
+            resumo="Distritos onde há mais crianças na fila do que vagas livres."
+            nota="Clique em um distrito para ver as creches com vaga."
+            dados="fila de ago/26; vagas de jun/26"
+          />
         </h2>
         <div className="lado">
           <div>

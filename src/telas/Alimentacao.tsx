@@ -22,10 +22,12 @@ export function Alimentacao() {
         <section className="cartao">
           <h2>
             Refeições por dia letivo em 2025
-            <Dica sobre="Refeições por dia letivo">
-              Em milhões: refeições e lanches do mês divididos pelos dias letivos. Dezembro ficou fora porque a rede parceira informou só 10 dias.<br />
-              Anos anteriores usam outra forma de contagem e não são comparáveis.
-            </Dica>
+            <Dica
+              sobre="Refeições por dia letivo"
+              resumo="Refeições e lanches do mês divididos pelos dias letivos."
+              atencao="Anos anteriores usam outra contagem e não são comparáveis."
+              nota="Dezembro ficou fora: a rede parceira informou só 10 dias."
+            />
           </h2>
           <p className="apoio">Em milhões</p>
           <Colunas titulo="Milhões de refeições por dia letivo" itens={a.meses.map((m) => ({ nome: MESES[m.mes - 1], valor: m.porDia, rotulo: numero(m.porDia / 1e6, 1) }))} />
@@ -33,9 +35,11 @@ export function Alimentacao() {
         <section className="cartao">
           <h2>
             Onde as refeições são servidas
-            <Dica sobre="Onde as refeições são servidas">
-              Parte das refeições de 2025. Na creche, a criança faz várias refeições por dia, o que aumenta o total. "Fundamental e outras" inclui EMEF, EMEFM, CIEJA, EMEBS e CMCT.
-            </Dica>
+            <Dica
+              sobre="Onde as refeições são servidas"
+              resumo="Parte das refeições de 2025 em cada tipo de unidade."
+              itens={[{ termo: "Creches", texto: "cada criança faz várias refeições por dia" }, { termo: "Fundamental e outras", texto: "EMEF, EMEFM, CIEJA, EMEBS e CMCT" }]}
+            />
           </h2>
           <BarrasHorizontais maximo={60} itens={a.tipos.map((t) => { const v = (t.total / a.total) * 100; return { nome: t.nome, valor: v, rotulo: v < 1 ? `${porcento(v, 1)}` : porcento(v) }; })} />
         </section>
@@ -43,9 +47,12 @@ export function Alimentacao() {
       <section className="cartao">
         <h2>
           Gasto com alimentação por ano
-          <Dica sobre="Gasto com alimentação por ano">
-            Valor entregue (liquidado) em alimentação escolar e no programa Leve Leite, em milhões de reais, sem correção pela inflação. 2026 vai até 19/11.
-          </Dica>
+          <Dica
+            sobre="Gasto com alimentação por ano"
+            resumo="Valor entregue em merenda e no programa Leve Leite."
+            atencao="Sem correção pela inflação. 2026 ainda não fechou."
+            dados="até 19/11/2026"
+          />
         </h2>
         <p className="apoio">Em milhões de reais. 2026 até 19/11</p>
         <Colunas titulo="Gasto com alimentação por ano, em milhões de reais" itens={a.gastos.map((g) => ({ nome: String(g.ano), valor: g.merenda + g.leite, rotulo: numero(g.merenda + g.leite), parcial: g.ano === 2026 }))} />

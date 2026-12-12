@@ -14,4 +14,6 @@ export const LEGENDA_OCUPACAO = ["Com sobra", "Adequado", "No limite"].map((nome
   nome, cores: FAIXAS.filter((f) => f.situacao === nome).map((f) => f.cor as string),
 }));
 
-export const TEXTO_FAIXAS = "No limite: 98% ou mais das vagas ocupadas. Adequado: 95% a 97,9%. Com sobra: menos de 95%.";
+const LIMITES: Record<string, string> = { "Com sobra": "menos de 95%", Adequado: "95% a 97,9%", "No limite": "98% ou mais" };
+/** Faixas explicadas no tooltip, da mais cheia à com mais sobra. */
+export const FAIXAS_EXPLICADAS = LEGENDA_OCUPACAO.map((l) => ({ termo: l.nome, texto: LIMITES[l.nome], cores: l.cores })).reverse();

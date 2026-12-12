@@ -24,10 +24,13 @@ export function Infraestrutura({ aba }: { aba?: string }) {
           ]} />
           <h2 className="parte">
             Unidades sem cada espaço
-            <Dica sobre="Unidades sem cada espaço">
-              Porcentagem de unidades sem registro do espaço em set/26. O espaço pode existir e não estar no cadastro.<br />
-              Uma unidade com creche e pré-escola aparece nas duas etapas.
-            </Dica>
+            <Dica
+              sobre="Unidades sem cada espaço"
+              resumo="Parte das unidades sem registro de cada espaço."
+              atencao="O espaço pode existir e não estar no cadastro."
+              nota="Unidades com creche e pré-escola contam nas duas."
+              dados="set/26"
+            />
           </h2>
           <div className="temas">
             {infra.etapas.map((e, k) => {

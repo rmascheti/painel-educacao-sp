@@ -17,9 +17,12 @@ export function EscolasSemEspaco({ etapa, espacos, indice, regiao, limpar }: Pro
       <div className="cabeca">
         <h2>
           Escolas sem {espacos[indice].toLowerCase()}, das maiores para as menores
-          <Dica sobre="Escolas sem o espaço">
-            Tamanho: alunos da etapa em jun/26. Cadastro de ambientes de set/26. Confirme com a escola antes de decidir: o espaço pode existir e não estar registrado.
-          </Dica>
+          <Dica
+            sobre="Escolas sem o espaço"
+            resumo="Escolas ordenadas pelo número de alunos da etapa."
+            atencao="Confirme com a escola antes de decidir: o espaço pode existir e não estar no cadastro."
+            dados="espaços de set/26; alunos de jun/26"
+          />
         </h2>
         {regiao && <button type="button" className="botao" onClick={limpar}>{regiao} ✕<span className="so-leitor"> remover filtro</span></button>}
       </div>

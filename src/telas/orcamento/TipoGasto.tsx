@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BarraOrcamento, LEGENDA_ORCAMENTO } from "../../componentes/BarraOrcamento";
+import { BarraOrcamento, LEGENDA_ORCAMENTO, SITUACOES_EXPLICADAS } from "../../componentes/BarraOrcamento";
 import { Colunas } from "../../componentes/Colunas";
 import { Dica } from "../../componentes/Dica";
 import { Escolha } from "../../componentes/Escolha";
@@ -30,10 +30,13 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
         <div className="cabeca">
           <h2>
             Situação dos maiores gastos
-            <Dica sobre="Situação dos maiores gastos">
-              Até 8 projetos, do maior para o menor. O comprimento da barra é o valor previsto.<br />
-              Entregue: serviço feito e conferido. Congelado: bloqueado pela Prefeitura.<br />Dados até 19/11/2026. Passe o mouse na barra para ver os valores.
-            </Dica>
+            <Dica
+              sobre="Situação dos maiores gastos"
+              resumo="Até 8 projetos. Quanto maior a barra, maior o valor previsto."
+              itens={SITUACOES_EXPLICADAS}
+              nota="Passe o mouse na barra para ver os valores."
+              dados="até 19/11/2026"
+            />
           </h2>
           <Escolha rotulo="Etapa" opcoes={opcoes} valor={etapa} aoMudar={setEtapa} />
         </div>
@@ -56,7 +59,11 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
         <section className="cartao">
           <h2>
             Entregue em cada ano
-            <Dica sobre="Entregue em cada ano">Parte do valor previsto que foi entregue. 2026 ainda não fechou e vai até 19/11: não compare com os anos anteriores.</Dica>
+            <Dica
+              sobre="Entregue em cada ano"
+              resumo="Parte do valor previsto que foi entregue."
+              atencao="2026 ainda não fechou: não compare com os anos anteriores."
+            />
           </h2>
           <p className="apoio">2026 até 19/11</p>
           <Colunas titulo="Porcentagem entregue por ano" maximo={100} itens={grupo.anos.map((a) => ({ nome: String(a.ano), valor: a.valor, rotulo: porcento(a.valor), destaque: a.ano === 2026 && grupo.nome === "Investimentos", parcial: a.ano === 2026 }))} />
@@ -64,9 +71,13 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
         <section className="cartao">
           <h2>
             Mudança no previsto de 2026
-            <Dica sobre="Mudança no previsto de 2026">
-              Inicial: previsto no começo do ano. Atual: previsto em 19/11/2026. Matrículas de dez/24 a dez/25.<br />Os dois números lado a lado não provam que um causou o outro.
-            </Dica>
+            <Dica
+              sobre="Mudança no previsto de 2026"
+              resumo="Como o valor previsto mudou durante o ano."
+              itens={[{ termo: "Inicial", texto: "previsto no começo de 2026" }, { termo: "Atual", texto: "previsto em 19/11/2026" }]}
+              atencao="Orçamento e matrículas lado a lado não provam que um causou o outro."
+              dados="matrículas de dez/24 a dez/25"
+            />
           </h2>
           {grupo.etapas.map((e) => {
             const v = (e.atual / e.inicial - 1) * 100;

@@ -4,7 +4,7 @@ import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
 import { MapaRegioes } from "../../componentes/MapaRegioes";
 import { dados, numero, porcento } from "../../dados";
-import { TEXTO_TONS } from "../../dados/comparacao";
+import { tonsExplicados } from "../../dados/comparacao";
 import { EscolasSemEspaco } from "./EscolasSemEspaco";
 
 type Etapa = (typeof dados.infra.etapas)[number];
@@ -26,9 +26,13 @@ export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
         <div className="cabeca">
           <h2>
             Unidades sem o espaço, por região
-            <Dica sobre="Unidades sem o espaço, por região">
-              {TEXTO_TONS}<br />Cadastro de ambientes de set/26.<br />Clique em uma região para filtrar a lista de escolas, no fim da página.
-            </Dica>
+            <Dica
+              sobre="Unidades sem o espaço, por região"
+              resumo="Parte das unidades de cada região sem o espaço."
+              itens={tonsExplicados(porcento(media, 1))}
+              nota="Clique em uma região para filtrar as escolas."
+              dados="set/26"
+            />
           </h2>
           <Escolha rotulo="Espaço" opcoes={nomes} valor={espaco.nome} aoMudar={(v) => setIndice(nomes.indexOf(v))} />
         </div>

@@ -5,7 +5,7 @@ import { Legenda } from "../../componentes/Legenda";
 import { ListaEscolas } from "../../componentes/ListaEscolas";
 import { contornoDistrito, contornoRegiao, Mapa, type Area } from "../../componentes/Mapa";
 import { dados, numero, porcento } from "../../dados";
-import { faixa, LEGENDA_OCUPACAO, TEXTO_FAIXAS } from "../../dados/ocupacao";
+import { faixa, LEGENDA_OCUPACAO, FAIXAS_EXPLICADAS } from "../../dados/ocupacao";
 
 type Etapa = (typeof dados.vagas.etapas)[number];
 const DISTRITOS = dados.vagas.distritos as Record<string, { nome: string; dre: string }>;
@@ -42,9 +42,13 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
     <section className="cartao">
       <h2>
         Ocupação por região: {etapa.nome}
-        <Dica sobre="Ocupação por região">
-          {TEXTO_FAIXAS}<br />Dados de jun/26.{etapa.id !== "CRECHE" && " Sem fila de espera registrada em ago/26."}<br />Clique em uma região para ver os distritos, e em um distrito para ver as escolas.
-        </Dica>
+        <Dica
+          sobre="Ocupação por região"
+          resumo="Quanto das vagas abertas está ocupado."
+          itens={FAIXAS_EXPLICADAS}
+          nota="Clique na região para ver distritos e escolas."
+          dados="jun/26"
+        />
       </h2>
       <div className="lado">
         <div>

@@ -236,19 +236,23 @@ def carregar_ambientes(escolas: pd.Series) -> pd.DataFrame:
     return a
 
 
-def carregar_servidores() -> pd.DataFrame:
-    """Cargos de servidores por data, DRE, cargo, vínculo e faixa de idade. Sem dados individuais.
+def carregar_servidores(escolas: pd.Series) -> pd.DataFrame:
+    """Cargos de servidores por data, DRE, escola, cargo, vínculo e faixa de idade. Sem dados individuais.
 
     Cada linha da fonte é um cargo: quem tem dois cargos aparece duas vezes. Lotações fora
     das 13 DREs (órgãos centrais e outros) ficam com a DRE vazia.
+    A escola só é identificável em 2025: nos arquivos anteriores o código da unidade veio
+    corrompido (3,38517E+14). Cargos fora de escola (DREs, coordenadorias) ficam sem escola.
     """
     partes = []
     for data, nome in SERVIDORES.items():
         s = ler(BRUTO / "escolas_matriculas" / nome)
         idade = pd.to_numeric(s["IDADE"])
         testar(f"servidores {data}: idades plausíveis", idade.between(16, 90).all(), f"{idade.min()} a {idade.max()}")
+        unidade = pd.to_numeric(s["CD_UNIDADE_ATUAL"], errors="coerce") if data >= "2025" else pd.Series(pd.NA, s.index)
         partes.append(pd.DataFrame({
-            "data_ref": data, "dre": s["SIGLA_ATUAL"].str.strip().map(DRE), "cargo": s["DC_CARGO_BASE"].str.strip(),
+            "data_ref": data, "dre": s["SIGLA_ATUAL"].str.strip().map(DRE),
+            "id_escola": unidade.where(unidade.isin(escolas.astype(int))).astype("Int64"), "cargo": s["DC_CARGO_BASE"].str.strip(),
             "vinculo": s["DC_SIT_FUNC"].str.strip(),
             "faixa_idade": pd.cut(idade, [0, 30, 40, 50, 60, 200], right=False,
                                   labels=["até 29", "30 a 39", "40 a 49", "50 a 59", "60 ou mais"]).astype(str),
@@ -257,6 +261,9 @@ def carregar_servidores() -> pd.DataFrame:
     chaves = list(s.columns)
     f = s.groupby(chaves, dropna=False).size().rename("cargos").reset_index()
     testar("fato_servidor conserva o total", f.cargos.sum() == len(s), len(s))
+    prof = f[(f.data_ref >= "2025") & (f.vinculo == "EFETIVO") & f.cargo.fillna("").str.startswith("PROF.")]
+    parte = prof.cargos[prof.id_escola.notna()].sum() / prof.cargos.sum()
+    testar("servidores 2025: 95% ou mais dos professores efetivos com escola", parte >= 0.95, f"{parte:.1%}")
     return f
 
 
@@ -316,7 +323,7 @@ def main() -> None:
     fato_orc = (orc.merge(dim_class, on=nomes, validate="m:1")
                 .groupby(["ano", "id_classificacao"], as_index=False)[medidas].sum().round(2))
 
-    fato_serv, fato_ref = carregar_servidores(), carregar_refeicoes()
+    fato_serv, fato_ref = carregar_servidores(dim_escola.id_escola), carregar_refeicoes()
     datas = sorted(set(fato_turma.data_ref) | set(fato_demanda.data_ref) | set(fato_serv.data_ref))
     dim_tempo = pd.DataFrame({"data_ref": datas})
     dim_tempo["ano"] = dim_tempo.data_ref.str[:4].astype(int)

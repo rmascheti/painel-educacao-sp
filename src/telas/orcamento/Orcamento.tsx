@@ -1,5 +1,5 @@
 import { Abas } from "../../componentes/Abas";
-import { BarraOrcamento, LEGENDA_ORCAMENTO } from "../../componentes/BarraOrcamento";
+import { BarraOrcamento, LEGENDA_ORCAMENTO, SITUACOES_EXPLICADAS } from "../../componentes/BarraOrcamento";
 import { Dica } from "../../componentes/Dica";
 import { Faixa } from "../../componentes/Faixa";
 import { Legenda } from "../../componentes/Legenda";
@@ -29,11 +29,13 @@ export function Orcamento({ aba }: { aba?: string }) {
             <div className="cabeca">
               <h2>
                 Quanto do orçamento virou entrega
-                <Dica sobre="Quanto do orçamento virou entrega">
-                  <b>Entregue:</b> serviço feito e conferido (liquidado).<br /><b>Contratado, a entregar:</b> comprometido e ainda não feito (empenhado).<br />
-                  <b>Congelado:</b> bloqueado pela Prefeitura.<br /><b>Ainda não usado:</b> livre. Em pessoal, inclui as folhas do fim do ano e o 13º.<br />
-                  O total inclui R$ 67 milhões de inversões financeiras, fora do gráfico.
-                </Dica>
+                <Dica
+                  sobre="Quanto do orçamento virou entrega"
+                  resumo="Em que situação está o dinheiro previsto para 2026."
+                  itens={SITUACOES_EXPLICADAS}
+                  atencao="Em pessoal, o que ainda não foi usado inclui as folhas do fim do ano e o 13º."
+                  nota="O total inclui R$ 67 mi de inversões financeiras, fora do gráfico."
+                />
               </h2>
               <p className="apoio">Até 19/11/2026</p>
             </div>

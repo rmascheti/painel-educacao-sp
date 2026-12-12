@@ -11,4 +11,8 @@ export function tom(valor: number, media: number) {
   return TONS.find((t) => razao < t.ate)!.cor;
 }
 export const TONS_COMPARACAO = TONS.map((t) => t.cor);
-export const TEXTO_TONS = "As cores comparam a região com a média da cidade: os dois tons claros ficam abaixo dela e os dois escuros, na média ou acima.";
+/** Tons explicados no tooltip, com o valor da média. */
+export const tonsExplicados = (media: string) => [
+  { termo: "Tons escuros", texto: `média da cidade (${media}) ou acima`, cores: TONS_COMPARACAO.slice(2) },
+  { termo: "Tons claros", texto: "abaixo da média", cores: TONS_COMPARACAO.slice(0, 2) },
+];

@@ -38,13 +38,16 @@ export function VisaoExecutiva() {
       <section className="cartao">
         <h2>
           Regiões com mais alertas
-          <Dica sobre="Regiões com mais alertas">
-            <b>Etapas no limite:</b> cada etapa com 98% ou mais das vagas ocupadas conta um alerta.<br />
-            <b>Crianças na fila:</b> parte de quem procura creche e ainda espera. Alerta acima da média da cidade ({porcento(medias.fila, 1)}).<br />
-            <b>Falta de espaços:</b> escolas de fundamental sem 2 ou mais de 5 espaços: sanitário acessível, quadra, sala de
-            leitura e laboratórios de informática e de ciências. Alerta acima da média da cidade ({porcento(medias.espacos, 1)}).<br />
-            A lista mostra as regiões com 3 ou mais alertas.
-          </Dica>
+          <Dica
+            sobre="Regiões com mais alertas"
+            resumo="Regiões com 3 ou mais alertas. Cada etapa no limite conta um."
+            itens={[
+              { termo: "Etapas no limite", texto: "98% ou mais das vagas ocupadas" },
+              { termo: "Crianças na fila", texto: `parte que espera creche acima da média da cidade (${porcento(medias.fila, 1)})` },
+              { termo: "Falta de espaços", texto: `parte das escolas de fundamental sem 2 ou mais espaços acima da média (${porcento(medias.espacos, 1)})` },
+            ]}
+            nota="Espaços: sanitário acessível, quadra, sala de leitura e laboratórios de informática e de ciências."
+          />
         </h2>
         <div className="rolavel">
           <table>

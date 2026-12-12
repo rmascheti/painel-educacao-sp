@@ -2,7 +2,7 @@ import { Dica } from "../../componentes/Dica";
 import { Legenda } from "../../componentes/Legenda";
 import { contornoRegiao, Mapa } from "../../componentes/Mapa";
 import { dados, numero, porcento, variacao } from "../../dados";
-import { faixa, LEGENDA_OCUPACAO, TEXTO_FAIXAS } from "../../dados/ocupacao";
+import { faixa, LEGENDA_OCUPACAO, FAIXAS_EXPLICADAS } from "../../dados/ocupacao";
 import { abaDaEtapa } from "./MatriculasVagas";
 
 export function TodasEtapas() {
@@ -10,10 +10,13 @@ export function TodasEtapas() {
     <section className="cartao">
       <h2>
         Ocupação das vagas por região, em cada etapa
-        <Dica sobre="Ocupação das vagas por região">
-          {TEXTO_FAIXAS}<br />Ocupação em jun/26; variação das matrículas de dez/24 a dez/25.<br />
-          Clique em um mapa para abrir a etapa.
-        </Dica>
+        <Dica
+          sobre="Ocupação das vagas por região"
+          resumo="Quanto das vagas abertas está ocupado."
+          itens={FAIXAS_EXPLICADAS}
+          nota="Clique em um mapa para abrir a etapa."
+          dados="ocupação de jun/26; matrículas de dez/24 a dez/25"
+        />
       </h2>
       <Legenda itens={LEGENDA_OCUPACAO} />
       <div className="quatro">

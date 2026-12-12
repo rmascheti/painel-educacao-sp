@@ -6,7 +6,7 @@ const L = 230, A = 62;
 const TABELAS: Tabela[] = [
   { id: "fato_ambiente", nome: "Ambientes", resumo: "tipo de espaço por escola", x: 0, y: 20 },
   { id: "fato_turma", nome: "Turmas", resumo: "vagas e matrículas", x: 0, y: 165 },
-  { id: "fato_servidor", nome: "Servidores", resumo: "cargos por DRE e idade", x: 0, y: 330 },
+  { id: "fato_servidor", nome: "Servidores", resumo: "cargos por escola e idade", x: 0, y: 330 },
   { id: "dim_distrito", nome: "Distrito", resumo: "96 distritos", x: 385, y: 0 },
   { id: "dim_escola", nome: "Escola", resumo: "nome, tipo, rede e DRE", x: 385, y: 115 },
   { id: "dim_etapa", nome: "Etapa", resumo: "creche, pré-escola, fundamental", x: 385, y: 230 },
@@ -16,10 +16,10 @@ const TABELAS: Tabela[] = [
   { id: "dim_classificacao", nome: "Classificação", resumo: "grupo, projeto e etapa", x: 770, y: 275 },
   { id: "fato_refeicao", nome: "Refeições", resumo: "por mês e tipo de unidade", x: 770, y: 385 },
 ];
-/** Ligações. `parcial`: por um atributo (DRE, ano ou etapa agrupada), e não pela chave. */
+/** Ligações. `parcial`: por um atributo (ano ou etapa agrupada), e não pela chave. */
 const LIGACOES: [de: string, para: string, parcial?: boolean][] = [
   ["fato_ambiente", "dim_escola"], ["fato_turma", "dim_escola"], ["fato_turma", "dim_etapa"], ["fato_turma", "dim_tempo"],
-  ["fato_servidor", "dim_tempo"], ["fato_servidor", "dim_escola", true], ["dim_escola", "dim_distrito"],
+  ["fato_servidor", "dim_tempo"], ["fato_servidor", "dim_escola"], ["dim_escola", "dim_distrito"],
   ["fato_demanda", "dim_distrito"], ["fato_demanda", "dim_etapa"], ["fato_demanda", "dim_tempo"],
   ["fato_orcamento", "dim_classificacao"], ["fato_orcamento", "dim_etapa", true], ["fato_orcamento", "dim_tempo", true],
   ["fato_refeicao", "dim_tempo", true],
@@ -105,7 +105,7 @@ export function Metodologia() {
           </ul>
         </section>
       </div>
-      <p className="apoio">O modelo só é publicado se passar em 28 verificações: chaves únicas, totais conservados e comparação entre fontes. Exemplo: as {numero(267826)} matrículas do Fundamental I em dez/25, contadas pelas turmas, diferem 0,1% das publicadas na base de demanda.</p>
+      <p className="apoio">O modelo só é publicado se passar em 29 verificações: chaves únicas, totais conservados e comparação entre fontes. Exemplo: as {numero(267826)} matrículas do Fundamental I em dez/25, contadas pelas turmas, diferem 0,1% das publicadas na base de demanda.</p>
     </>
   );
 }
