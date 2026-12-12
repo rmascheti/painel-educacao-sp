@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Menu } from "./componentes/Menu";
-import { PAGINAS, paginaDaUrl } from "./paginas";
+import { PAGINAS, rotaDaUrl } from "./paginas";
 
 export function App() {
-  const [pagina, setPagina] = useState(paginaDaUrl);
+  const [{ pagina, aba }, setRota] = useState(rotaDaUrl);
 
   useEffect(() => {
-    const mudar = () => { setPagina(paginaDaUrl()); scrollTo(0, 0); };
+    const mudar = () => { setRota(rotaDaUrl()); scrollTo(0, 0); };
     addEventListener("hashchange", mudar);
     return () => removeEventListener("hashchange", mudar);
   }, []);
@@ -17,8 +17,7 @@ export function App() {
     <div className="app">
       <Menu paginas={PAGINAS} atual={pagina.id} />
       <main>
-        <h1>{pagina.nome}</h1>
-        <pagina.Tela />
+        <pagina.Tela aba={aba} />
       </main>
     </div>
   );

@@ -1,6 +1,6 @@
 """Agrega o modelo dimensional no JSON consumido pelo painel React.
 
-Saída: src/dados/painel.json
+Saída: src/dados/painel.json (indicadores) e src/dados/escolas.json (vagas por escola)
 Uso:   python -I dados/agregar.py   (depois de modelo.py)
 
 Os critérios dos indicadores estão no README.md do projeto.
@@ -8,13 +8,14 @@ Os critérios dos indicadores estão no README.md do projeto.
 from __future__ import annotations
 
 import json
+import unicodedata
 from pathlib import Path
 
 import pandas as pd
 
 RAIZ = Path(__file__).resolve().parent.parent
 MODELO = RAIZ / "dados" / "saida"
-SAIDA = RAIZ / "src" / "dados" / "painel.json"
+SAIDA = RAIZ / "src" / "dados"
 
 ETAPAS = {"CRECHE": "Creche", "PRE": "Pré-escola", "FUND1": "Fundamental I", "FUND2": "Fundamental II"}
 LIMITE = 98.0  # % de ocupação a partir da qual a etapa está "no limite"
@@ -27,6 +28,33 @@ INFRA = [("Creche", ["CRECHE"], INFANTIL), ("Pré-escola", ["PRE"], INFANTIL),
          ("Fundamental", ["FUND1", "FUND2"], FUNDAMENTAL)]
 GRUPOS = {"Custeio": "OUTRAS DESPESAS CORRENTES", "Pessoal": "PESSOAL E ENCARGOS SOCIAIS",
           "Investimentos": "INVESTIMENTOS"}
+
+
+TIPOS = {"CR.P.CONV": "CEI parceiro", "CEI INDIR": "CEI indireto", "CEI DIRET": "CEI"}
+MINUSCULAS = {"de", "da", "do", "dos", "das", "e", "o", "para"}
+# as fontes publicam os nomes em maiúsculas e sem acento
+ACENTOS = {p.lower(): p for p in (
+    "Água Alípio América André Ângela Antônio Antônia Araújo Associação Belém Bonifácio Brás Brasilândia Butantã "
+    "Cangaíba Capão Carrão Cecília César Cláudio Comunitária Conceição Consolação Criança Curuçá Estância Família "
+    "Fátima Fé Flávio Getúlio Glória Gonçalves Grajaú Guimarães Hélio Inácio Irmã Jaçanã Jacuí Jaguaré Jaraguá João "
+    "José Júlio Júnior Líder Limão Lúcia Luís Mário Missão Mônica Olímpio Paraíso Patrícia República Rogério Sacomã São Saúde "
+    "Sé Sebastião Sônia Tatuapé Tremembé Vinícius Vitória").split()}
+SEM_ACENTO = {unicodedata.normalize("NFKD", k).encode("ascii", "ignore").decode(): v for k, v in ACENTOS.items()}
+
+
+def nome_proprio(texto: str) -> str:
+    """'JARDIM SAO LUIS' -> 'Jardim São Luís'."""
+    palavras = [p if p in MINUSCULAS else SEM_ACENTO.get(p, p.upper() if set(p) <= set("ivx") else p.capitalize())
+                for p in texto.lower().split()]
+    nome = " ".join(palavras)
+    return nome[:1].upper() + nome[1:].replace("reguesia do o", "reguesia do Ó")
+
+
+def nome_escola(tipo: str, nome: str) -> str:
+    """'EMEF' + 'GUIMARAES, ULYSSES, DEP.' -> tipo, título e nome na ordem de leitura."""
+    nome, _, titulo = nome.partition(",")
+    titulo = titulo.split("-")[0].strip()
+    return " ".join(x for x in (TIPOS.get(tipo, tipo), nome_proprio(titulo), nome_proprio(nome)) if x)
 
 
 def pct(parte: float, todo: float, casas: int = 1) -> float:
@@ -104,12 +132,60 @@ def visao_executiva(t: dict[str, pd.DataFrame]) -> dict:
     }
 
 
+def resumo(df: pd.DataFrame) -> dict:
+    """Vagas, matrículas e ocupação de um conjunto de turmas."""
+    v, m = int(df.vagas.sum()), int(df.matriculas.sum())
+    return {"vagas": v, "matriculas": m, "ocupacao": pct(m, v)}
+
+
+def matriculas_e_vagas(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
+    turma = t["fato_turma"][t["fato_turma"].id_etapa.isin(ETAPAS)]
+    turma = turma.merge(t["dim_escola"][["id_escola", "nome", "tipo", "dre", "id_distrito"]], on="id_escola", validate="m:1")
+    antes, depois, atual = sorted(turma.data_ref.unique())  # dez/24, dez/25, jun/26
+    hoje = turma[turma.data_ref == atual]
+    soma = turma.groupby("data_ref").matriculas.sum()
+
+    etapas, escolas = [], {}
+    for id_etapa, nome in ETAPAS.items():
+        x, h = turma[turma.id_etapa == id_etapa], hoje[hoje.id_etapa == id_etapa]
+        a, d = (x[x.data_ref == q].groupby("id_escola").matriculas.sum() for q in (antes, depois))
+        etapas.append({
+            "id": id_etapa, "nome": nome, **resumo(h), "variacao": int(d.sum() - a.sum()),
+            "variacaoPct": round((d.sum() / a.sum() - 1) * 100, 1),
+            "emEscolasNovas": int(d[~d.index.isin(a.index)].sum()),
+            "regioes": [{"nome": n, **resumo(g)} for n, g in h.groupby("dre")],
+            "distritos": [{"id": int(i), **resumo(g)} for i, g in h.groupby("id_distrito")],
+        })
+        e = h.groupby(["id_escola", "tipo", "nome", "id_distrito"], as_index=False)[["vagas", "matriculas"]].sum()
+        escolas[id_etapa] = [[nome_escola(r.tipo, r.nome), int(r.id_distrito), int(r.vagas), int(r.matriculas)]
+                             for r in e.itertuples()]
+
+    demanda = t["fato_demanda"]
+    fila = demanda[demanda.data_ref == demanda.data_ref.max()]
+    assert fila[fila.id_etapa != "CRECHE"].fila_total.sum() == 0, "há fila fora da creche: rever a tela"
+    fila = fila[fila.id_etapa == "CRECHE"]
+    dre = hoje.groupby("id_distrito").dre.first()
+    return {
+        "total": {**resumo(hoje), "variacaoPct": round((soma[depois] / soma[antes] - 1) * 100, 1)},
+        "etapas": etapas,
+        "distritos": {str(r.id_distrito): {"nome": nome_proprio(r.distrito), "dre": dre[r.id_distrito]}
+                      for r in t["dim_distrito"].itertuples()},
+        "fila": {"total": int(fila.fila_total.sum()), "unidadeEspecifica": int(fila.fila_unidade_especifica.sum()),
+                 "distritos": {str(r.id_distrito): int(r.fila_total) for r in fila.itertuples()}},
+    }, escolas
+
+
+def gravar(nome: str, conteudo: dict, **kw) -> None:
+    arquivo = SAIDA / nome
+    arquivo.write_text(json.dumps(conteudo, ensure_ascii=False, allow_nan=False, **kw) + "\n", encoding="utf-8")
+    print(f"{arquivo.relative_to(RAIZ)}: {arquivo.stat().st_size / 1024:.1f} KB")
+
+
 def main() -> None:
     t = {p.stem: pd.read_csv(p) for p in MODELO.glob("*.csv")}
-    saida = {"visao": visao_executiva(t)}
-    SAIDA.parent.mkdir(parents=True, exist_ok=True)
-    SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"{SAIDA.relative_to(RAIZ)}: {SAIDA.stat().st_size / 1024:.1f} KB")
+    vagas, escolas = matriculas_e_vagas(t)
+    gravar("painel.json", {"visao": visao_executiva(t), "vagas": vagas}, separators=(",", ":"))
+    gravar("escolas.json", escolas, separators=(",", ":"))
 
 
 if __name__ == "__main__":

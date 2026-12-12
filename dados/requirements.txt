@@ -1,2 +1,4 @@
 pandas>=2.2
+pyshp>=2.3
 requests>=2.31
+shapely>=2.1

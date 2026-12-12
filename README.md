@@ -14,13 +14,13 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 
 | Tela | Situação |
 |---|---|
-| Visão executiva | Pronta |
-| Matrículas e vagas, Infraestrutura, Orçamento | Em desenvolvimento |
+| Visão executiva, Matrículas e vagas | Prontas |
+| Infraestrutura, Orçamento | Em desenvolvimento |
 | Servidores, Alimentação, Modelo e metodologia | Planejadas |
 
 ## Tecnologias
 
-- **Interface:** React, TypeScript e Vite, sem biblioteca de gráficos: as barras são HTML e CSS.
+- **Interface:** React, TypeScript e Vite, sem biblioteca de gráficos: as barras são HTML e CSS, e os mapas, SVG.
 - **Dados:** Python e pandas, com modelo dimensional e testes de integridade. O resultado agregado é um JSON lido pelo painel, sem backend.
 - **Acessibilidade:** navegação por teclado, tooltips acessíveis e alertas que não dependem só da cor.
 
@@ -42,9 +42,9 @@ dados/            # coleta, modelo dimensional e agregação (Python)
 src/
   App.tsx         # layout e navegação
   paginas.ts      # lista de telas e ordem do menu
-  telas/          # uma tela por arquivo
-  componentes/    # menu, cartões e tooltip
-  dados/          # painel.json (gerado) e formatação
+  telas/          # uma tela por arquivo ou pasta
+  componentes/    # menu, mapa, listas, abas e tooltip
+  dados/          # JSON gerados por dados/, formatação e faixas de ocupação
   estilo.css      # cores, tipografia e responsividade
 ```
 

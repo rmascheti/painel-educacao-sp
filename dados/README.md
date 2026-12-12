@@ -1,16 +1,17 @@
 # Dados
 
-Coleta, modelo dimensional e agregação dos dados do painel. O app não precisa desta etapa para funcionar: ela só atualiza `src/dados/painel.json`.
+Coleta, modelo dimensional e agregação dos dados do painel. O app não precisa desta etapa para funcionar: ela só atualiza os arquivos de `src/dados/`.
 
 ```text
-portal de dados abertos → coletar.py → modelo.py → agregar.py → src/dados/painel.json
+portal de dados abertos → coletar.py → modelo.py → agregar.py e mapa.py → src/dados/*.json
 ```
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r dados/requirements.txt
 .venv/bin/python -I dados/coletar.py    # baixa ~190 MB em dados/bruto/
 .venv/bin/python -I dados/modelo.py     # gera e testa as tabelas em dados/saida/
-.venv/bin/python -I dados/agregar.py    # atualiza o JSON do painel
+.venv/bin/python -I dados/agregar.py    # indicadores e vagas por escola
+.venv/bin/python -I dados/mapa.py       # contornos dos mapas
 ```
 
 `modelo.py` só grava as tabelas se todos os testes passarem: chaves únicas, totais conservados e conciliação entre fontes diferentes. O resultado fica em `dados/saida/_validacao.json`.

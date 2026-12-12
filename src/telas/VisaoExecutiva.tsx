@@ -13,6 +13,7 @@ function Celula({ alerta, children }: { alerta: boolean; children: ReactNode }) 
 export function VisaoExecutiva() {
   return (
     <>
+      <h1>Visão executiva</h1>
       <div className="temas">
         <CartaoTema
           titulo="Matrículas e vagas" href="#vagas"

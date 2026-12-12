@@ -1,3 +1,3 @@
 export function EmConstrucao() {
-  return <p className="cartao apoio">Esta página está em construção.</p>;
+  return <><h1>Em construção</h1><p className="cartao apoio">Esta página ainda não está pronta.</p></>;
 }
