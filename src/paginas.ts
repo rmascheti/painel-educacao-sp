@@ -1,5 +1,9 @@
 import type { ComponentType } from "react";
-import { EmConstrucao } from "./telas/EmConstrucao";
+import { Alimentacao } from "./telas/Alimentacao";
+import { Infraestrutura } from "./telas/infra/Infraestrutura";
+import { Metodologia } from "./telas/Metodologia";
+import { Orcamento } from "./telas/orcamento/Orcamento";
+import { Servidores } from "./telas/Servidores";
 import { MatriculasVagas } from "./telas/vagas/MatriculasVagas";
 import { VisaoExecutiva } from "./telas/VisaoExecutiva";
 
@@ -8,11 +12,11 @@ export type Pagina = { id: string; nome: string; Tela: ComponentType<{ aba?: str
 export const PAGINAS: Pagina[] = [
   { id: "visao", nome: "Visão executiva", Tela: VisaoExecutiva },
   { id: "vagas", nome: "Matrículas e vagas", Tela: MatriculasVagas },
-  { id: "infraestrutura", nome: "Infraestrutura", Tela: EmConstrucao },
-  { id: "orcamento", nome: "Orçamento", Tela: EmConstrucao },
-  { id: "servidores", nome: "Servidores", Tela: EmConstrucao },
-  { id: "alimentacao", nome: "Alimentação", Tela: EmConstrucao },
-  { id: "metodologia", nome: "Modelo e metodologia", Tela: EmConstrucao },
+  { id: "infraestrutura", nome: "Infraestrutura", Tela: Infraestrutura },
+  { id: "orcamento", nome: "Orçamento", Tela: Orcamento },
+  { id: "servidores", nome: "Servidores", Tela: Servidores },
+  { id: "alimentacao", nome: "Alimentação", Tela: Alimentacao },
+  { id: "metodologia", nome: "Modelo e metodologia", Tela: Metodologia },
 ];
 
 /** Endereços no formato #pagina ou #pagina/aba. */

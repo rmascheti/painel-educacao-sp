@@ -1,0 +1,51 @@
+import { Abas } from "../../componentes/Abas";
+import { BarrasHorizontais } from "../../componentes/BarrasHorizontais";
+import { Dica } from "../../componentes/Dica";
+import { Faixa } from "../../componentes/Faixa";
+import { dados, numero, porcento } from "../../dados";
+import { EspacosEtapa } from "./EspacosEtapa";
+
+const { infra } = dados;
+const ABAS = [{ id: "todas", nome: "Todas" }, { id: "creche", nome: "Creche" }, { id: "pre-escola", nome: "Pré-escola" }, { id: "fundamental", nome: "Fundamental" }];
+
+export function Infraestrutura({ aba }: { aba?: string }) {
+  const i = Math.max(0, ABAS.findIndex((a) => a.id === aba));
+  const etapa = infra.etapas[i - 1];
+  const parte = (n: number) => `${porcento((n / infra.analisadas) * 100)} das unidades`;
+  return (
+    <>
+      <header className="cabeca"><h1>Infraestrutura</h1><Abas pagina="infraestrutura" abas={ABAS} atual={ABAS[i].id} /></header>
+      {etapa ? <EspacosEtapa key={etapa.nome} etapa={etapa} /> : (
+        <>
+          <Faixa itens={[
+            { nome: "Unidades analisadas", valor: numero(infra.analisadas), apoio: "com cadastro completo" },
+            { nome: "Sem 2 ou mais espaços", valor: numero(infra.semDoisOuMais), apoio: parte(infra.semDoisOuMais) },
+            { nome: "Sem sanitário acessível", valor: numero(infra.semSanitario), apoio: parte(infra.semSanitario) },
+          ]} />
+          <h2 className="parte">
+            Unidades sem cada espaço
+            <Dica sobre="Unidades sem cada espaço">
+              Porcentagem de unidades sem registro do espaço em set/26. O espaço pode existir e não estar no cadastro.<br />
+              Uma unidade com creche e pré-escola aparece nas duas etapas.
+            </Dica>
+          </h2>
+          <div className="temas">
+            {infra.etapas.map((e, k) => {
+              const sanitario = e.espacos[0];
+              const outros = e.espacos.slice(1).sort((a, b) => b.sem - a.sem);
+              return (
+                <a key={e.nome} className="cartao tema" href={`#infraestrutura/${ABAS[k + 1].id}`}>
+                  <h2>{e.nome}</h2><p className="apoio">{numero(e.unidades)} unidades</p>
+                  <BarrasHorizontais itens={[sanitario, ...outros].map((s) => {
+                    const valor = (s.sem / e.unidades) * 100;
+                    return { nome: s.nome, valor, rotulo: porcento(valor), destaque: s === sanitario };
+                  })} />
+                </a>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </>
+  );
+}

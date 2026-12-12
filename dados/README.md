@@ -8,7 +8,7 @@ portal de dados abertos → coletar.py → modelo.py → agregar.py e mapa.py �
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r dados/requirements.txt
-.venv/bin/python -I dados/coletar.py    # baixa ~190 MB em dados/bruto/
+.venv/bin/python -I dados/coletar.py    # baixa ~310 MB em dados/bruto/
 .venv/bin/python -I dados/modelo.py     # gera e testa as tabelas em dados/saida/
 .venv/bin/python -I dados/agregar.py    # indicadores e vagas por escola
 .venv/bin/python -I dados/mapa.py       # contornos dos mapas
@@ -24,6 +24,7 @@ erDiagram
     dim_tempo ||--o{ fato_demanda : data_ref
     dim_escola ||--o{ fato_turma : id_escola
     dim_escola ||--o{ fato_ambiente : id_escola
+    dim_tempo ||--o{ fato_servidor : data_ref
     dim_distrito ||--o{ dim_escola : id_distrito
     dim_distrito ||--o{ fato_demanda : id_distrito
     dim_etapa ||--o{ fato_turma : id_etapa
@@ -37,12 +38,16 @@ erDiagram
 | `fato_demanda` | distrito × etapa em um retrato (12/2024, 12/2025, 08/2026) | matriculas, fila por tipo de espera |
 | `fato_orcamento` | classificação × ano (2018 a 2026) | orçado, congelado, empenhado, liquidado, pago (R$) |
 | `fato_ambiente` | tipo de ambiente registrado em uma escola (09/2026) | sem medida; contar presença ou falta do `espaco` |
+| `fato_servidor` | data × DRE × cargo × vínculo × faixa de idade (12/2023 a 12/2025) | cargos; sem dados individuais |
+| `fato_refeicao` | mês × tipo de unidade (2025) | refeicoes, dias_uteis |
 
 ## Regras de uso
 - **Total de alunos:** filtrar `dim_etapa.regular = True`. As demais etapas contam o mesmo aluno de novo.
 - **Matrículas, vagas e fila são retratos:** não somar entre datas.
 - **Orçamento × matrículas:** ligar por ano e `macroetapa`, nunca por escola.
 - **2026 é parcial:** orçamento extraído em 19/11/2026.
+- **Servidores:** cada linha da fonte é um cargo; quem tem dois cargos conta duas vezes.
+- **Refeições:** usar só 2025; os anos anteriores têm outra forma de contagem.
 
 ## Indicadores
 

@@ -10,13 +10,17 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 2. Quais regiões têm mais escolas sem espaços essenciais?
 3. O orçamento planejado está sendo executado?
 
-## Situação das telas
+## Telas
 
-| Tela | Situação |
+| Tela | Conteúdo |
 |---|---|
-| Visão executiva, Matrículas e vagas | Prontas |
-| Infraestrutura, Orçamento | Em desenvolvimento |
-| Servidores, Alimentação, Modelo e metodologia | Planejadas |
+| Visão executiva | Resumo dos temas e regiões com mais alertas |
+| Matrículas e vagas | Ocupação por região, distrito e escola; fila de creche |
+| Infraestrutura | Espaços que faltam, por região, e lista de escolas |
+| Orçamento | Quanto foi entregue, contratado e congelado, por tipo de gasto |
+| Servidores | Professores com 60 anos ou mais, por região e área |
+| Alimentação | Refeições por dia letivo e gasto por ano |
+| Modelo e metodologia | Diagrama do modelo, fontes, critérios e limitações |
 
 ## Tecnologias
 
@@ -58,6 +62,8 @@ Fonte: [Portal de Dados Abertos da Prefeitura de São Paulo](https://dados.prefe
 | Fila de creche | Demanda e matrículas por distrito | ago/2026 |
 | Espaços das escolas | Ambientes das unidades educacionais | set/2026 |
 | Orçamento | Execução orçamentária | até 19/11/2026 |
+| Servidores | Perfil dos servidores | dez/2023 a dez/2025 |
+| Alimentação | Refeições servidas | 2025 |
 
 Uma região recebe um alerta para:
 

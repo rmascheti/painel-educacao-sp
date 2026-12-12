@@ -1,6 +1,7 @@
 """Agrega o modelo dimensional no JSON consumido pelo painel React.
 
-Saída: src/dados/painel.json (indicadores) e src/dados/escolas.json (vagas por escola)
+Saída: src/dados/painel.json (indicadores) escolas.json (vagas por escola) e
+       espacos.json (espaços que faltam em cada escola)
 Uso:   python -I dados/agregar.py   (depois de modelo.py)
 
 Os critérios dos indicadores estão no README.md do projeto.
@@ -30,6 +31,25 @@ GRUPOS = {"Custeio": "OUTRAS DESPESAS CORRENTES", "Pessoal": "PESSOAL E ENCARGOS
           "Investimentos": "INVESTIMENTOS"}
 
 
+# nomes curtos dos projetos do orçamento, pelo código
+PROJETOS = {
+    "2100": "Administração", "2801": "Alimentação escolar (verba federal)", "2818": "Equipamentos de informática",
+    "2826": "Operação de EMEFs", "2827": "Escolas bilíngues para surdos", "2828": "Creches parceiras",
+    "2831": "Material pedagógico", "2841": "Verba das escolas: fundamental", "2849": "Transporte escolar: infantil",
+    "2850": "Transporte escolar: fundamental", "2856": "Profissionais das creches (CEI)",
+    "2857": "Profissionais do fundamental", "2858": "Profissionais das EMEIs", "2873": "Leve Leite",
+    "2877": "Profissionais dos CEMEIs", "2883": "Operação de EMEFMs", "3020": "Educação Paulistana (BID)",
+    "3359": "Construção de creches (CEI)", "3361": "Construção de EMEIs", "3362": "Reforma de EMEIs",
+    "3363": "Construção de CEUs", "3364": "Reforma de CEUs", "3365": "Construção de EMEFs",
+    "3366": "Reforma de EMEFs", "4360": "Operação de creches (CEI)", "4362": "Operação de EMEIs",
+    "4364": "Operação de CEUs", "6553": "Alimentação escolar",
+}
+AREAS = {
+    "PROF.DE ED.INFANTIL": "Educação infantil", "PROF.ED.INF.E ENS.FUND.I": "Infantil e fundamental I",
+    **{f"PROF.ENS.FUND.II E MED.-{k}": v for k, v in {
+        "ED.FISICA": "Educação Física", "INGLES": "Inglês", "PORTUGUES": "Português", "ARTES": "Artes",
+        "CIENCIAS": "Ciências", "GEOGRAFIA": "Geografia", "HISTORIA": "História", "MATEMATICA": "Matemática"}.items()},
+}
 TIPOS = {"CR.P.CONV": "CEI parceiro", "CEI INDIR": "CEI indireto", "CEI DIRET": "CEI"}
 MINUSCULAS = {"de", "da", "do", "dos", "das", "e", "o", "para"}
 # as fontes publicam os nomes em maiúsculas e sem acento
@@ -55,6 +75,12 @@ def nome_escola(tipo: str, nome: str) -> str:
     nome, _, titulo = nome.partition(",")
     titulo = titulo.split("-")[0].strip()
     return " ".join(x for x in (TIPOS.get(tipo, tipo), nome_proprio(titulo), nome_proprio(nome)) if x)
+
+
+def nome_projeto(texto: str) -> str:
+    """'3361 - Construção de ...' -> nome curto, se houver, ou a descrição sem o código."""
+    nome = texto[7:].replace("Ampliação, Reforma e Requalificação", "Reforma").replace("Manutenção e Operação", "Operação")
+    return PROJETOS.get(texto[:4], nome)
 
 
 def pct(parte: float, todo: float, casas: int = 1) -> float:
@@ -175,6 +201,105 @@ def matriculas_e_vagas(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
     }, escolas
 
 
+def infraestrutura(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
+    escola = t["dim_escola"].set_index("id_escola")
+    turma = t["fato_turma"]
+    turma = turma[(turma.data_ref == turma.data_ref.max()) & turma.id_etapa.isin(ETAPAS)]
+    _, faltas = faltas_por_escola(turma, t["fato_ambiente"])
+    com = t["fato_ambiente"].dropna(subset="espaco").groupby("espaco").id_escola.agg(set)
+
+    etapas, escolas = [], {}
+    for nome, ids, espacos in INFRA:
+        alunos = turma[turma.id_etapa.isin(ids)].groupby("id_escola").matriculas.sum()
+        x = pd.DataFrame({"alunos": alunos[alunos.index.isin(faltas.index)]})
+        for e in espacos:
+            x[e] = ~x.index.isin(com[e])
+        x["dre"] = escola.dre.reindex(x.index)
+        etapas.append({
+            "nome": nome, "unidades": len(x),
+            "espacos": [{"nome": e, "sem": int(x[e].sum()), "alunos": int(x.alunos[x[e]].sum())} for e in espacos],
+            "regioes": [{"nome": d, "unidades": len(g), "sem": [int(g[e].sum()) for e in espacos]}
+                        for d, g in x.groupby("dre")],
+        })
+        escolas[nome] = [[nome_escola(escola.tipo[i], escola.nome[i]), escola.dre[i], int(r.alunos),
+                          [k for k, e in enumerate(espacos) if r[e]]]
+                         for i, r in x.sort_values("alunos", ascending=False).iterrows() if r[espacos].any()]
+    return {
+        "analisadas": len(faltas), "semDoisOuMais": int((faltas >= MIN_FALTAS).sum()),
+        "semSanitario": int((~faltas.index.isin(com["Sanitário acessível"])).sum()), "etapas": etapas,
+    }, escolas
+
+
+def orcamento(t: dict[str, pd.DataFrame]) -> dict:
+    medidas = {"orcado": "vl_orcado_atualizado", "congelado": "vl_congelado", "empenhado": "vl_empenhado",
+               "liquidado": "vl_liquidado"}
+    o = t["fato_orcamento"].merge(t["dim_classificacao"], on="id_classificacao", validate="m:1")
+    hoje = o[o.ano == o.ano.max()]
+    milhoes = lambda df: {k: round(float(df[v].sum()) / 1e6, 2) for k, v in medidas.items()}
+
+    grupos = []
+    for nome, k in GRUPOS.items():
+        x = hoje[hoje.grupo_despesa == k]
+        assert (x.vl_orcado_atualizado - x.vl_empenhado - x.vl_congelado).min() > -1, "parte negativa do orçamento"
+        anos = o[o.grupo_despesa == k].groupby("ano")[["vl_liquidado", "vl_orcado_atualizado"]].sum()
+        projetos = [{"nome": nome_projeto(p), "etapa": m, **milhoes(g)}
+                    for (p, m), g in x.groupby(["projeto_atividade", "macroetapa"]) if g.vl_orcado_atualizado.sum() > 0]
+        etapa = x.groupby("macroetapa")[["vl_orcado_inicial", "vl_orcado_atualizado"]].sum() / 1e6
+        grupos.append({
+            "nome": nome, **milhoes(x),
+            "anos": [{"ano": int(a), "valor": pct(r.vl_liquidado, r.vl_orcado_atualizado)} for a, r in anos.iterrows()],
+            "etapas": [{"nome": m, "inicial": round(float(etapa.vl_orcado_inicial[m]), 1),
+                        "atual": round(float(etapa.vl_orcado_atualizado[m]), 1)}
+                       for m in ("Educação Infantil", "Ensino Fundamental")],
+            "projetos": sorted(projetos, key=lambda p: -p["orcado"]),
+        })
+    turma = t["fato_turma"].merge(t["dim_etapa"], on="id_etapa")
+    mat = turma[turma.id_etapa.isin(ETAPAS)].groupby(["macroetapa", "data_ref"]).matriculas.sum().unstack()
+    antes, depois, _ = sorted(mat.columns)
+    return {"total": milhoes(hoje), "grupos": grupos,
+            "matriculas": {m: int(mat[depois][m] - mat[antes][m]) for m in mat.index}}
+
+
+def servidores(t: dict[str, pd.DataFrame]) -> dict:
+    """Cargos efetivos de professor e parcela com 60 anos ou mais."""
+    s = t["fato_servidor"]
+    s = s[s.cargo.fillna("").str.startswith("PROF.") & (s.vinculo == "EFETIVO")]
+    velho = s.faixa_idade == "60 ou mais"
+
+    def parcela(df: pd.DataFrame) -> dict:
+        n, v = int(df.cargos.sum()), int(df.cargos[velho.reindex(df.index)].sum())
+        return {"total": n, "com60": v, "valor": pct(v, n)}
+
+    hoje = s[s.data_ref == s.data_ref.max()]
+    area = hoje.cargo.map(AREAS)
+    return {
+        **parcela(hoje),
+        "anos": [{"ano": int(d[:4]), **parcela(g)} for d, g in s.groupby("data_ref")],
+        "regioes": [{"nome": d, **parcela(g)} for d, g in hoje.groupby("dre")],
+        "areas": sorted(({"nome": a, **parcela(g)} for a, g in hoje.groupby(area)), key=lambda a: -a["valor"]),
+        "idades": [{"nome": f, "total": int(n)} for f, n in hoje.groupby("faixa_idade").cargos.sum()
+                   .reindex(["até 29", "30 a 39", "40 a 49", "50 a 59", "60 ou mais"]).items()],
+    }
+
+
+def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
+    r = t["fato_refeicao"]
+    cheios = r[r.mes.between(2, 11)]  # dezembro tem apuração parcial na rede parceira
+    mes = cheios.groupby("mes").agg(refeicoes=("refeicoes", "sum"), dias=("dias_uteis", "first"))
+    o = t["fato_orcamento"].merge(t["dim_classificacao"], on="id_classificacao", validate="m:1")
+    codigo = o.projeto_atividade.str[:4]
+    gasto = lambda cods: o[codigo.isin(cods)].groupby("ano").vl_liquidado.sum() / 1e6
+    merenda, leite = gasto(["6553", "2801"]), gasto(["2873"])
+    return {
+        "total": int(r.refeicoes.sum()), "porDia": round(mes.refeicoes.sum() / mes.dias.sum()),
+        "meses": [{"mes": int(m), "porDia": round(x.refeicoes / x.dias)} for m, x in mes.iterrows()],
+        "tipos": [{"nome": n, "total": int(v)} for n, v in
+                  r.groupby("tipo_unidade").refeicoes.sum().sort_values(ascending=False).items()],
+        "gastos": [{"ano": int(a), "merenda": round(float(merenda[a]), 1), "leite": round(float(leite[a]), 1)}
+                   for a in merenda.index],
+    }
+
+
 def gravar(nome: str, conteudo: dict, **kw) -> None:
     arquivo = SAIDA / nome
     arquivo.write_text(json.dumps(conteudo, ensure_ascii=False, allow_nan=False, **kw) + "\n", encoding="utf-8")
@@ -184,8 +309,11 @@ def gravar(nome: str, conteudo: dict, **kw) -> None:
 def main() -> None:
     t = {p.stem: pd.read_csv(p) for p in MODELO.glob("*.csv")}
     vagas, escolas = matriculas_e_vagas(t)
-    gravar("painel.json", {"visao": visao_executiva(t), "vagas": vagas}, separators=(",", ":"))
+    infra, sem_espaco = infraestrutura(t)
+    gravar("painel.json", {"visao": visao_executiva(t), "vagas": vagas, "infra": infra, "orcamento": orcamento(t),
+                           "servidores": servidores(t), "alimentacao": alimentacao(t)}, separators=(",", ":"))
     gravar("escolas.json", escolas, separators=(",", ":"))
+    gravar("espacos.json", sem_espaco, separators=(",", ":"))
 
 
 if __name__ == "__main__":

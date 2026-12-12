@@ -36,6 +36,22 @@ ORCAMENTO_CONFERENCIA = {
     2025: "basedadosexecucao_1225.csv",
     2026: "basedadosexecucao_2026.csv",
 }
+SERVIDORES = {
+    "2023-12-31": "perfilservidor23.csv",
+    "2024-12-31": "perfilservidor24.csv",
+    "2025-12-31": "perfilservidor2025.csv",
+}
+REFEICOES = "refeicoes-servidas-jan-a-dez-2025.csv"
+# início do rótulo na fonte -> tipo de unidade, gestão
+UNIDADES_REFEICAO = {
+    "CEI PARCEIRO": ("Creches parceiras", "Parceira"),
+    "EDUCAÇÃO ESPECIAL": ("Educação especial", "Parceira"),
+    "CECI": ("Educação indígena (CECI)", "Parceira"),
+    "CEI MUNICIPAL": ("Creches municipais", "Direta"),
+    "EMEI": ("Pré-escola (EMEI)", "Direta"),
+    "EMEF": ("Fundamental e outras", "Direta"),
+}
+MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 ORGAO_SME = "16"
 ANO_INICIAL_ORCAMENTO = 2018
 
@@ -220,6 +236,54 @@ def carregar_ambientes(escolas: pd.Series) -> pd.DataFrame:
     return a
 
 
+def carregar_servidores() -> pd.DataFrame:
+    """Cargos de servidores por data, DRE, cargo, vínculo e faixa de idade. Sem dados individuais.
+
+    Cada linha da fonte é um cargo: quem tem dois cargos aparece duas vezes. Lotações fora
+    das 13 DREs (órgãos centrais e outros) ficam com a DRE vazia.
+    """
+    partes = []
+    for data, nome in SERVIDORES.items():
+        s = ler(BRUTO / "escolas_matriculas" / nome)
+        idade = pd.to_numeric(s["IDADE"])
+        testar(f"servidores {data}: idades plausíveis", idade.between(16, 90).all(), f"{idade.min()} a {idade.max()}")
+        partes.append(pd.DataFrame({
+            "data_ref": data, "dre": s["SIGLA_ATUAL"].str.strip().map(DRE), "cargo": s["DC_CARGO_BASE"].str.strip(),
+            "vinculo": s["DC_SIT_FUNC"].str.strip(),
+            "faixa_idade": pd.cut(idade, [0, 30, 40, 50, 60, 200], right=False,
+                                  labels=["até 29", "30 a 39", "40 a 49", "50 a 59", "60 ou mais"]).astype(str),
+        }))
+    s = pd.concat(partes)
+    chaves = list(s.columns)
+    f = s.groupby(chaves, dropna=False).size().rename("cargos").reset_index()
+    testar("fato_servidor conserva o total", f.cargos.sum() == len(s), len(s))
+    return f
+
+
+def carregar_refeicoes() -> pd.DataFrame:
+    """Refeições de 2025 por mês e tipo de unidade. Anos anteriores usam outra forma de contagem."""
+    r = ler(BRUTO / "alimentacao" / REFEICOES, header=None, skiprows=2)
+    r.columns = ["unidade", "medida", *MESES, "total", "media"]
+    r["unidade"] = r.unidade.ffill().fillna("")
+    r["medida"] = r.medida.fillna("")
+    inteiro = lambda v: int(re.match(r"[\d.]+", v).group().replace(".", "")) if isinstance(v, str) else 0
+    dias = r[r.medida.str.startswith("Nº DIAS")].iloc[0]
+    linhas, confere = [], True
+    for prefixo, (tipo, gestao) in UNIDADES_REFEICAO.items():
+        x = r[r.unidade.str.startswith(prefixo) & r.medida.str.contains("REFEIÇÕES SERVIDAS")]
+        x = (x[x.medida.str.contains("TOTAL")] if len(x) > 1 else x).iloc[0]
+        valores = [inteiro(x[m]) for m in MESES]
+        confere &= sum(valores) == inteiro(x.total)
+        linhas += [{"mes": i, "tipo_unidade": tipo, "gestao": gestao, "dias_uteis": inteiro(dias[m]), "refeicoes": v}
+                   for i, (m, v) in enumerate(zip(MESES, valores), 1) if v]
+    f = pd.DataFrame(linhas)
+    geral = r[r.medida.str.startswith("TOTAL REFEIÇÕES SERVIDAS/MÊS")].iloc[0]
+    testar("refeições 2025: meses = total anual de cada tipo", confere)
+    testar("refeições 2025: tipos = total geral publicado", f.refeicoes.sum() == inteiro(geral.total), f.refeicoes.sum())
+    f.insert(0, "ano", 2025)
+    return f
+
+
 def main() -> None:
     SAIDA.mkdir(parents=True, exist_ok=True)
     turmas, demanda = carregar_turmas(), carregar_demanda()
@@ -252,7 +316,8 @@ def main() -> None:
     fato_orc = (orc.merge(dim_class, on=nomes, validate="m:1")
                 .groupby(["ano", "id_classificacao"], as_index=False)[medidas].sum().round(2))
 
-    datas = sorted(set(fato_turma.data_ref) | set(fato_demanda.data_ref))
+    fato_serv, fato_ref = carregar_servidores(), carregar_refeicoes()
+    datas = sorted(set(fato_turma.data_ref) | set(fato_demanda.data_ref) | set(fato_serv.data_ref))
     dim_tempo = pd.DataFrame({"data_ref": datas})
     dim_tempo["ano"] = dim_tempo.data_ref.str[:4].astype(int)
     dim_tempo["mes"] = dim_tempo.data_ref.str[5:7].astype(int)
@@ -279,7 +344,8 @@ def main() -> None:
 
     tabelas = {"dim_tempo": dim_tempo, "dim_etapa": dim_etapa, "dim_distrito": dim_distrito,
                "dim_escola": dim_escola, "dim_classificacao": dim_class, "fato_turma": fato_turma,
-               "fato_demanda": fato_demanda, "fato_orcamento": fato_orc, "fato_ambiente": fato_amb}
+               "fato_demanda": fato_demanda, "fato_orcamento": fato_orc, "fato_ambiente": fato_amb,
+               "fato_servidor": fato_serv, "fato_refeicao": fato_ref}
     falhas = [t for t in testes if not t["ok"]]
     (SAIDA / "_validacao.json").write_text(json.dumps(testes, ensure_ascii=False, indent=2), encoding="utf-8")
     if falhas:

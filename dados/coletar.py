@@ -1,4 +1,4 @@
-"""Baixa do Portal de Dados Abertos da Prefeitura os arquivos usados no painel (~190 MB).
+"""Baixa do Portal de Dados Abertos da Prefeitura os arquivos usados no painel (~310 MB).
 
 Saída: dados/bruto/<tema>/ (arquivos originais, sem alteração)
 Uso:   python -I dados/coletar.py
@@ -27,6 +27,10 @@ ARQUIVOS = [
       "publicacao-demanda-e-matricula-ago-2026.csv"]),
     ("escolas_matriculas", "cadastro-de-escolas-municipais-conveniadas-e-privadas", ["escolas122025.csv"]),
     ("escolas_matriculas", "ambientes-das-unidades-educacionais", ["ambientes_set26.csv"]),
+    ("escolas_matriculas", "microdados-servidores-perfil",
+     ["perfilservidor23.csv", "perfilservidor24.csv", "perfilservidor2025.csv"]),
+    ("alimentacao", "alimentacao-escolar-relatorio-de-refeicoes-servidas",
+     ["refeicoes-servidas-jan-a-dez-2025.csv"]),
     ("orcamento", "execucao-orcamentaria",
      ["basedadosexecucaoconsolidados_2026.csv", "basedadosexecucao_2026.csv"]),
     ("orcamento", "base-dados-execucao", ["basedadosexecucao_1224-1.csv", "basedadosexecucao_1225.csv"]),
