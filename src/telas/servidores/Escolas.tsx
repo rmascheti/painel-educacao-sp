@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ordenar, TituloOrdenavel, type Ordem } from "../../componentes/Ordenacao";
 import { numero, porcento } from "../../dados";
 import { corDaMeta, META_SEM_EFETIVO } from "../../dados/meta";
 import { useArquivo } from "../../dados/useArquivo";
@@ -9,17 +11,23 @@ const importar = () => import("../../dados/professores.json");
 /** Escolas do distrito. Por idade, da maior quantidade para a menor; por vínculo, da maior taxa para a menor. */
 export function Escolas({ distrito, ver }: { distrito: number; ver: "com60" | "semEfetivo" }) {
   const { conteudo, falhou } = useArquivo<Linha[]>(importar);
+  const [ordem, setOrdem] = useState<Ordem>({ coluna: ver === "com60" ? "com60" : "valor", decrescente: true });
   if (falhou) return <p className="apoio">Não foi possível carregar as escolas. Recarregue a página.</p>;
   if (!conteudo) return <p className="apoio">Carregando escolas…</p>;
   const escolas = conteudo.filter((l) => l[1] === distrito);
 
   if (ver === "com60") {
-    const linhas = escolas.filter((l) => l[2] > 0).sort((a, b) => (b[3] ?? 0) - (a[3] ?? 0) || a[0].localeCompare(b[0]));
+    const linhas = escolas.filter((l) => l[2] > 0).sort((a, b) => (b[3] ?? 0) - (a[3] ?? 0) || a[0].localeCompare(b[0]))
+      .map(([nome, , efetivos, com60]) => ({ nome, efetivos, com60 }));
     return (
       <table>
-        <thead><tr><th>Escola</th><th className="num">60 ou mais</th><th className="num">Efetivos</th></tr></thead>
+        <thead><tr>
+          <TituloOrdenavel coluna="nome" nome="Escola" ordem={ordem} aoMudar={setOrdem} />
+          <TituloOrdenavel coluna="com60" nome="60 ou mais" numerica ordem={ordem} aoMudar={setOrdem} />
+          <TituloOrdenavel coluna="efetivos" nome="Efetivos" numerica ordem={ordem} aoMudar={setOrdem} />
+        </tr></thead>
         <tbody>
-          {linhas.map(([nome, , efetivos, com60], i) => (
+          {ordenar(linhas, ordem).map(({ nome, efetivos, com60 }, i) => (
             <tr key={i}><td className="quebra">{nome}</td><td className="num"><strong>{com60 ?? "até 2"}</strong></td><td className="num">{numero(efetivos)}</td></tr>
           ))}
         </tbody>
@@ -30,9 +38,13 @@ export function Escolas({ distrito, ver }: { distrito: number; ver: "com60" | "s
     .sort((a, b) => b.valor - a.valor || b.sem - a.sem || a.nome.localeCompare(b.nome));
   return (
     <table>
-      <thead><tr><th>Escola</th><th className="num">Sem efetivo</th><th className="num">Taxa</th></tr></thead>
+      <thead><tr>
+        <TituloOrdenavel coluna="nome" nome="Escola" ordem={ordem} aoMudar={setOrdem} />
+        <TituloOrdenavel coluna="sem" nome="Sem efetivo" numerica ordem={ordem} aoMudar={setOrdem} />
+        <TituloOrdenavel coluna="valor" nome="Taxa" numerica ordem={ordem} aoMudar={setOrdem} />
+      </tr></thead>
       <tbody>
-        {linhas.map((l, i) => (
+        {ordenar(linhas, ordem).map((l, i) => (
           <tr key={i}>
             <td className="quebra"><i className="amostra" style={{ background: corDaMeta(l.valor) }} />{l.nome}</td><td className="num">{numero(l.sem)} de {numero(l.todo)}</td>
             <td className="num"><strong className={l.valor > META_SEM_EFETIVO ? "acima" : undefined}>{porcento(l.valor, 1)}</strong></td>

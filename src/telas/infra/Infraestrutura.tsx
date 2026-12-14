@@ -21,14 +21,14 @@ export function Infraestrutura({ aba }: { aba?: string }) {
         <>
           <Faixa itens={[
             { nome: "Unidades analisadas", valor: numero(infra.analisadas), apoio: "com cadastro completo" },
-            { nome: "Sem 2 ou mais espaços", valor: numero(infra.semDoisOuMais), apoio: parte(infra.semDoisOuMais) },
-            { nome: "Sem sanitário acessível", valor: numero(infra.semSanitario), apoio: parte(infra.semSanitario) },
+            { nome: "Sem registro de 2 ou mais espaços", valor: numero(infra.semDoisOuMais), apoio: parte(infra.semDoisOuMais) },
+            { nome: "Sem registro de sanitário acessível", valor: numero(infra.semSanitario), apoio: parte(infra.semSanitario) },
           ]} />
           <h2 className="parte">
-            Taxa de unidades sem cada espaço
+            Taxa de unidades sem registro de cada espaço
             <Dica
-              sobre="Taxa de unidades sem cada espaço"
-              resumo="Parte das unidades sem registro de cada espaço."
+              sobre="Taxa de unidades sem registro de cada espaço"
+              resumo="Parte das unidades em que o espaço não está no cadastro. Ele pode existir e não ter sido registrado."
               nota="Unidades com creche e pré-escola contam nas duas."
               dados="set/26"
             />

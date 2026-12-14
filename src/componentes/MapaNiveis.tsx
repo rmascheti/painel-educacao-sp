@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { DISTRITOS, numero, porcento } from "../dados";
 import { Caminho, type Nivel } from "./Caminho";
 import { Legenda, type ItemLegenda } from "./Legenda";
+import { ordenar, TituloOrdenavel, type Ordem } from "./Ordenacao";
 import { contornoDistrito, contornoRegiao, distritosSemDados, LISTRAS, Mapa, type Area } from "./Mapa";
 
 /** Onde a pessoa está: cidade (vazio), região ou distrito. */
@@ -20,6 +21,7 @@ type Props = {
 /** Mapa e quadro com a proporção de cada lugar: cidade → região → distrito → escolas. */
 export function MapaNiveis({ titulo, cor, legenda, semDados, colunas, regioes, distritos, escolas, local, aoMudar }: Props) {
   const { regiao, distrito } = local;
+  const [ordem, setOrdem] = useState<Ordem>({ coluna: "valor", decrescente: true });
   const linhas = (regiao
     ? distritos.filter((d) => DISTRITOS[d.id].dre === regiao).map((d) => ({ ...d, id: String(d.id), nome: DISTRITOS[d.id].nome }))
     : regioes.map((r) => ({ ...r, id: r.nome }))
@@ -48,9 +50,13 @@ export function MapaNiveis({ titulo, cor, legenda, semDados, colunas, regioes, d
         <div className="rolavel">
           {distrito ? escolas(Number(distrito)) : (
             <table>
-              <thead><tr>{!regiao && <th>#</th>}<th>{regiao ? "Distrito" : "Região (DRE)"}</th><th className="num">{colunas[0]}</th><th className="num">{colunas[1]}</th></tr></thead>
+              <thead><tr>{!regiao && <th>#</th>}
+                <TituloOrdenavel coluna="nome" nome={regiao ? "Distrito" : "Região (DRE)"} ordem={ordem} aoMudar={setOrdem} />
+                <TituloOrdenavel coluna="parte" nome={colunas[0]} numerica ordem={ordem} aoMudar={setOrdem} />
+                <TituloOrdenavel coluna="valor" nome={colunas[1]} numerica ordem={ordem} aoMudar={setOrdem} />
+              </tr></thead>
               <tbody>
-                {linhas.map((l, i) => (
+                {ordenar(linhas, ordem).map((l, i) => (
                   <tr key={l.id} className="clicavel" onClick={() => abrir(l.id)}>
                     {!regiao && <td>{i + 1}</td>}
                     <td><i className="amostra" style={{ background: cor(l.valor) }} /><button type="button">{l.nome}</button></td>

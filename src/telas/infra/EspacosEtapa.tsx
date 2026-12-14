@@ -26,23 +26,23 @@ export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
       <div className="filtro"><Escolha rotulo="Espaço" opcoes={nomes} valor={espaco.nome} aoMudar={trocar} /></div>
       <Faixa itens={[
         { nome: "Unidades analisadas", valor: numero(etapa.unidades), apoio: "com cadastro completo" },
-        { nome: `Sem ${nome}`, mudou, valor: numero(espaco.sem), apoio: `${porcento(media)} das unidades` },
+        { nome: `Sem registro de ${nome}`, mudou, valor: numero(espaco.sem), apoio: `${porcento(media)} das unidades` },
         { nome: "Alunos nessas unidades", mudou, valor: numero(espaco.alunos), apoio: "matriculados na etapa" },
       ]} />
       <section className="cartao">
         <h2>
-          <span>Taxa de unidades sem <em key={nome} className={mudou ? "mudou" : undefined}>{nome}</em> por região</span>
+          <span>Taxa de unidades sem registro de <em key={nome} className={mudou ? "mudou" : undefined}>{nome}</em> por região</span>
           <Dica
-            sobre={`Taxa de unidades sem ${nome} por região`}
-            resumo="Parte das unidades de cada região sem o espaço."
+            sobre={`Taxa de unidades sem registro de ${nome} por região`}
+            resumo="Parte das unidades em que o espaço não está no cadastro. Ele pode existir e não ter sido registrado."
             itens={tonsExplicados(porcento(media, 1))}
             nota="Clique na região para ver distritos e escolas. A lista no fim da página acompanha."
             dados="set/26"
           />
         </h2>
         <MapaNiveis
-          titulo={`${etapa.nome}: taxa de unidades sem ${nome}`} cor={(v) => tom(v, media)} legenda={LEGENDA_COMPARACAO} semDados={{ legenda: "Sem unidade analisada", motivo: "sem unidade municipal da etapa ou com cadastro incompleto" }}
-          colunas={["Sem", "Taxa"]}
+          titulo={`${etapa.nome}: taxa de unidades sem registro de ${nome}`} cor={(v) => tom(v, media)} legenda={LEGENDA_COMPARACAO} semDados={{ legenda: "Sem unidade analisada", motivo: "sem unidade municipal da etapa ou com cadastro incompleto" }}
+          colunas={["Sem registro", "Taxa"]}
           regioes={etapa.regioes.map(contar)} distritos={etapa.distritos.map(contar)} local={local} aoMudar={irPara}
           escolas={(d) => <EscolasDoDistrito etapa={etapa.nome} indice={indice} distrito={d} />}
         />

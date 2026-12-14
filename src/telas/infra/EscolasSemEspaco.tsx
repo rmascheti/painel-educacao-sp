@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Dica } from "../../componentes/Dica";
 import { DISTRITOS, numero } from "../../dados";
 import type { Local } from "../../componentes/MapaNiveis";
+import { ordenar, TituloOrdenavel, type Ordem } from "../../componentes/Ordenacao";
 import { useEspacos } from "./useEspacos";
 
 type Props = { etapa: string; espacos: string[]; indice: number; mudou: boolean; local: Local; limpar: () => void };
@@ -10,16 +11,18 @@ const POR_VEZ = 12;
 export function EscolasSemEspaco({ etapa, espacos, indice, mudou, local, limpar }: Props) {
   const { conteudo, falhou } = useEspacos();
   const [limite, setLimite] = useState(POR_VEZ);
-  const linhas = conteudo?.[etapa].filter((l) => l[3].includes(indice) && (local.distrito ? l[1] === Number(local.distrito) : !local.regiao || DISTRITOS[l[1]].dre === local.regiao));
+  const [ordem, setOrdem] = useState<Ordem>({ coluna: "alunos", decrescente: true });
+  const linhas = conteudo?.[etapa].filter((l) => l[3].includes(indice) && (local.distrito ? l[1] === Number(local.distrito) : !local.regiao || DISTRITOS[l[1]].dre === local.regiao))
+    .map(([nome, id, alunos, faltam]) => ({ nome, alunos, faltam, regiao: DISTRITOS[id].dre, distrito: DISTRITOS[id].nome }));
   const filtro = local.distrito ? DISTRITOS[local.distrito].nome : local.regiao;
   return (
     <section className="cartao">
       <div className="cabeca filtravel">
         <h2>
-          <span>Escolas sem <em className={mudou ? "mudou" : undefined}>{espacos[indice].toLowerCase()}</em>, das maiores para as menores</span>
+          <span>Escolas sem registro de <em className={mudou ? "mudou" : undefined}>{espacos[indice].toLowerCase()}</em></span>
           <Dica
-            sobre="Escolas sem o espaço"
-            resumo="Escolas ordenadas pelo número de alunos da etapa."
+            sobre="Escolas sem registro do espaço"
+            resumo="Escolas em que o espaço não está no cadastro, com o número de alunos da etapa."
             dados="espaços de set/26; alunos de jun/26"
           />
         </h2>
@@ -31,11 +34,17 @@ export function EscolasSemEspaco({ etapa, espacos, indice, mudou, local, limpar 
         <>
           <div className="rolavel reserva-12">
             <table>
-              <thead><tr><th>#</th><th>Escola</th><th>Região (DRE)</th><th>Distrito</th><th className="num">Alunos</th><th className="folga">Também falta</th></tr></thead>
+              <thead><tr><th>#</th>
+                <TituloOrdenavel coluna="nome" nome="Escola" ordem={ordem} aoMudar={setOrdem} />
+                <TituloOrdenavel coluna="regiao" nome="Região (DRE)" ordem={ordem} aoMudar={setOrdem} />
+                <TituloOrdenavel coluna="distrito" nome="Distrito" ordem={ordem} aoMudar={setOrdem} />
+                <TituloOrdenavel coluna="alunos" nome="Alunos" numerica ordem={ordem} aoMudar={setOrdem} />
+                <th className="folga">Também sem registro</th>
+              </tr></thead>
               <tbody>
-                {linhas.slice(0, limite).map(([nome, distrito, alunos, faltam], i) => (
+                {ordenar(linhas, ordem).slice(0, limite).map(({ nome, regiao, distrito, alunos, faltam }, i) => (
                   <tr key={i}>
-                    <td>{i + 1}</td><th scope="row" className="leve">{nome}</th><td>{DISTRITOS[distrito].dre}</td><td>{DISTRITOS[distrito].nome}</td><td className="num"><strong>{numero(alunos)}</strong></td>
+                    <td>{i + 1}</td><th scope="row" className="leve">{nome}</th><td>{regiao}</td><td>{distrito}</td><td className="num"><strong>{numero(alunos)}</strong></td>
                     <td className="folga">{faltam.filter((f) => f !== indice).map((f) => espacos[f]).join(", ") || "—"}</td>
                   </tr>
                 ))}

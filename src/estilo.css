@@ -163,10 +163,10 @@ h2:has(> .dica) { display: flex; align-items: center; }
 .lista td.quebra { white-space: normal; }
 .lista tr.clicavel { cursor: pointer; }
 .lista tr.clicavel:hover { background: var(--fundo); }
-.lista button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.lista .ordenar { display: inline-flex; align-items: center; gap: .3rem; }
+.lista button, .ordenar { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ordenar { display: inline-flex; align-items: center; gap: .3rem; }
 .lista th.num { padding-left: 1.2rem; }
-.lista .num .ordenar { flex-direction: row-reverse; }
+.num .ordenar { flex-direction: row-reverse; }
 .ordenar svg { width: .85rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .35; }
 .ordenar:hover, .ordenar.ativa { color: var(--texto); }
 .ordenar:hover svg { opacity: .7; }
@@ -304,7 +304,7 @@ h2 em { color: var(--vermelho-texto); font-style: normal; }
   .lista { height: 31rem; font-size: .8125rem; }
   .lista th, .lista td { padding-right: .3rem; }
   .lista th.num { padding-left: .2rem; white-space: normal; vertical-align: bottom; }
-  .lista .ordenar { gap: .15rem; }
+  .ordenar { gap: .15rem; }
   .ordenar svg { width: .7rem; }
   .lista .amostra { margin-right: .35rem; }
   .quatro { gap: 1rem .5rem; }
