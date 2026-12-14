@@ -117,33 +117,33 @@ As taxas aparecem no painel em porcentagem: 0,96 é 96%.
 #regras([Matrículas e vagas],
   [*Vagas:* as das turmas abertas. *Fila:* crianças à espera de creche, em out/26],
   [Taxa de ocupação], $ "Ocupação" = "Matrículas" / "Vagas" $,
-  [Vagas livres], $ "Vagas livres" = "Vagas" - "Matrículas" $,
+  [Vagas livres], $ "Vagas_livres" = "Vagas" - "Matrículas" $,
   [Mudança em 1 ano], $ "Mudança" = "Matrículas"_"jun/26" - "Matrículas"_"jun/25" $,
-  [Fila de creche], $ "Fila" = "Fila"_"até 30 dias" + "Fila"_"mais de 30 dias" + "Fila"_"unidade específica" $,
-  [Fila maior que as vagas livres], $ "Fila"_"distrito" > "Vagas livres"_"distrito" $,
+  [Fila de creche], $ "Fila" = "Fila"_"até_30_dias" + "Fila"_"mais_de_30_dias" + "Fila"_"unidade_específica" $,
+  [Fila maior que as vagas livres], $ "Fila"_"distrito" > "Vagas_livres"_"distrito" $,
 )
 #regras([Infraestrutura],
   [*Unidades:* creches e escolas analisadas em cada etapa],
-  [Taxa sem o espaço], $ "Taxa" = "Unidades sem registro do espaço" / "Unidades analisadas" $,
+  [Taxa sem o espaço], $ "Taxa" = "Unidades_sem_registro_do_espaço" / "Unidades_analisadas" $,
 )
 #nota[*Unidades analisadas:* só as que têm 5 ou mais tipos de ambiente no cadastro, #num(d.infra.analisadas) no total. Com menos, o cadastro é tratado como incompleto.]
 #nota[*Espaços avaliados:* sanitário acessível em todas as etapas. Na creche e na pré-escola, também parque infantil, refeitório e brinquedoteca. No fundamental, também quadra, sala de leitura e laboratórios de informática e de ciências.]
 #regras([Orçamento],
   [*Previsto:* orçamento atualizado. *Contratado:* valor empenhado. *Entregue:* valor liquidado, com o serviço feito e conferido. *Congelado:* bloqueado pela Prefeitura],
   [Taxa de entrega], $ "Entrega" = "Entregue" / "Previsto" $,
-  [Contratado, a entregar], $ "A entregar" = "Contratado" - "Entregue" $,
-  [Ainda não usado], $ "Não usado" = "Previsto" - "Contratado" - "Congelado" $,
+  [Contratado, a entregar], $ "A_entregar" = "Contratado" - "Entregue" $,
+  [Ainda não usado], $ "Não_usado" = "Previsto" - "Contratado" - "Congelado" $,
 )
 #regras([Servidores],
   [*Cargos:* os de professor da rede direta, em dez/25],
-  [Taxa sem cargo efetivo], $ "Taxa" = "Cargos sem vínculo efetivo" / "Total de cargos" $,
-  [Taxa com 60 anos ou mais], $ "Taxa" = "Cargos efetivos com 60 anos ou mais" / "Cargos efetivos" $,
+  [Taxa sem cargo efetivo], $ "Taxa" = "Cargos_sem_vínculo_efetivo" / "Total_de_cargos" $,
+  [Taxa com 60 anos ou mais], $ "Taxa" = "Cargos_efetivos_com_60_anos_ou_mais" / "Cargos_efetivos" $,
 )
 #nota[*Privacidade:* o painel não tem dados individuais. Escolas com até 2 professores de 60 anos ou mais mostram "até 2".]
 #regras([Alimentação],
   [*Refeições:* inclui lanches. *Matrículas:* as de dez/25, no mesmo tipo de unidade],
-  [Preço médio da cidade], $ "Preço médio" = "Soma dos preços das 13 regiões" / 13 $,
-  [Refeições por criança, por dia], $ "Refeições por criança" = "Refeições do mês" / ("Dias letivos do mês" dot "Matrículas") $,
+  [Preço médio da cidade], $ "Preço_médio" = "Soma_dos_preços_das_13_regiões" / 13 $,
+  [Refeições por criança, por dia], $ "Refeições_por_criança" = "Refeições_do_mês" / ("Dias_letivos_do_mês" dot "Matrículas") $,
 )
 #nota[*Preço:* as 13 regiões têm o mesmo peso. Campo Limpo tem dois lotes, e o valor é a média deles.]
 #nota[*Meses usados:* de fev a nov/25. Janeiro, mês de férias, está em branco na base. Dezembro está incompleto: a rede parceira informou só 10 dias.]
