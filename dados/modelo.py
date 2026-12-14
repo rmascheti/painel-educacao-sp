@@ -330,6 +330,11 @@ def main() -> None:
     turmas, demanda = carregar_turmas(), carregar_demanda()
 
     dim_etapa = pd.DataFrame(ETAPAS, columns=["id_etapa", "etapa", "macroetapa", "regular", "ordem"])
+    # nível em que o orçamento é publicado: dimensão comum a etapa e classificação
+    dim_macro = pd.DataFrame({"macroetapa": dim_etapa.macroetapa.unique()})
+    dim_macro.insert(0, "id_macroetapa", dim_macro.index + 1)
+    id_macro = dim_macro.set_index("macroetapa").id_macroetapa
+    dim_etapa.insert(2, "id_macroetapa", dim_etapa.pop("macroetapa").map(id_macro))
     dim_escola = montar_escola(turmas)
     distritos = sorted(set(demanda.distrito))
     dim_distrito = pd.DataFrame({"id_distrito": range(1, len(distritos) + 1), "distrito": distritos})
@@ -355,8 +360,7 @@ def main() -> None:
     orc["vinculo_recurso"] = orc.vinculo_recurso.fillna("Não informado")  # coluna vazia até 2022
     dim_class = orc[nomes].drop_duplicates().sort_values(nomes).reset_index(drop=True)
     dim_class.insert(0, "id_classificacao", dim_class.index + 1)
-    macro = set(dim_etapa.macroetapa)
-    dim_class["macroetapa"] = dim_class.subfuncao.where(dim_class.subfuncao.isin(macro), "Não se aplica")
+    dim_class["id_macroetapa"] = dim_class.subfuncao.map(id_macro).fillna(id_macro["Não se aplica"]).astype(int)
     medidas = list(VALORES.values())
     fato_orc = (orc.merge(dim_class, on=nomes, validate="m:1")
                 .groupby(["ano", "id_classificacao"], as_index=False)[medidas].sum().round(2))
@@ -377,6 +381,11 @@ def main() -> None:
     testar("dim_escola sem rede/DRE/distrito nulos", dim_escola[["rede", "dre", "id_distrito"]].notna().all().all(), len(dim_escola))
     testar("fato_turma: medidas sem nulos ou negativos", fato_turma[["vagas", "matriculas"]].ge(0).all().all())
     testar("fato_orcamento conserva o total", (fato_orc[medidas].sum() - orc[medidas].sum()).abs().max() < 1, len(fato_orc))
+    testar("dim_macroetapa: nome único", dim_macro.macroetapa.is_unique, len(dim_macro))
+    testar("macroetapa: toda etapa e classificação tem chave válida",
+           dim_etapa.id_macroetapa.isin(dim_macro.id_macroetapa).all() and dim_class.id_macroetapa.isin(dim_macro.id_macroetapa).all())
+    sem_par = set(dim_macro.macroetapa) - set(dim_class.subfuncao) - {"Não se aplica"}
+    testar("macroetapa: todos os nomes existem no orçamento", not sem_par, ", ".join(sorted(sem_par)))
     testar("fato_ambiente: chave única", not fato_amb.duplicated(["id_escola", "ambiente"]).any(), len(fato_amb))
     testar("fato_ambiente: todos os espaços analisados existem na base", set(fato_amb.espaco.dropna()) == set(ESPACOS))
     # conciliação entre fontes independentes
@@ -387,7 +396,7 @@ def main() -> None:
             x, y = int(a[dt_turma, et]), int(b[dt_dem, et])
             testar(f"matrículas {et} {dt_dem[:7]}: turmas e demanda (tol. 0,5%)", abs(x - y) / y <= 0.005, f"{x} e {y}")
 
-    tabelas = {"dim_tempo": dim_tempo, "dim_etapa": dim_etapa, "dim_distrito": dim_distrito,
+    tabelas = {"dim_tempo": dim_tempo, "dim_etapa": dim_etapa, "dim_macroetapa": dim_macro, "dim_distrito": dim_distrito,
                "dim_escola": dim_escola, "dim_classificacao": dim_class, "fato_turma": fato_turma,
                "fato_demanda": fato_demanda, "fato_orcamento": fato_orc, "fato_ambiente": fato_amb,
                "fato_servidor": fato_serv, "fato_refeicao": fato_ref, "fato_preco_refeicao": carregar_precos()}

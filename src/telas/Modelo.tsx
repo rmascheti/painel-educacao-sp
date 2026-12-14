@@ -16,7 +16,8 @@ const TABELAS: Record<string, Tabela> = {
   escola: { nome: "Escola", linhas: ["nome, tipo e rede", "região (DRE) e distrito"] },
   etapa: { nome: "Etapa", linhas: ["creche, pré-escola,", "fundamental I e II e outras"] },
   tempo: { nome: "Tempo", linhas: ["data, mês e ano", "de cada base"] },
-  classificacao: { nome: "Classificação", linhas: ["tipo de gasto, projeto, etapa", "e origem do dinheiro"] },
+  classificacao: { nome: "Classificação", linhas: ["tipo de gasto, projeto", "e origem do dinheiro"] },
+  macroetapa: { nome: "Macroetapa", linhas: ["infantil, fundamental e outras", "liga o gasto às etapas"] },
 };
 type Tema = { id: string; nome: string; fatos: string[]; dimensoes: string[]; ligacoes: [string, string][]; respostas: string[] };
 const TEMAS: Tema[] = [
@@ -26,8 +27,8 @@ const TEMAS: Tema[] = [
   { id: "infraestrutura", nome: "Infraestrutura", fatos: ["ambiente", "turma"], dimensoes: ["escola", "distrito", "etapa"],
     ligacoes: [["ambiente", "escola"], ["turma", "escola"], ["turma", "etapa"], ["escola", "distrito"]],
     respostas: ["Escolas sem cada espaço, por etapa", "Alunos nas escolas onde falta o espaço"] },
-  { id: "orcamento", nome: "Orçamento", fatos: ["orcamento"], dimensoes: ["classificacao", "tempo"],
-    ligacoes: [["orcamento", "classificacao"], ["orcamento", "tempo"]],
+  { id: "orcamento", nome: "Orçamento", fatos: ["orcamento"], dimensoes: ["tempo", "classificacao", "macroetapa", "etapa"],
+    ligacoes: [["orcamento", "tempo"], ["orcamento", "classificacao"], ["classificacao", "macroetapa"], ["macroetapa", "etapa"]],
     respostas: ["Taxa de entrega por tipo de gasto e ano", "Situação dos maiores projetos", "Mudança no previsto por etapa"] },
   { id: "servidores", nome: "Servidores", fatos: ["servidor"], dimensoes: ["escola", "distrito", "tempo"],
     ligacoes: [["servidor", "escola"], ["servidor", "tempo"], ["escola", "distrito"]],

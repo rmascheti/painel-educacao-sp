@@ -33,6 +33,8 @@ erDiagram
     dim_etapa ||--o{ fato_turma : id_etapa
     dim_etapa ||--o{ fato_demanda : id_etapa
     dim_classificacao ||--o{ fato_orcamento : id_classificacao
+    dim_macroetapa ||--o{ dim_etapa : id_macroetapa
+    dim_macroetapa ||--o{ dim_classificacao : id_macroetapa
 ```
 
 | Tabela | Uma linha é | Medidas |
@@ -48,7 +50,7 @@ erDiagram
 ## Regras de uso
 - **Total de alunos:** filtrar `dim_etapa.regular = True`. As demais etapas contam o mesmo aluno de novo.
 - **Matrículas, vagas e fila são retratos:** não somar entre datas.
-- **Orçamento e matrículas:** ligar por ano e `macroetapa`, nunca por escola.
+- **Orçamento e matrículas:** ligar por ano e `id_macroetapa`, nunca por escola. Somar cada fato por ano e macroetapa antes de ligar, para não repetir valores.
 - **2026 é parcial:** orçamento extraído em 19/11/2026.
 - **Servidores:** cada linha da fonte é um cargo; quem tem dois cargos conta duas vezes.
 - **Refeições:** usar só 2025; os anos anteriores têm outra forma de contagem.

@@ -4,6 +4,7 @@
   "dim_distrito": 96,
   "dim_escola": 4695,
   "dim_etapa": 11,
+  "dim_macroetapa": 7,
   "dim_tempo": 7,
   "fato_ambiente": 78786,
   "fato_demanda": 1152,
@@ -113,6 +114,21 @@
    "teste": "fato_orcamento conserva o total",
    "ok": true,
    "detalhe": "3743"
+  },
+  {
+   "teste": "dim_macroetapa: nome único",
+   "ok": true,
+   "detalhe": "7"
+  },
+  {
+   "teste": "macroetapa: toda etapa e classificação tem chave válida",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "macroetapa: todos os nomes existem no orçamento",
+   "ok": true,
+   "detalhe": ""
   },
   {
    "teste": "fato_ambiente: chave única",

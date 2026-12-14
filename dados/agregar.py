@@ -382,10 +382,11 @@ def gravar(nome: str, conteudo: dict | list, **kw) -> None:
 
 def main() -> None:
     t = {p.stem: pd.read_csv(p) for p in MODELO.glob("*.csv")}
+    classe = t["dim_classificacao"].merge(t["dim_macroetapa"], on="id_macroetapa", validate="m:1")
     vagas, escolas = matriculas_e_vagas(t)
     infra, sem_espaco = infraestrutura(t)
     profs, professores = servidores(t)
-    gravar("painel.json", {"visao": visao_executiva(t), "vagas": vagas, "infra": infra, "orcamento": orcamento(t),
+    gravar("painel.json", {"visao": visao_executiva(t), "vagas": vagas, "infra": infra, "orcamento": orcamento({**t, "dim_classificacao": classe}),
                            "servidores": profs, "alimentacao": alimentacao(t)}, separators=(",", ":"))
     gravar("escolas.json", escolas, separators=(",", ":"))
     gravar("espacos.json", sem_espaco, separators=(",", ":"))

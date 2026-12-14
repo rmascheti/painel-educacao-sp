@@ -119,14 +119,14 @@ Todas as bases vêm do #link("https://dados.prefeitura.sp.gov.br")[Portal de Dad
 
 #pagebreak(weak: true)
 = 3. Modelo de dados
-O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usadas para filtrar e agrupar. As dimensões em comum permitem cruzar bases diferentes, como fila e vagas livres no mesmo distrito. Os diagramas estão no anexo.
+O modelo tem sete tabelas de fatos, com o que é medido, e seis dimensões, usadas para filtrar e agrupar. As dimensões em comum permitem cruzar bases diferentes, como fila e vagas livres no mesmo distrito. Os diagramas estão no anexo.
 #let n(t) = num(m.tabelas.at(t))
 #table(columns: (auto, 1fr, 1fr, auto), align: (left + top, left + top, left + top, right + top),
   [Fato], [Uma linha é], [Liga com], [Linhas],
   [`fato_turma`], [uma turma em uma data], [escola, etapa e tempo], [#n("fato_turma")],
   [`fato_demanda`], [um distrito, uma etapa e uma data], [distrito, etapa e tempo], [#n("fato_demanda")],
   [`fato_ambiente`], [um tipo de ambiente em uma escola], [escola], [#n("fato_ambiente")],
-  [`fato_orcamento`], [uma classificação em um ano], [classificação; ano; etapa, pela macroetapa], [#n("fato_orcamento")],
+  [`fato_orcamento`], [uma classificação em um ano], [classificação e, por ela, macroetapa; ano], [#n("fato_orcamento")],
   [`fato_servidor`], [escola, cargo, vínculo e faixa de idade em uma data], [escola e tempo], [#n("fato_servidor")],
   [`fato_refeicao`], [um tipo de unidade em um mês], [ano; tipo da escola, por tabela de correspondência], [#n("fato_refeicao")],
   [`fato_preco_refeicao`], [um lote de contrato, um tipo de refeição e um ano], [região (DRE); ano], [#n("fato_preco_refeicao")],
@@ -135,9 +135,10 @@ O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usa
   [Dimensão], [Conteúdo], [Linhas],
   [`dim_escola`], [nome, tipo, rede, região (DRE), distrito e coordenadas], [#n("dim_escola")],
   [`dim_distrito`], [nome e centro de cada distrito], [#n("dim_distrito")],
-  [`dim_etapa`], [etapa, macroetapa e se conta no total de alunos], [#n("dim_etapa")],
+  [`dim_etapa`], [etapa, chave da macroetapa e se conta no total de alunos], [#n("dim_etapa")],
+  [`dim_macroetapa`], [nível em que o orçamento é publicado, como Educação Infantil; liga etapa e classificação], [#n("dim_macroetapa")],
   [`dim_tempo`], [data, mês e ano de cada retrato], [#n("dim_tempo")],
-  [`dim_classificacao`], [grupo de despesa, programa, projeto, unidade, macroetapa e origem do dinheiro], [#n("dim_classificacao")],
+  [`dim_classificacao`], [grupo de despesa, programa, projeto, unidade, chave da macroetapa e origem do dinheiro], [#n("dim_classificacao")],
 )
 
 = 4. Regras de cálculo
@@ -312,10 +313,10 @@ As tabelas que foram construídas a partir do modelo conceitual. #text(weight: "
 // colunas: fatos em 0, dimensões em 6,15 e fatos em 12,3
 #let (e, c, r) = (4.7, 6.15, 12.3)
 #let f = c + 4.7
-#let (tempo, escola, distrito, etapa, classe) = (0, 3, 8.1, 10.9, 14.2)
-#let (turma, ambiente, orcamento) = (0.8, 5.6, 13.2)
+#let (tempo, escola, distrito, etapa, macro, classe) = (0, 2.7, 7.4, 10.1, 13.3, 15.5)
+#let (turma, ambiente, orcamento) = (0.8, 5.6, 14.5)
 #let (servidor, demanda, preco, refeicao) = (0, 7.6, 3.5, 12)
-#block(width: 17cm, height: 18.6cm, breakable: false, {
+#block(width: 17cm, height: 20cm, breakable: false, {
   let cheia(a, ka, m, b, kb, xa, xb) = traco((xa, meio(a, ka)), (m, meio(a, ka)), (m, meio(b, kb)), (xb, meio(b, kb)))
   let comum(a, ka, m, b, kb, xa, xb) = traco(tracejado: true, (xa, meio(a, ka)), (m, meio(a, ka)), (m, meio(b, kb)), (xb, meio(b, kb)))
   cheia(turma, 1, 5.2, tempo, 0, e, c)
@@ -331,25 +332,28 @@ As tabelas que foram construídas a partir do modelo conceitual. #text(weight: "
   comum(preco, 1, 11.6, escola, 2, r, f)
   comum(refeicao, 1, 12.05, escola, 3, r, f)
   traco((c + 2.35, escola + 3), (c + 2.35, distrito))
-  traco(tracejado: true, (c + 2.35, etapa + 2), (c + 2.35, classe))
+  traco((c + 2.35, etapa + 2), (c + 2.35, macro))
+  traco((c + 2.35, macro + 1), (c + 2.35, classe))
   tabela(0, turma, "fato_turma", (("PK", "id_turma"), ("FK", "data_ref"), ("FK", "id_escola"), ("FK", "id_etapa"), ("", "serie, turno"), ("", "vagas, matriculas")), vermelho)
   tabela(0, ambiente, "fato_ambiente", (("FK", "id_escola"), ("", "ambiente, espaco")), vermelho)
   tabela(0, orcamento, "fato_orcamento", (("", "ano"), ("FK", "id_classificacao"), ("", "vl_orcado_inicial"), ("", "vl_orcado_atualizado"), ("", "vl_congelado"), ("", "vl_empenhado"), ("", "vl_liquidado, vl_pago")), vermelho)
   tabela(c, tempo, "dim_tempo", (("PK", "data_ref"), ("", "ano, mes"), ("", "fechamento_ano")), petroleo)
   tabela(c, escola, "dim_escola", (("PK", "id_escola"), ("FK", "id_distrito"), ("", "dre"), ("", "tipo"), ("", "nome, rede, cod_inep"), ("", "subprefeitura"), ("", "latitude, longitude")), petroleo)
   tabela(c, distrito, "dim_distrito", (("PK", "id_distrito"), ("", "distrito"), ("", "latitude, longitude")), petroleo)
-  tabela(c, etapa, "dim_etapa", (("PK", "id_etapa"), ("", "etapa, ordem"), ("", "regular"), ("", "macroetapa")), petroleo)
-  tabela(c, classe, "dim_classificacao", (("PK", "id_classificacao"), ("", "macroetapa"), ("", "grupo_despesa"), ("", "programa, subfuncao"), ("", "projeto_atividade"), ("", "unidade_orcamentaria"), ("", "vinculo_recurso")), petroleo)
+  tabela(c, etapa, "dim_etapa", (("PK", "id_etapa"), ("FK", "id_macroetapa"), ("", "etapa, ordem"), ("", "regular")), petroleo)
+  tabela(c, macro, "dim_macroetapa", (("PK", "id_macroetapa"), ("", "macroetapa")), petroleo)
+  tabela(c, classe, "dim_classificacao", (("PK", "id_classificacao"), ("FK", "id_macroetapa"), ("", "grupo_despesa, programa"), ("", "subfuncao"), ("", "projeto_atividade"), ("", "unidade_orcamentaria"), ("", "vinculo_recurso")), petroleo)
   tabela(r, servidor, "fato_servidor", (("FK", "data_ref"), ("FK", "id_escola"), ("", "dre, cargo, vinculo"), ("", "faixa_idade"), ("", "cargos")), vermelho)
   tabela(r, preco, "fato_preco_refeicao", (("", "ano, lote"), ("", "dre"), ("", "tipo_refeicao"), ("", "preco")), vermelho)
   tabela(r, demanda, "fato_demanda", (("FK", "data_ref"), ("FK", "id_distrito"), ("FK", "id_etapa"), ("", "matriculas, fila_total"), ("", "fila por tipo de espera")), vermelho)
   tabela(r, refeicao, "fato_refeicao", (("", "ano, mes"), ("", "tipo_unidade"), ("", "gestao"), ("", "refeicoes, dias_uteis")), vermelho)
 })
 
+*Gasto e etapa:* `dim_macroetapa` reúne as etapas no nível em que o orçamento é publicado. Gasto e matrículas são somados por ano e macroetapa antes de se juntar.
+
 *Ligações por campo em comum:*
 - *Preço e região:* `dre` tem os mesmos nomes nas duas tabelas.
 - *Refeições e escolas:* `tipo_unidade` agrupa vários valores de `tipo`, por uma tabela de correspondência.
-- *Gasto e etapa:* `macroetapa` reúne as etapas no nível em que o orçamento é publicado.
 - *Ano:* orçamento, refeições e preços não têm data de retrato e se juntam às outras tabelas pelo ano.
 
 #pagebreak()
@@ -383,6 +387,6 @@ Todos os arquivos são do Portal de Dados Abertos da Prefeitura de São Paulo. O
   [Mapas], conjunto([Distritos do Município de São Paulo], "distritos"),
   arquivos("layerdistrito.zip"), datas([07/12/2015]),
 )
-- *Criadas pelo projeto:* `dim_etapa`, que organiza as etapas e séries das turmas, e `dim_tempo`, com as datas das bases.
+- *Criadas pelo projeto:* `dim_etapa`, que organiza as etapas e séries das turmas; `dim_macroetapa`, que usa os nomes do orçamento; e `dim_tempo`, com as datas das bases.
 - *Centro do distrito:* é a média das coordenadas das escolas, do cadastro de escolas.
 - *Nome repetido no portal:* os dados de out/26 da fila foram publicados com o nome do arquivo de agosto, `publicacao-demanda-e-matricula-ago-2026.csv`. O painel usa os de outubro (título Out/2026), salvos com "out" no nome.
