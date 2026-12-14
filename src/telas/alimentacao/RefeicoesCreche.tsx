@@ -24,6 +24,7 @@ export function RefeicoesCreche({ minimo }: { minimo: number }) {
               { termo: "Creches municipais", texto: "a Prefeitura conta as refeições servidas. Faltas das crianças reduzem o número" },
               { termo: "Creches parceiras", texto: "a Prefeitura conta pelo cadastro de alunos" },
             ]}
+            nota="A conta inclui as crianças de pré-escola atendidas nas creches."
             acao="Verificar o que houve nos meses abaixo do mínimo."
             dados="refeições de 2025; matrículas de dez/25"
           />

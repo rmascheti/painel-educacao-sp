@@ -189,7 +189,7 @@ O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usa
   [Indicador], [Cálculo],
   [Preço por refeição], [valor unitário pago às empresas em 2025, nas escolas da Prefeitura. A média é a simples das 13 regiões, sem peso pelo número de refeições. Campo Limpo tem dois lotes, e o valor é a média deles.],
   [Refeições por dia letivo], [refeições e lanches de fev a nov/25 ÷ dias letivos do período. Dezembro fica fora porque a rede parceira informou só 10 dias.],
-  [Refeições por criança, por dia], [em cada mês, refeições por dia letivo ÷ matrículas de dez/25 no mesmo tipo de unidade. A creche dos CEMEIs conta em creches municipais. O mínimo de 3 vem da Resolução FNDE 4/2026, art. 18.],
+  [Refeições por criança, por dia], [em cada mês, refeições por dia letivo ÷ matrículas de dez/25 no mesmo tipo de unidade. Inclui as crianças de pré-escola atendidas nas creches, porque a fonte conta por tipo de unidade. A creche dos CEMEIs conta em creches municipais. O mínimo de 3 vem da Resolução FNDE 4/2026, art. 18.],
   [Situação do dinheiro do PNAE], [entregue, contratado, congelado e ainda não usado, como em Orçamento, só no vínculo do PNAE],
   [Origem do dinheiro], [valor entregue nos projetos 6553 e 2801, pelo vínculo do recurso: Prefeitura, salário-educação e PNAE. Não inclui o Leve Leite.],
   [Gasto por ano], [os mesmos projetos mais o Leve Leite (2873). Fica em Orçamento, na aba Custeio.],

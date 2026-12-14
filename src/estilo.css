@@ -188,8 +188,9 @@ h2:has(> .dica) { display: flex; align-items: center; }
 .escolha select { margin-left: .4rem; padding: .35rem .6rem; border: 1px solid #8f8688; border-radius: .4rem; background: var(--cartao); color: var(--texto); font: inherit; font-weight: 600; }
 /* filtro que vale para a tela toda: fica preso abaixo da barra ao rolar */
 .filtro { position: sticky; top: var(--topo); z-index: 8; margin: -.5rem -2rem; padding: .5rem 2rem; background: var(--fundo); }
-.filtro .escolha { display: inline-flex; align-items: center; gap: .3rem; padding-left: 1rem; border: 1.5px solid var(--vermelho); border-radius: .7rem; background: var(--cartao); font-weight: 500; }
-.filtro select { margin: 0; padding: .65rem .9rem .65rem .4rem; border: 0; border-radius: .7rem; background: none; font-size: 1.1rem; cursor: pointer; }
+:is(.filtro, .seletor) .escolha { display: inline-flex; align-items: center; gap: .3rem; padding-left: 1rem; border: 1.5px solid var(--vermelho); border-radius: .7rem; background: var(--cartao); font-weight: 500; }
+:is(.filtro, .seletor) select { margin: 0; padding: .65rem .9rem .65rem .4rem; border: 0; border-radius: .7rem; background: none; font-size: 1.1rem; cursor: pointer; }
+.seletor { margin-bottom: .8rem; }
 h2 em { color: var(--vermelho-texto); font-style: normal; }
 /* realce passageiro do que o filtro mudou */
 .mudou { border-radius: .3rem; animation: mudou 1.6s ease-out; }
