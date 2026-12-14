@@ -118,7 +118,7 @@ Todas as bases vêm do #link("https://dados.prefeitura.sp.gov.br")[Portal de Dad
 
 #pagebreak(weak: true)
 = 3. Modelo de dados
-O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usadas para filtrar e agrupar. As dimensões em comum permitem cruzar bases diferentes, como fila e vagas livres no mesmo distrito.
+O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usadas para filtrar e agrupar. As dimensões em comum permitem cruzar bases diferentes, como fila e vagas livres no mesmo distrito. Os diagramas estão no anexo.
 #let n(t) = num(m.tabelas.at(t))
 #table(columns: (auto, 1fr, 1fr, auto), align: (left + top, left + top, left + top, right + top),
   [Fato], [Uma linha é], [Liga com], [Linhas],
@@ -232,3 +232,121 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos. Todos 
 
 #v(0.6em)
 #text(size: 8.5pt, fill: cinza)[Projeto independente, feito com dados abertos. Não é uma publicação oficial da Prefeitura de São Paulo.]
+
+#pagebreak(weak: true)
+// ---------- anexo: diagramas, com medidas em cm ----------
+#let traco(tracejado: false, ..pontos) = place(top + left, curve(
+  stroke: (paint: cinza, thickness: 0.8pt, dash: if tracejado { "dashed" } else { none }),
+  curve.move(pontos.pos().first().map(v => v * 1cm)),
+  ..pontos.pos().slice(1).map(p => curve.line(p.map(v => v * 1cm))),
+))
+#let rotulo(x, y, t) = place(top + left, dx: x * 1cm, dy: y * 1cm, text(size: 8pt, weight: "bold", fill: cinza, t))
+#let chave(cor, t) = box(baseline: 1pt, rect(width: 8pt, height: 8pt, radius: 2pt, fill: cor)) + h(4pt) + text(size: 9pt, t) + h(12pt)
+#let legenda = chave(vermelho, [O que é medido]) + chave(petroleo, [Como filtrar e agrupar])
+
+= Anexo. Modelo de dados em diagramas
+== Modelo conceitual
+O que existe na rede de ensino e como uma coisa se liga à outra. *1* e *N* mostram a quantidade: uma escola tem várias turmas, e cada turma é de uma escola.
+
+#legenda
+#let entidade(x, y, l, nome, apoio, cor) = place(top + left, dx: x * 1cm, dy: y * 1cm,
+  block(width: l * 1cm, height: 1.1cm, radius: 4pt, fill: cor, inset: 3pt, align(center + horizon, {
+    set par(leading: 0.4em)
+    text(size: 9pt, weight: "bold", fill: white, nome)
+    linebreak()
+    text(size: 7.5pt, fill: white, apoio)
+  })))
+#block(width: 17cm, height: 7.9cm, breakable: false, {
+  traco((1.5, 1), (1.5, 2.4)); rotulo(1.65, 1.15, "N"); rotulo(1.65, 1.95, "1")
+  traco((5.2, 1), (5.2, 2.4)); rotulo(5.35, 1.15, "N"); rotulo(5.35, 1.95, "1")
+  traco((7.4, 1), (7.4, 2.4)); rotulo(7.55, 1.15, "N"); rotulo(7.55, 1.95, "1")
+  traco((10.6, 1), (10.6, 1.7), (9, 1.7), (9, 2.4)); rotulo(10.75, 1.15, "1"); rotulo(9.15, 1.95, "N")
+  traco((12.6, 0.55), (14.2, 0.55)); rotulo(12.7, 0.15, "1"); rotulo(13.85, 0.15, "N")
+  traco((3, 2.85), (4.4, 2.85)); rotulo(3.1, 2.45, "1"); rotulo(4.05, 2.45, "N")
+  traco((9.4, 2.85), (10.4, 2.85)); rotulo(9.5, 2.45, "1"); rotulo(10.05, 2.45, "N")
+  traco((13, 2.65), (14.2, 2.65)); rotulo(13.1, 2.25, "N"); rotulo(13.95, 2.25, "1")
+  traco((3, 4.75), (6, 4.75), (6, 3.3)); rotulo(3.1, 4.35, "1"); rotulo(6.15, 3.45, "N")
+  traco((3, 5.2), (10.4, 5.2)); rotulo(3.1, 5.28, "1"); rotulo(10.05, 5.28, "N")
+  traco((13, 5), (13.6, 5), (13.6, 3.05), (14.2, 3.05)); rotulo(13.1, 5.08, "N"); rotulo(13.95, 3.13, "1")
+  traco((15.6, 3.3), (15.6, 4.6)); rotulo(15.75, 3.45, "N"); rotulo(15.75, 4.15, "1")
+  traco((15.6, 5.5), (15.6, 6.8)); rotulo(15.75, 5.65, "1"); rotulo(15.75, 6.35, "N")
+  traco((13, 7.3), (14.2, 7.3)); rotulo(13.1, 6.9, "N"); rotulo(13.95, 6.9, "1")
+  entidade(0, 0, 3, [Preço da refeição], [por contrato e ano], vermelho)
+  entidade(3.6, 0, 2.5, [Espaço], [quadra, sanitário...], vermelho)
+  entidade(6.5, 0, 2.7, [Cargo], [vínculo e idade], vermelho)
+  entidade(9.8, 0, 2.8, [Tipo de unidade], [creche, EMEI, EMEF], petroleo)
+  entidade(14.2, 0, 2.8, [Refeições], [servidas por mês], vermelho)
+  entidade(0, 2.3, 3, [Região], [diretoria de educação], petroleo)
+  entidade(4.4, 2.3, 5, [Escola], [nome, rede e endereço], petroleo)
+  entidade(10.4, 2.3, 2.6, [Turma], [vagas e matrículas], vermelho)
+  entidade(14.2, 2.3, 2.8, [Etapa], [creche, pré-escola...], petroleo)
+  entidade(0, 4.5, 3, [Distrito], [divisão da cidade], petroleo)
+  entidade(10.4, 4.5, 2.6, [Demanda], [matrículas e fila], vermelho)
+  entidade(14.2, 4.5, 2.8, [Nível de ensino], [infantil, médio...], petroleo)
+  entidade(10.4, 6.75, 2.6, [Gasto do ano], [previsto e entregue], vermelho)
+  entidade(14.2, 6.75, 2.8, [Classificação], [projeto, tipo, origem], petroleo)
+})
+*Tempo:* cada medida vale para uma data ou um período, que fica fora do desenho para facilitar a leitura.
+
+*O gasto não chega à escola:* a fonte do orçamento informa o nível de ensino, não a unidade. Por isso, o painel não mostra custo por escola.
+
+#pagebreak()
+== Modelo dimensional
+As tabelas que foram construídas a partir do modelo conceitual. #text(weight: "bold")[PK] é a chave que identifica a linha; #text(weight: "bold")[FK], a que aponta para outra tabela. Linha cheia: ligação por chave. Linha tracejada: ligação por um campo em comum.
+
+#legenda
+#let alt = 0.5
+#let cab = 0.65
+// meio da linha k de uma tabela que começa em y
+#let meio(y, k) = y + cab + alt * (k + 0.5)
+#let tabela(x, y, nome, campos, cor) = place(top + left, dx: x * 1cm, dy: y * 1cm,
+  block(width: 4.7cm, radius: 4pt, clip: true, stroke: 0.8pt + cor, fill: white, {
+    set block(spacing: 0pt)
+    block(width: 100%, height: cab * 1cm, fill: cor, inset: (x: 6pt), align(horizon, text(size: 9pt, weight: "bold", fill: white, nome)))
+    for (marca, campo) in campos {
+      block(width: 100%, height: alt * 1cm, inset: (x: 6pt), align(horizon, grid(columns: (0.65cm, 1fr),
+        text(size: 7pt, weight: "bold", fill: cor, marca), text(size: 8pt, campo))))
+    }
+  }))
+// colunas: fatos em 0, dimensões em 6,15 e fatos em 12,3
+#let (e, c, r) = (4.7, 6.15, 12.3)
+#let f = c + 4.7
+#let (tempo, escola, distrito, etapa, classe) = (0, 3, 8.1, 10.9, 14.2)
+#let (turma, ambiente, orcamento) = (0.8, 5.6, 13.2)
+#let (servidor, demanda, preco, refeicao) = (0, 7.6, 3.5, 12)
+#block(width: 17cm, height: 18.6cm, breakable: false, {
+  let cheia(a, ka, m, b, kb, xa, xb) = traco((xa, meio(a, ka)), (m, meio(a, ka)), (m, meio(b, kb)), (xb, meio(b, kb)))
+  let comum(a, ka, m, b, kb, xa, xb) = traco(tracejado: true, (xa, meio(a, ka)), (m, meio(a, ka)), (m, meio(b, kb)), (xb, meio(b, kb)))
+  cheia(turma, 1, 5.2, tempo, 0, e, c)
+  cheia(turma, 2, 5.65, escola, 0, e, c)
+  cheia(turma, 3, 5.25, etapa, 0, e, c)
+  cheia(ambiente, 0, 5.65, escola, 0, e, c)
+  cheia(orcamento, 1, 5.4, classe, 0, e, c)
+  cheia(servidor, 0, 11.6, tempo, 0, r, f)
+  cheia(servidor, 1, 11.85, escola, 0, r, f)
+  cheia(demanda, 0, 11.25, tempo, 0, r, f)
+  cheia(demanda, 1, 11.6, distrito, 0, r, f)
+  cheia(demanda, 2, 11.85, etapa, 0, r, f)
+  comum(preco, 1, 11.6, escola, 2, r, f)
+  comum(refeicao, 1, 12.05, escola, 3, r, f)
+  traco((c + 2.35, escola + 3), (c + 2.35, distrito))
+  traco(tracejado: true, (c + 2.35, etapa + 2), (c + 2.35, classe))
+  tabela(0, turma, "fato_turma", (("PK", "id_turma"), ("FK", "data_ref"), ("FK", "id_escola"), ("FK", "id_etapa"), ("", "serie, turno"), ("", "vagas, matriculas")), vermelho)
+  tabela(0, ambiente, "fato_ambiente", (("FK", "id_escola"), ("", "ambiente, espaco")), vermelho)
+  tabela(0, orcamento, "fato_orcamento", (("", "ano"), ("FK", "id_classificacao"), ("", "vl_orcado_inicial"), ("", "vl_orcado_atualizado"), ("", "vl_congelado"), ("", "vl_empenhado"), ("", "vl_liquidado, vl_pago")), vermelho)
+  tabela(c, tempo, "dim_tempo", (("PK", "data_ref"), ("", "ano, mes"), ("", "fechamento_ano")), petroleo)
+  tabela(c, escola, "dim_escola", (("PK", "id_escola"), ("FK", "id_distrito"), ("", "dre"), ("", "tipo"), ("", "nome, rede, cod_inep"), ("", "subprefeitura"), ("", "latitude, longitude")), petroleo)
+  tabela(c, distrito, "dim_distrito", (("PK", "id_distrito"), ("", "distrito"), ("", "latitude, longitude")), petroleo)
+  tabela(c, etapa, "dim_etapa", (("PK", "id_etapa"), ("", "etapa, ordem"), ("", "regular"), ("", "macroetapa")), petroleo)
+  tabela(c, classe, "dim_classificacao", (("PK", "id_classificacao"), ("", "macroetapa"), ("", "grupo_despesa"), ("", "programa, subfuncao"), ("", "projeto_atividade"), ("", "unidade_orcamentaria"), ("", "vinculo_recurso")), petroleo)
+  tabela(r, servidor, "fato_servidor", (("FK", "data_ref"), ("FK", "id_escola"), ("", "dre, cargo, vinculo"), ("", "faixa_idade"), ("", "cargos")), vermelho)
+  tabela(r, preco, "fato_preco_refeicao", (("", "ano, lote"), ("", "dre"), ("", "tipo_refeicao"), ("", "preco")), vermelho)
+  tabela(r, demanda, "fato_demanda", (("FK", "data_ref"), ("FK", "id_distrito"), ("FK", "id_etapa"), ("", "matriculas, fila_total"), ("", "fila por tipo de espera")), vermelho)
+  tabela(r, refeicao, "fato_refeicao", (("", "ano, mes"), ("", "tipo_unidade"), ("", "gestao"), ("", "refeicoes, dias_uteis")), vermelho)
+})
+
+*Ligações por campo em comum:*
+- *Preço e região:* `dre` tem os mesmos nomes nas duas tabelas.
+- *Refeições e escolas:* `tipo_unidade` agrupa vários valores de `tipo`, por uma tabela de correspondência.
+- *Gasto e etapa:* `macroetapa` reúne as etapas no nível em que o orçamento é publicado.
+- *Ano:* orçamento, refeições e preços não têm data de retrato e se juntam às outras tabelas pelo ano.

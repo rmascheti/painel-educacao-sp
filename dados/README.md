@@ -18,6 +18,8 @@ python -m venv .venv && .venv/bin/pip install -r dados/requirements.txt
 
 ## Modelo dimensional
 
+Os diagramas conceitual e dimensional completos estão no anexo do [PDF de regras de negócio](../public/regras-de-negocio-e-etl.pdf).
+
 ```mermaid
 erDiagram
     dim_tempo ||--o{ fato_turma : data_ref
