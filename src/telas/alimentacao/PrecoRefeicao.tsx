@@ -28,11 +28,11 @@ export function PrecoRefeicao() {
               sobre="Preço por refeição em cada região"
               resumo="Valor que a Prefeitura paga às empresas por refeição servida, em 2025."
               itens={tonsExplicados(preco(tipo.media))}
+              acao="Rever os contratos das regiões acima da média."
               nota="Só escolas da Prefeitura. A média é a das 13 regiões. Campo Limpo tem dois contratos, e o valor é a média deles. Os contratos podem ter regras diferentes."
               dados="2024 e 2025"
             />
           </h2>
-          <p className="acao"><b>O que fazer:</b> rever os contratos das regiões acima da média.</p>
         </div>
         <Escolha rotulo="Refeição" opcoes={PRECOS.map((p) => p.nome)} valor={nome} aoMudar={setNome} />
       </div>

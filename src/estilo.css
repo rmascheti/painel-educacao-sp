@@ -100,7 +100,8 @@ h2:has(> .dica) { display: flex; align-items: center; }
 .dica .resumo { font-size: 1rem; font-weight: 600; }
 .dica .itens { display: flex; flex-direction: column; gap: .5rem; }
 .dica .itens > span { display: flex; gap: .6rem; color: var(--texto-2); }
-.dica .itens b { display: block; color: var(--texto); font-weight: 600; }
+.dica .acao { color: var(--texto-2); }
+.dica .itens b, .dica .acao b { display: block; color: var(--texto); font-weight: 600; }
 .dica .cores { display: flex; flex-shrink: 0; gap: 2px; padding-top: .2rem; }
 .dica .itens:has(.cores i + i) .cores { width: 3.2rem; }
 .dica .cores i { width: .95rem; height: .95rem; border-radius: 3px; }
@@ -143,8 +144,6 @@ h2:has(> .dica) { display: flex; align-items: center; }
 .dica-barra > span { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
 .dica-barra i { width: .85rem; height: .85rem; border-radius: 3px; }
 .dica-barra em { font-style: normal; text-align: right; }
-.acao { margin-top: .35rem; color: var(--texto-2); }
-.acao b { color: var(--texto); font-weight: 600; }
 
 .quatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: .8rem; text-align: center; }
 .quatro h3 { color: var(--texto); }

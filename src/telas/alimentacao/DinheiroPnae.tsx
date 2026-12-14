@@ -16,11 +16,11 @@ export function DinheiroPnae() {
           sobre="Situação do dinheiro do PNAE"
           resumo="Verba federal para a merenda prevista em cada ano e o que foi feito com ela."
           itens={SITUACOES_EXPLICADAS}
+          acao="Cobrar as entregas contratadas e usar o que está parado."
           nota="Ao menos 45% do repasse de 2026 deve ir para a agricultura familiar. Os dados não mostram essa parte."
           dados="até 19/11/2026"
         />
       </h2>
-      <p className="acao"><b>O que fazer:</b> cobrar as entregas contratadas e usar o que está parado.</p>
       <Legenda itens={LEGENDA_ORCAMENTO} />
       <ul className="origem">
         {pnae.map((p) => (

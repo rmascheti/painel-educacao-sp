@@ -7,6 +7,8 @@ type Props = {
   resumo: ReactNode;
   /** Termos explicados, com as cores da legenda quando houver. */
   itens?: ItemDica[];
+  /** O que o gestor pode fazer com a informação. */
+  acao?: string;
   /** Data dos dados. */
   dados?: string;
   /** Uma observação curta, como o que o clique faz. */
@@ -23,7 +25,7 @@ function encaixar(el: HTMLElement | null) {
 }
 
 /** Ícone ⓘ com explicação. Abre com o mouse, o teclado ou o toque; Esc fecha. */
-export function Dica({ sobre, resumo, itens, dados, nota }: Props) {
+export function Dica({ sobre, resumo, itens, acao, dados, nota }: Props) {
   const [aberta, setAberta] = useState(false);
   const id = useId();
   return (
@@ -50,6 +52,7 @@ export function Dica({ sobre, resumo, itens, dados, nota }: Props) {
               ))}
             </span>
           )}
+          {acao && <span className="acao"><b>O que fazer</b> {acao}</span>}
           {(nota || dados) && <span className="rodape">{nota && <span>{nota}</span>}{dados && <span>Dados: {dados}</span>}</span>}
         </span>
       )}
