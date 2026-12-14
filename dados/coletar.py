@@ -39,6 +39,9 @@ ARQUIVOS = [
     ("territorio", "distritos", ["layerdistrito.zip"]),
 ]
 
+# O portal repete o nome deste arquivo em dois recursos (ago e out/2026): vale o recurso com este título.
+REPETIDOS = {"publicacao-demanda-e-matricula-ago-2026.csv": "Ago/2026"}
+
 
 def criar_sessao() -> requests.Session:
     sessao = requests.Session()
@@ -52,8 +55,12 @@ def enderecos(sessao: requests.Session, conjunto: str) -> dict[str, str]:
     """Nome do arquivo -> URL, para todos os recursos do conjunto."""
     r = sessao.get(API, params={"id": conjunto}, timeout=TEMPO_LIMITE)
     r.raise_for_status()
-    urls = [x["url"] for x in r.json()["result"]["resources"] if x.get("url")]
-    return {unquote(urlparse(u).path.rsplit("/", 1)[-1]): u for u in urls}
+    urls = {}
+    for x in r.json()["result"]["resources"]:
+        arquivo = unquote(urlparse(x.get("url") or "").path.rsplit("/", 1)[-1])
+        if REPETIDOS.get(arquivo, "") in x["name"]:
+            urls[arquivo] = x["url"]
+    return urls
 
 
 def baixar(sessao: requests.Session, url: str, destino: Path) -> None:
