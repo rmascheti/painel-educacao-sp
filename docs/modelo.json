@@ -1,0 +1,167 @@
+{
+ "tabelas": {
+  "dim_classificacao": 1927,
+  "dim_distrito": 96,
+  "dim_escola": 4694,
+  "dim_etapa": 11,
+  "dim_tempo": 6,
+  "fato_ambiente": 78785,
+  "fato_demanda": 1152,
+  "fato_orcamento": 3743,
+  "fato_refeicao": 66,
+  "fato_servidor": 42628,
+  "fato_turma": 307303
+ },
+ "testes": [
+  {
+   "teste": "demanda 2024-12-31: soma dos distritos = linha TOTAL",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "demanda 2025-12-31: soma dos distritos = linha TOTAL",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "demanda 2026-08-31: soma dos distritos = linha TOTAL",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "orçamento 2024: consolidado = arquivo anual",
+   "ok": true,
+   "detalhe": "dif. máx. R$ 0.00"
+  },
+  {
+   "teste": "orçamento 2025: consolidado = arquivo anual",
+   "ok": true,
+   "detalhe": "dif. máx. R$ 0.00"
+  },
+  {
+   "teste": "orçamento 2026: consolidado = arquivo anual",
+   "ok": true,
+   "detalhe": "dif. máx. R$ 0.00"
+  },
+  {
+   "teste": "orçamento: origem do dinheiro informada de 2023 em diante",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "servidores 2023-12-31: idades plausíveis",
+   "ok": true,
+   "detalhe": "18 a 81"
+  },
+  {
+   "teste": "servidores 2024-12-31: idades plausíveis",
+   "ok": true,
+   "detalhe": "19 a 82"
+  },
+  {
+   "teste": "servidores 2025-12-31: idades plausíveis",
+   "ok": true,
+   "detalhe": "19 a 83"
+  },
+  {
+   "teste": "fato_servidor conserva o total",
+   "ok": true,
+   "detalhe": "266788"
+  },
+  {
+   "teste": "servidores 2025: 95% ou mais dos professores efetivos com escola",
+   "ok": true,
+   "detalhe": "96.0%"
+  },
+  {
+   "teste": "refeições 2025: meses = total anual de cada tipo",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "refeições 2025: tipos = total geral publicado",
+   "ok": true,
+   "detalhe": "440562598"
+  },
+  {
+   "teste": "fato_turma: turma única por data",
+   "ok": true,
+   "detalhe": "307303"
+  },
+  {
+   "teste": "fato_demanda: chave única",
+   "ok": true,
+   "detalhe": "1152"
+  },
+  {
+   "teste": "96 distritos, todos com coordenada",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "dim_escola sem rede/DRE/distrito nulos",
+   "ok": true,
+   "detalhe": "4694"
+  },
+  {
+   "teste": "fato_turma: medidas sem nulos ou negativos",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "fato_orcamento conserva o total",
+   "ok": true,
+   "detalhe": "3743"
+  },
+  {
+   "teste": "fato_ambiente: chave única",
+   "ok": true,
+   "detalhe": "78785"
+  },
+  {
+   "teste": "fato_ambiente: todos os espaços analisados existem na base",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "matrículas CRECHE 2024-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "345019 × 345019"
+  },
+  {
+   "teste": "matrículas PRE 2024-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "216068 × 216107"
+  },
+  {
+   "teste": "matrículas FUND1 2024-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "250808 × 251032"
+  },
+  {
+   "teste": "matrículas FUND2 2024-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "183062 × 183303"
+  },
+  {
+   "teste": "matrículas CRECHE 2025-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "330106 × 330106"
+  },
+  {
+   "teste": "matrículas PRE 2025-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "206331 × 206370"
+  },
+  {
+   "teste": "matrículas FUND1 2025-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "267826 × 268037"
+  },
+  {
+   "teste": "matrículas FUND2 2025-12: turmas × demanda (tol. 0,5%)",
+   "ok": true,
+   "detalhe": "180450 × 180679"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-# Painel da rede municipal de ensino de São Paulo
+# Painel da Rede Municipal de Ensino de São Paulo
 
 Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne vagas, infraestrutura das escolas e orçamento em uma leitura rápida por região, com dados abertos da Prefeitura de São Paulo.
 
@@ -19,9 +19,9 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 | Infraestrutura | Espaços que faltam, por região, e lista de escolas |
 | Orçamento | Quanto foi entregue, contratado e congelado, por tipo de gasto |
 | Servidores | Professores sem cargo efetivo e com 60 anos ou mais, por região, distrito, escola e área |
-| Alimentação | Refeições por dia letivo e gasto por ano |
+| Alimentação | Origem do dinheiro da merenda, entrega do PNAE, refeições por aluno e gasto por ano |
 | Leis e metas | O que a legislação e os planos de governo preveem e o número correspondente no painel |
-| Modelo e metodologia | Diagrama do modelo, fontes, critérios e limitações |
+| Modelo e metodologia | Modelo de dados por tema, fontes e PDF com as regras de negócio e o ETL |
 
 ## Tecnologias
 
@@ -38,6 +38,7 @@ npm install
 npm run dev       # desenvolvimento
 npm run build     # verifica os tipos e gera dist/
 npm run preview   # serve dist/ localmente
+npm run pdf       # gera o PDF de regras de negócio (requer Typst)
 ```
 
 ## Estrutura
@@ -66,13 +67,7 @@ Fonte: [Portal de Dados Abertos da Prefeitura de São Paulo](https://dados.prefe
 | Servidores | Perfil dos servidores | dez/2023 a dez/2025 |
 | Alimentação | Refeições servidas | 2025 |
 
-Uma região recebe um alerta para:
-
-- cada etapa com 98% ou mais das vagas ocupadas;
-- fila de creche acima da média da cidade, em proporção a quem procura vaga;
-- parcela de escolas de ensino fundamental sem 2 ou mais de 5 espaços acima da média da cidade.
-
-**Limitações:** os limites são critérios deste projeto, não normas oficiais. A falta de um espaço indica ausência no cadastro, e não necessariamente na escola. Unidades com cadastro incompleto ficaram fora da análise.
+As regras de cálculo, os tratamentos e as limitações estão em [Regras de negócio e ETL](public/regras-de-negocio-e-etl.pdf), gerado a partir de [`docs/regras-de-negocio.typ`](docs/regras-de-negocio.typ).
 
 O painel já vem com os dados agregados. Para refazer a coleta e o tratamento, veja [`dados/`](dados/README.md).
 

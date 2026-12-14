@@ -4,7 +4,10 @@ import { Modelo } from "./Modelo";
 export function Metodologia({ aba }: { aba?: string }) {
   return (
     <>
-      <h1>Modelo e metodologia</h1>
+      <header className="cabeca">
+        <h1>Modelo e metodologia</h1>
+        <a className="botao" href="./regras-de-negocio-e-etl.pdf" download>Baixar regras de negócio e ETL (PDF)</a>
+      </header>
       <Modelo aba={aba} />
       <section className="cartao">
         <h2>Fontes</h2>

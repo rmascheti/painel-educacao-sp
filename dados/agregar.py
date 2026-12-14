@@ -4,7 +4,7 @@ Saída: src/dados/painel.json (indicadores) escolas.json (vagas por escola) e
        espacos.json (unidades analisadas e os espaços que faltam em cada uma) e professores.json (por escola)
 Uso:   python -I dados/agregar.py   (depois de modelo.py)
 
-Os critérios dos indicadores estão no README.md do projeto.
+Os critérios dos indicadores estão em docs/regras-de-negocio.typ.
 """
 from __future__ import annotations
 
@@ -368,7 +368,7 @@ def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
 def gravar(nome: str, conteudo: dict | list, **kw) -> None:
     arquivo = SAIDA / nome
     arquivo.write_text(json.dumps(conteudo, ensure_ascii=False, allow_nan=False, **kw) + "\n", encoding="utf-8")
-    print(f"{arquivo.relative_to(RAIZ)}: {arquivo.stat().st_size / 1024:.1f} KB")
+    print(f"{arquivo.resolve().relative_to(RAIZ)}: {arquivo.stat().st_size / 1024:.1f} KB")
 
 
 def main() -> None:
@@ -381,6 +381,9 @@ def main() -> None:
     gravar("escolas.json", escolas, separators=(",", ":"))
     gravar("espacos.json", sem_espaco, separators=(",", ":"))
     gravar("professores.json", professores, separators=(",", ":"))
+    # tamanho das tabelas e testes, para o PDF de regras de negócio
+    gravar("../../docs/modelo.json", {"tabelas": {n: len(df) for n, df in sorted(t.items())},
+                                      "testes": json.loads((MODELO / "_validacao.json").read_text("utf-8"))}, indent=1)
 
 
 if __name__ == "__main__":
