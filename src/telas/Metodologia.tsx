@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { numero } from "../dados";
+import { endereco, FONTES, type Fonte } from "../dados/fontes";
 
 type Tabela = { id: string; nome: string; resumo: string; x: number; y: number };
 const L = 230, A = 62;
@@ -36,16 +37,6 @@ function linha(de: Tabela, para: Tabela) {
   return `M${x1} ${de.y + A / 2}C${meio} ${de.y + A / 2} ${meio} ${para.y + A / 2} ${x2} ${para.y + A / 2}`;
 }
 
-const FONTES = [
-  ["Perfil das turmas", "Vagas, matrículas e ocupação", "dez/24, dez/25 e jun/26"],
-  ["Demanda e matrículas", "Fila de creche por distrito", "ago/26"],
-  ["Ambientes das unidades educacionais", "Espaços que faltam", "set/26"],
-  ["Execução orçamentária", "Previsto, entregue e congelado", "2018 a 19/11/2026"],
-  ["Perfil dos servidores", "Idade dos professores", "dez/23, dez/24 e dez/25"],
-  ["Relatório de refeições servidas", "Refeições por dia letivo", "2025"],
-  ["Distritos (contornos)", "Mapas", "lei de 1992"],
-];
-
 export function Metodologia() {
   const [ativa, setAtiva] = useState<string>();
   const ligada = (id: string) => !ativa || id === ativa || LIGACOES.some(([a, b]) => (a === ativa && b === id) || (b === ativa && a === id));
@@ -77,8 +68,12 @@ export function Metodologia() {
         <p className="apoio">Portal de Dados Abertos da Prefeitura de São Paulo</p>
         <div className="rolavel">
           <table>
-            <thead><tr><th>Base</th><th>Uso no painel</th><th>Referência</th></tr></thead>
-            <tbody>{FONTES.map(([base, uso, data]) => <tr key={base}><th scope="row">{base}</th><td>{uso}</td><td>{data}</td></tr>)}</tbody>
+            <thead><tr><th>Base</th><th>Uso no painel</th><th>Referência</th><th>Última atualização</th></tr></thead>
+            <tbody>
+              {(Object.keys(FONTES) as Fonte[]).map((f) => (
+                <tr key={f}><th scope="row"><a className="externo" href={endereco(f)} target="_blank" rel="noreferrer">{FONTES[f].nome}</a></th><td>{FONTES[f].uso}</td><td>{FONTES[f].referencia}</td><td>{FONTES[f].atualizada}</td></tr>
+              ))}
+            </tbody>
           </table>
         </div>
       </section>

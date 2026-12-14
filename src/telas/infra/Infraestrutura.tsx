@@ -2,6 +2,7 @@ import { Abas } from "../../componentes/Abas";
 import { BarrasHorizontais } from "../../componentes/BarrasHorizontais";
 import { Dica } from "../../componentes/Dica";
 import { Faixa } from "../../componentes/Faixa";
+import { Fontes } from "../../componentes/Fontes";
 import { dados, numero, porcento } from "../../dados";
 import { EspacosEtapa } from "./EspacosEtapa";
 
@@ -49,6 +50,7 @@ export function Infraestrutura({ aba }: { aba?: string }) {
           </div>
         </>
       )}
+      <Fontes usadas={["ambientes", "turmas"]} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { BarrasHorizontais } from "../componentes/BarrasHorizontais";
 import { Colunas } from "../componentes/Colunas";
 import { Dica } from "../componentes/Dica";
 import { Faixa } from "../componentes/Faixa";
+import { Fontes } from "../componentes/Fontes";
 import { dados, numero, porcento } from "../dados";
 import { ProfessoresPorRegiao } from "./ProfessoresPorRegiao";
 
@@ -36,6 +37,7 @@ export function Servidores() {
           <Colunas titulo="Professores efetivos por faixa de idade" itens={s.idades.map((f) => ({ nome: f.nome, valor: f.total, rotulo: numero(f.total), destaque: f.nome === "60 ou mais" }))} />
         </section>
       </div>
+      <Fontes usadas={["servidores", "turmas"]} />
     </>
   );
 }

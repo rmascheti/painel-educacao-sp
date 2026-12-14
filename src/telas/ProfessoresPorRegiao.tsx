@@ -1,40 +1,16 @@
 import { useState } from "react";
-import { Caminho, type Nivel } from "../componentes/Caminho";
 import { Dica } from "../componentes/Dica";
-import { Legenda } from "../componentes/Legenda";
-import { contornoDistrito, contornoRegiao, Mapa, type Area } from "../componentes/Mapa";
+import { MapaNiveis, type Local } from "../componentes/MapaNiveis";
 import { dados, numero, porcento } from "../dados";
-import { tom, tonsExplicados, TONS_COMPARACAO } from "../dados/comparacao";
+import { tonsExplicados } from "../dados/comparacao";
 import { useArquivo } from "../dados/useArquivo";
 
 const s = dados.servidores;
-const DISTRITOS = dados.vagas.distritos as Record<string, { nome: string; dre: string }>;
+const contar = <T extends { com60: number; total: number }>(l: T) => ({ ...l, parte: l.com60, todo: l.total });
 
-/** Mapa e lista de professores com 60 anos ou mais: cidade → região → distrito → escolas. */
+/** Mapa e quadro de professores com 60 anos ou mais. */
 export function ProfessoresPorRegiao() {
-  const [regiao, setRegiao] = useState<string>();
-  const [distrito, setDistrito] = useState<string>();
-
-  const linhas = (regiao
-    ? s.distritos.filter((d) => DISTRITOS[d.id].dre === regiao).map((d) => ({ ...d, id: String(d.id), nome: DISTRITOS[d.id].nome }))
-    : s.regioes.map((r) => ({ ...r, id: r.nome }))
-  ).sort((a, b) => b.valor - a.valor || b.com60 - a.com60);
-
-  const abrir = (id: string) => (regiao ? setDistrito(id) : setRegiao(id));
-  const anteriores: Nivel[] = [];
-  if (regiao) anteriores.push({ nome: "Todas as regiões", abrir: () => { setDistrito(undefined); setRegiao(undefined); } });
-  if (regiao && distrito) anteriores.push({ nome: regiao, abrir: () => setDistrito(undefined) });
-
-  const ativas: Area[] = linhas.map((r) => ({
-    id: r.id, nome: r.nome, cor: tom(r.valor, s.valor), d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id),
-    detalhe: `${porcento(r.valor, 1)} · ${numero(r.com60)} de ${numero(r.total)}`,
-  }));
-  const comDados = new Set(linhas.map((r) => r.id));
-  const inativas: Area[] = regiao
-    ? Object.keys(DISTRITOS).filter((id) => !comDados.has(id)).map((id) => ({ id, nome: "", detalhe: "", d: contornoDistrito(id), cor: "#f1eced", inativa: true }))
-    : [];
-  const foco = regiao ? Object.keys(DISTRITOS).filter((id) => DISTRITOS[id].dre === regiao).map(contornoDistrito) : undefined;
-
+  const [local, setLocal] = useState<Local>({});
   return (
     <section className="cartao">
       <h2>
@@ -48,34 +24,11 @@ export function ProfessoresPorRegiao() {
           dados="dez/25"
         />
       </h2>
-      <div className="lado">
-        <div>
-          <Mapa
-            titulo="Professores efetivos com 60 anos ou mais." areas={[...inativas, ...ativas]} foco={foco}
-            selecionada={distrito} aoClicar={abrir} voltar={anteriores.at(-1)}
-          />
-          <Legenda itens={[{ nome: "Mais professores com 60 anos ou mais", cores: TONS_COMPARACAO }]} />
-        </div>
-        <div className="lista">
-          {regiao && <Caminho anteriores={anteriores} atual={distrito ? DISTRITOS[distrito].nome : regiao} />}
-          <div className="rolavel">
-            {distrito ? <Escolas distrito={Number(distrito)} /> : (
-              <table>
-                <thead><tr>{!regiao && <th>#</th>}<th>{regiao ? "Distrito" : "Região (DRE)"}</th><th className="num">60 ou mais</th><th className="num">Proporção</th></tr></thead>
-                <tbody>
-                  {linhas.map((r, i) => (
-                    <tr key={r.id} className="clicavel" onClick={() => abrir(r.id)}>
-                      {!regiao && <td>{i + 1}</td>}
-                      <td><i className="amostra" style={{ background: tom(r.valor, s.valor) }} /><button type="button">{r.nome}</button></td>
-                      <td className="num">{numero(r.com60)} de {numero(r.total)}</td><td className="num"><strong>{porcento(r.valor, 1)}</strong></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </div>
-      </div>
+      <MapaNiveis
+        titulo="Professores efetivos com 60 anos ou mais" media={s.valor} legenda="Mais professores com 60 anos ou mais" colunas={["60 ou mais", "Proporção"]}
+        regioes={s.regioes.map(contar)} distritos={s.distritos.map(contar)} local={local} aoMudar={setLocal}
+        escolas={(d) => <Escolas distrito={d} />}
+      />
     </section>
   );
 }

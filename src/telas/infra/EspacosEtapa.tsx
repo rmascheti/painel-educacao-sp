@@ -2,45 +2,54 @@ import { useState } from "react";
 import { Dica } from "../../componentes/Dica";
 import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
-import { MapaRegioes } from "../../componentes/MapaRegioes";
+import { MapaNiveis, type Local } from "../../componentes/MapaNiveis";
 import { dados, numero, porcento } from "../../dados";
 import { tonsExplicados } from "../../dados/comparacao";
+import { EscolasDoDistrito } from "./EscolasDoDistrito";
 import { EscolasSemEspaco } from "./EscolasSemEspaco";
 
 type Etapa = (typeof dados.infra.etapas)[number];
 
 export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
   const [indice, setIndice] = useState(0);
-  const [regiao, setRegiao] = useState<string>();
+  const [mudou, setMudou] = useState(false);
+  const [local, setLocal] = useState<Local>({});
   const espaco = etapa.espacos[indice];
   const nomes = etapa.espacos.map((e) => e.nome);
   const media = (espaco.sem / etapa.unidades) * 100;
+  const nome = espaco.nome.toLowerCase();
+  const trocar = (v: string) => { setIndice(nomes.indexOf(v)); setMudou(true); };
+  const irPara = (l: Local) => { setLocal(l); setMudou(false); };
+  const contar = <T extends { unidades: number; sem: number[] }>(l: T) => ({ ...l, parte: l.sem[indice], todo: l.unidades });
   return (
     <>
+      <div className="filtro"><Escolha rotulo="Espaço" opcoes={nomes} valor={espaco.nome} aoMudar={trocar} /></div>
       <Faixa itens={[
         { nome: "Unidades analisadas", valor: numero(etapa.unidades), apoio: "com cadastro completo" },
-        { nome: "Sem o espaço selecionado", valor: numero(espaco.sem), apoio: `${porcento(media)} das unidades` },
-        { nome: "Alunos nessas unidades", valor: numero(espaco.alunos), apoio: "matriculados na etapa" },
+        { nome: `Sem ${nome}`, mudou, valor: numero(espaco.sem), apoio: `${porcento(media)} das unidades` },
+        { nome: "Alunos nessas unidades", mudou, valor: numero(espaco.alunos), apoio: "matriculados na etapa" },
       ]} />
       <section className="cartao">
         <h2>
-          Unidades sem o espaço por região
+          <span>Unidades sem <em key={nome} className={mudou ? "mudou" : undefined}>{nome}</em> por região</span>
           <Dica
-            sobre="Unidades sem o espaço por região"
+            sobre={`Unidades sem ${nome} por região`}
             resumo="Parte das unidades de cada região sem o espaço."
             itens={tonsExplicados(porcento(media, 1))}
-            nota="Clique em uma região para filtrar as escolas."
+            nota="Clique na região para ver distritos e escolas. A lista no fim da página acompanha."
             dados="set/26"
           />
         </h2>
-        <MapaRegioes
-          titulo={`${etapa.nome}: unidades sem ${espaco.nome}`} media={media} legenda="Mais falta" colunas={["Sem", "Proporção"]}
-          linhas={etapa.regioes.map((r) => ({ nome: r.nome, parte: r.sem[indice], todo: r.unidades }))}
-          selecionada={regiao} aoSelecionar={setRegiao}
-          filtro={<Escolha rotulo="Espaço" opcoes={nomes} valor={espaco.nome} aoMudar={(v) => setIndice(nomes.indexOf(v))} />}
+        <MapaNiveis
+          titulo={`${etapa.nome}: unidades sem ${nome}`} media={media} legenda="Mais falta" colunas={["Sem", "Proporção"]}
+          regioes={etapa.regioes.map(contar)} distritos={etapa.distritos.map(contar)} local={local} aoMudar={irPara}
+          escolas={(d) => <EscolasDoDistrito etapa={etapa.nome} indice={indice} distrito={d} />}
         />
       </section>
-      <EscolasSemEspaco key={`${indice}-${regiao}`} etapa={etapa.nome} espacos={nomes} indice={indice} regiao={regiao} limpar={() => setRegiao(undefined)} />
+      <EscolasSemEspaco
+        key={`${indice}-${local.regiao}-${local.distrito}`} etapa={etapa.nome} espacos={nomes} indice={indice} mudou={mudou}
+        local={local} limpar={() => irPara({})}
+      />
     </>
   );
 }

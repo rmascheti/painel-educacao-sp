@@ -17,3 +17,6 @@ export function reais(milhoes: number) {
   if (milhoes > 0 && milhoes < 1) return `R$ ${numero(milhoes * 1000)} mil`;
   return `R$ ${numero(milhoes, milhoes > 0 && milhoes < 10 ? 1 : 0)} mi`;
 }
+
+/** Distrito (id) → nome e região. Cada distrito pertence a uma só região. */
+export const DISTRITOS = dados.vagas.distritos as Record<string, { nome: string; dre: string }>;

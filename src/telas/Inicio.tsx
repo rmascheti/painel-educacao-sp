@@ -1,5 +1,6 @@
+import { Fontes } from "../componentes/Fontes";
 import { contornoDistrito, Mapa } from "../componentes/Mapa";
-import { dados, numero, porcento, reais } from "../dados";
+import { dados, DISTRITOS as TODOS, numero, porcento, reais } from "../dados";
 import { NOME_PAINEL } from "../paginas";
 
 const { vagas, infra, orcamento } = dados;
@@ -12,7 +13,7 @@ const NUMEROS = [
 
 /** Quanto mais escuro, mais matrículas. */
 const TONS = ["#eadfe0", "#eec9ca", "#e9a5a7", "#df7a7e", "#cb474d"];
-const DISTRITOS = Object.entries(vagas.distritos as Record<string, { nome: string; dre: string }>).map(([id, d]) => ({
+const DISTRITOS = Object.entries(TODOS).map(([id, d]) => ({
   id, ...d, matriculas: vagas.etapas.reduce((s, e) => s + (e.distritos.find((x) => String(x.id) === id)?.matriculas ?? 0), 0),
 })).sort((a, b) => a.matriculas - b.matriculas);
 const AREAS = DISTRITOS.map((d, i) => ({
@@ -38,6 +39,7 @@ export function Inicio() {
           <p><b>Secretaria de Educação:</b> decidir onde abrir vagas, reformar e investir primeiro.</p>
           <p><b>Diretorias Regionais (DREs):</b> ver sua região e achar as escolas que precisam de atenção.</p>
         </section>
+        <Fontes usadas={["turmas", "demanda", "ambientes", "orcamento"]} />
       </div>
       <figure>
         <Mapa titulo="Matrículas na rede municipal em cada um dos 96 distritos de São Paulo" areas={AREAS} />

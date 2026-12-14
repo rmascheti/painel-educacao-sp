@@ -1,7 +1,7 @@
 """Agrega o modelo dimensional no JSON consumido pelo painel React.
 
 Saída: src/dados/painel.json (indicadores) escolas.json (vagas por escola) e
-       espacos.json (espaços que faltam em cada escola) e professores.json (por escola)
+       espacos.json (unidades analisadas e os espaços que faltam em cada uma) e professores.json (por escola)
 Uso:   python -I dados/agregar.py   (depois de modelo.py)
 
 Os critérios dos indicadores estão no README.md do projeto.
@@ -213,16 +213,18 @@ def infraestrutura(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
         x = pd.DataFrame({"alunos": alunos[alunos.index.isin(faltas.index)]})
         for e in espacos:
             x[e] = ~x.index.isin(com[e])
-        x["dre"] = escola.dre.reindex(x.index)
+        x["dre"], x["id_distrito"] = escola.dre.reindex(x.index), escola.id_distrito.reindex(x.index)
         etapas.append({
             "nome": nome, "unidades": len(x),
             "espacos": [{"nome": e, "sem": int(x[e].sum()), "alunos": int(x.alunos[x[e]].sum())} for e in espacos],
             "regioes": [{"nome": d, "unidades": len(g), "sem": [int(g[e].sum()) for e in espacos]}
                         for d, g in x.groupby("dre")],
+            "distritos": [{"id": int(d), "unidades": len(g), "sem": [int(g[e].sum()) for e in espacos]}
+                          for d, g in x.groupby("id_distrito")],
         })
-        escolas[nome] = [[nome_escola(escola.tipo[i], escola.nome[i]), escola.dre[i], int(r.alunos),
+        escolas[nome] = [[nome_escola(escola.tipo[i], escola.nome[i]), int(r.id_distrito), int(r.alunos),
                           [k for k, e in enumerate(espacos) if r[e]]]
-                         for i, r in x.sort_values("alunos", ascending=False).iterrows() if r[espacos].any()]
+                         for i, r in x.sort_values("alunos", ascending=False).iterrows()]
     return {
         "analisadas": len(faltas), "semDoisOuMais": int((faltas >= MIN_FALTAS).sum()),
         "semSanitario": int((~faltas.index.isin(com["Sanitário acessível"])).sum()), "etapas": etapas,

@@ -2,6 +2,7 @@ import { BarrasHorizontais } from "../componentes/BarrasHorizontais";
 import { Colunas } from "../componentes/Colunas";
 import { Dica } from "../componentes/Dica";
 import { Faixa } from "../componentes/Faixa";
+import { Fontes } from "../componentes/Fontes";
 import { dados, numero, porcento, reais } from "../dados";
 
 const a = dados.alimentacao;
@@ -57,6 +58,7 @@ export function Alimentacao() {
         <p className="apoio">Em milhões de reais. 2026 até 19/11</p>
         <Colunas titulo="Gasto com alimentação por ano, em milhões de reais" itens={a.gastos.map((g) => ({ nome: String(g.ano), valor: g.merenda + g.leite, rotulo: numero(g.merenda + g.leite), parcial: g.ano === 2026 }))} />
       </section>
+      <Fontes usadas={["refeicoes", "orcamento"]} />
     </>
   );
 }

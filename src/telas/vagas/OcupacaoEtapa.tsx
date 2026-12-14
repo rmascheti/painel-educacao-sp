@@ -5,11 +5,10 @@ import { Legenda } from "../../componentes/Legenda";
 import { ListaEscolas } from "../../componentes/ListaEscolas";
 import { ordenar, TituloOrdenavel, type Ordem } from "../../componentes/Ordenacao";
 import { contornoDistrito, contornoRegiao, Mapa, type Area } from "../../componentes/Mapa";
-import { dados, numero, porcento } from "../../dados";
+import { dados, DISTRITOS, numero, porcento } from "../../dados";
 import { faixa, LEGENDA_OCUPACAO, FAIXAS_EXPLICADAS } from "../../dados/ocupacao";
 
 type Etapa = (typeof dados.vagas.etapas)[number];
-const DISTRITOS = dados.vagas.distritos as Record<string, { nome: string; dre: string }>;
 const INATIVA = "#f1eced";
 
 /** Mapa e lista da ocupação: cidade → região → distrito → escolas. */

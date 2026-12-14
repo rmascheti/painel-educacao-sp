@@ -3,6 +3,7 @@ import { BarraOrcamento, LEGENDA_ORCAMENTO, SITUACOES_EXPLICADAS } from "../../c
 import { Dica } from "../../componentes/Dica";
 import { Faixa } from "../../componentes/Faixa";
 import { Legenda } from "../../componentes/Legenda";
+import { Fontes } from "../../componentes/Fontes";
 import { dados, porcento, reais } from "../../dados";
 import { TipoGasto } from "./TipoGasto";
 
@@ -54,6 +55,7 @@ export function Orcamento({ aba }: { aba?: string }) {
           </section>
         </>
       )}
+      <Fontes usadas={grupo ? ["orcamento", { fonte: "turmas", ate: "dez/25", atualizada: "26/01/2026" }] : ["orcamento"]} />
     </>
   );
 }

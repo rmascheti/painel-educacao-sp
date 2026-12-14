@@ -1,5 +1,6 @@
 import { Abas } from "../../componentes/Abas";
 import { Faixa } from "../../componentes/Faixa";
+import { Fontes } from "../../componentes/Fontes";
 import { dados, numero, porcento } from "../../dados";
 import { FilaCreche } from "./FilaCreche";
 import { OcupacaoEtapa } from "./OcupacaoEtapa";
@@ -27,6 +28,7 @@ export function MatriculasVagas({ aba }: { aba?: string }) {
       ]} />
       {etapa ? <OcupacaoEtapa key={etapa.id} etapa={etapa} /> : <TodasEtapas />}
       {etapa?.id === "CRECHE" && <FilaCreche />}
+      <Fontes usadas={etapa?.id === "CRECHE" ? ["turmas", "demanda"] : ["turmas"]} />
     </>
   );
 }
