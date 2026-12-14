@@ -32,7 +32,7 @@
 #set par(leading: 0.62em, spacing: 0.95em)
 #set page(paper: "a4", margin: (x: 2cm, top: 2cm, bottom: 1.9cm), footer: context {
   set text(size: 8pt, fill: cinza)
-  grid(columns: (1fr, auto), [Painel da Rede Municipal de Ensino de São Paulo - Dados até 19/11/2026], counter(page).display("1 de 1", both: true))
+  grid(columns: (1fr, auto), [Painel da Rede Municipal de Ensino de São Paulo], counter(page).display("1 de 1", both: true))
 })
 #show heading.where(level: 1): it => block(above: 1.7em, below: 0.8em, sticky: true, text(size: 15pt, weight: "bold", it.body))
 #show heading.where(level: 2): it => block(above: 1.3em, below: 0.6em, sticky: true, text(size: 11pt, weight: "bold", fill: vermelho, it.body))
@@ -59,11 +59,11 @@ Como os dados públicos da Prefeitura viram os números do painel: de onde vêm,
   [*Falta estrutura?*], [Escolas sem registro de espaços essenciais, como sanitário acessível.], [Vale o que está no cadastro. Confirme com a escola antes de decidir.],
   [*O dinheiro virou entrega?*], [Valor entregue dividido pelo previsto mais atual.], [2026 está incompleto: os dados vão até 19/11.],
   [*Os professores são efetivos?*], [Cargos sem vínculo efetivo divididos por todos os cargos de professor.], [O Plano Nacional de Educação pede no máximo 30% até 2031. A cidade tem #pct(vinculo.valor, casas: 1).],
-  [*Onde agir na merenda?*], [Preço pago por região, refeições por criança na creche e dinheiro do PNAE sem entrega.], [Preço acima da média pede revisão do contrato. Creche em tempo integral: ao menos 3 refeições por dia.],
+  [*Onde agir na merenda?*], [Preço pago por região, refeições por criança na creche e dinheiro do PNAE sem entrega.], [Preço acima da média: vale rever o contrato. Creche em tempo integral: ao menos 3 refeições por dia.],
 )
 
 = 2. Fontes
-Todas as bases são do Portal de Dados Abertos da Prefeitura de São Paulo. O nome leva à página da base.
+Todas as bases são do Portal de Dados Abertos da Prefeitura de São Paulo. Clique no nome da base para abrir a página dela.
 #let base(nome, endereco) = link("https://dados.prefeitura.sp.gov.br/dataset/" + endereco, nome)
 #table(columns: (auto, 1fr, auto),
   [Base], [Uso], [Referência],
@@ -73,67 +73,80 @@ Todas as bases são do Portal de Dados Abertos da Prefeitura de São Paulo. O no
   base([Ambientes das unidades], "ambientes-das-unidades-educacionais"), [espaços registrados em cada escola], [set/26],
   base([Execução orçamentária], "execucao-orcamentaria"), [previsto, congelado, contratado e entregue], [2018 a 19/11/2026],
   base([Perfil dos servidores], "microdados-servidores-perfil"), [vínculo e idade dos professores], [dez/23, dez/24 e dez/25],
-  base([Refeições servidas], "alimentacao-escolar-relatorio-de-refeicoes-servidas"), [refeições por mês e tipo de unidade], [só 2025, pois a contagem mudou],
+  base([Refeições servidas], "alimentacao-escolar-relatorio-de-refeicoes-servidas"), [refeições por mês e tipo de unidade], [2025],
   base([Valor unitário das refeições], "alimentacao-escolar-valor-unitario-das-refeicoes"), [preço pago por refeição em cada região], [2024 e 2025],
   base([Distritos], "distritos"), [contornos dos mapas], [96 distritos],
 )
 
 = 3. Etapas do ETL
-#let caixa(titulo, corpo, cor) = block(fill: cor, radius: 5pt, inset: 9pt, width: 100%, height: 2.2cm, text(fill: white, size: 9pt)[*#titulo* \ #corpo])
+#let caixa(titulo, corpo) = block(fill: petroleo, radius: 5pt, inset: 9pt, width: 100%, height: 1.75cm, text(fill: white, size: 9pt)[*#titulo* \ #corpo])
 #let seta = align(horizon + center, text(size: 15pt, fill: cinza)[>])
 #block(breakable: false, grid(columns: (1fr, 14pt, 1fr, 14pt, 1fr, 14pt, 1fr), gutter: 3pt,
-  caixa([1\. Coletar], [baixa os arquivos originais, sem alterar], petroleo), seta,
-  caixa([2\. Tratar e modelar], [limpa, padroniza e cria as tabelas], petroleo), seta,
-  caixa([3\. Verificar], [#m.testes.len() testes; se um falhar, nada é gravado], vermelho), seta,
-  caixa([4\. Agregar], [gera os números e os mapas do painel], petroleo),
+  caixa([1\. Coletar], [baixa os arquivos originais, sem alterar]), seta,
+  caixa([2\. Tratar], [corrige e cria fatos e dimensões]), seta,
+  caixa([3\. Testar], [#m.testes.len() testes; se um falhar, nada é gravado]), seta,
+  caixa([4\. Calcular], [gera os indicadores e os mapas do painel]),
 ))
 
-#block(breakable: false, table(columns: (6.2cm, 1fr),
-  [Problema na fonte], [Tratamento],
-  [Codificação e formato dos números], [Acentos são lidos corretamente em qualquer arquivo, e "1.234,56" vira número.],
-  [Nomes com grafias diferentes], [Distritos e regiões são comparados em maiúsculas e sem acento. "Parque infantil" e "playground" viram um só espaço.],
-  [Ensino fundamental em uma só etapa], [Dividido pela série: do 1º ao 5º ano é Fundamental I; do 6º ao 9º, Fundamental II.],
-  [Aluno repetido em atividades complementares], [Essas turmas ficam fora do total de alunos.],
-  [Orçamento de toda a Prefeitura], [Só o órgão 16, Secretaria Municipal de Educação. A origem do dinheiro é analisada de 2023 em diante; antes, vem vazia.],
-  [Código da escola errado em servidores], [O detalhe por distrito e escola usa só dez/25.],
-))
+#block(breakable: false)[
+== O que é corrigido na etapa 2
+#table(columns: (4.1cm, 1fr, 5.6cm),
+  [Problema na base], [O que foi feito], [Exemplo],
+  [Números em formato de texto], [Convertidos para número.], ["1.234,56" vira 1234,56],
+  [Nomes escritos de formas diferentes], [Maiúsculas, sem acento e sem espaços a mais.], ["São Mateus" e "SAO MATEUS" viram o mesmo distrito],
+  [Dois nomes para o mesmo espaço], [Reunidos em um só nome.], ["Play ground" vira "Parque infantil"],
+  [Fundamental em uma só etapa], [Separado pela série da turma.], [3º ano vira Fundamental I; 7º ano, Fundamental II],
+  [Aluno contado duas vezes], [Turmas de atividades complementares saem do total de alunos.], [quem está no 5º ano e no reforço conta uma vez],
+  [Orçamento de toda a Prefeitura], [Fica só a Secretaria Municipal de Educação.], [órgão de código 16],
+  [Código da escola ilegível em servidores, em 2023 e 2024], [Nesses anos, a análise vai só até a região (DRE).], [por distrito e escola, só dez/25],
+)
+]
 
 = 4. Regras de cálculo
-#let regras(titulo, ..linhas) = block(breakable: false)[
+As taxas aparecem no painel em porcentagem: 0,96 é 96%.
+#show math.equation: set text(size: 11pt)
+#show math.equation.where(block: true): set align(left)
+#show math.equation.where(block: true): set block(spacing: 0pt)
+#let regras(titulo, variaveis, ..itens) = block(breakable: false, above: 1.5em)[
   == #titulo
-  #table(columns: (4.4cm, 1fr), [Indicador], [Cálculo], ..linhas)
+  #block(below: 1.1em, text(size: 9pt, fill: cinza)[Onde: #variaveis.])
+  #grid(columns: (5.2cm, 1fr), row-gutter: 0.95em, align: horizon, ..itens)
 ]
+#let nota(corpo) = block(above: 0.9em, text(size: 9pt, corpo))
+
 #regras([Matrículas e vagas],
-  [Taxa de ocupação], [matrículas ÷ vagas das turmas abertas, em jun/26],
-  [Vagas livres], [vagas − matrículas],
-  [Mudança em 1 ano], [matrículas de jun/26 − matrículas de jun/25, sempre no mesmo mês],
-  [Fila de creche], [até 30 dias + mais de 30 dias + unidade específica, em out/26],
-  [Fila maior que as vagas livres], [distritos em que a fila passa das vagas livres de creche],
+  [$M$: matrículas; $V$: vagas das turmas abertas; $F$: crianças na fila de creche, em out/26; $d$: distrito],
+  [Taxa de ocupação], $ O = M / V $,
+  [Vagas livres], $ L = V - M $,
+  [Mudança em 1 ano], $ Delta M = M_"jun/26" - M_"jun/25" $,
+  [Fila de creche], $ F = F_"até 30 dias" + F_"mais de 30 dias" + F_"unidade específica" $,
+  [Fila maior que as vagas livres], $ F_d > L_d $,
 )
 #regras([Infraestrutura],
-  [Unidades analisadas], [unidades com ao menos 5 tipos de ambiente no cadastro: #num(d.infra.analisadas). As demais têm cadastro incompleto.],
-  [Espaços avaliados], [Creche e pré-escola: sanitário acessível, parque infantil, refeitório e brinquedoteca. Fundamental: sanitário acessível, quadra, sala de leitura e laboratórios de informática e de ciências.],
-  [Taxa sem o espaço], [unidades sem registro do espaço ÷ unidades analisadas da etapa],
+  [$U$: unidades analisadas da etapa; $S$: unidades analisadas sem registro do espaço],
+  [Taxa sem o espaço], $ I = S / U $,
 )
+#nota[*Unidades analisadas:* só as que têm 5 ou mais tipos de ambiente no cadastro, #num(d.infra.analisadas) no total. Com menos, o cadastro é tratado como incompleto.]
+#nota[*Espaços avaliados:* sanitário acessível em todas as etapas. Na creche e na pré-escola, também parque infantil, refeitório e brinquedoteca. No fundamental, também quadra, sala de leitura e laboratórios de informática e de ciências.]
 #regras([Orçamento],
-  [Previsto], [orçado atualizado até 19/11/2026],
-  [Entregue], [valor liquidado: serviço feito e conferido],
-  [Contratado, a entregar], [empenhado − liquidado],
-  [Congelado], [bloqueado pela Prefeitura],
-  [Ainda não usado], [previsto − empenhado − congelado],
-  [Taxa de entrega], [entregue ÷ previsto],
+  [$P$: previsto atualizado; $E$: empenhado, ou seja, contratado; $Q$: liquidado, ou seja, entregue e conferido; $C$: congelado],
+  [Taxa de entrega], $ G = Q / P $,
+  [Contratado, a entregar], $ A = E - Q $,
+  [Ainda não usado], $ B = P - E - C $,
 )
 #regras([Servidores],
-  [Taxa sem cargo efetivo], [cargos sem vínculo efetivo ÷ cargos de professor da rede direta, em dez/25],
-  [Taxa com 60 anos ou mais], [cargos de professores efetivos com 60 anos ou mais ÷ cargos de professores efetivos],
-  [Privacidade], [O painel não tem dados individuais. Escolas com até 2 professores de 60 anos ou mais mostram "até 2".],
+  [$T$: cargos de professor; $N$: cargos sem vínculo efetivo; $H$: cargos efetivos; $H_(60+)$: cargos efetivos com 60 anos ou mais],
+  [Taxa sem cargo efetivo], $ X = N / T $,
+  [Taxa com 60 anos ou mais], $ Y = H_(60+) / H $,
 )
+#nota[*Privacidade:* o painel não tem dados individuais. Escolas com até 2 professores de 60 anos ou mais mostram "até 2".]
 #regras([Alimentação],
-  [Preço por refeição], [valor unitário pago às empresas em 2025. A média da cidade é a simples das 13 regiões. Campo Limpo tem dois lotes, e o valor é a média deles.],
-  [Refeições por dia letivo], [refeições e lanches ÷ dias letivos, de fev a nov/25. Dezembro fica fora porque a rede parceira informou só 10 dias.],
-  [Refeições por criança, por dia], [refeições por dia letivo ÷ matrículas de dez/25 no mesmo tipo de unidade. Inclui as crianças de pré-escola atendidas nas creches. O mínimo de 3 vem da Resolução FNDE 4/2026, art. 18.],
-  [Origem do dinheiro], [valor entregue nos projetos 6553 e 2801, por origem: Prefeitura, salário-educação e PNAE. Não inclui o Leve Leite.],
+  [$p_r$: preço da refeição na região $r$; $R$: refeições e lanches do mês; $D$: dias letivos do mês; $M$: matrículas de dez/25 no mesmo tipo de unidade],
+  [Preço médio da cidade], $ macron(p) = 1 / 13 sum_(r=1)^13 p_r $,
+  [Refeições por criança, por dia], $ K = R / (D dot M) $,
 )
+#nota[*Preço:* as 13 regiões têm o mesmo peso. Campo Limpo tem dois lotes, e o valor é a média deles.]
+#nota[*Refeições:* de fev a nov/25. Dezembro fica fora porque a rede parceira informou só 10 dias. O mínimo de 3 por dia vem da Resolução FNDE 4/2026, art. 18, e vale para creche em tempo integral.]
 
 = 5. Verificações
 O modelo só é gravado se passar em #m.testes.len() testes automáticos, e todos passaram. Eles conferem se:
@@ -148,7 +161,7 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos, e todo
 - *Espaço sem registro* pode existir na escola e não estar no cadastro.
 - *Datas diferentes:* fila (out/26) e vagas (jun/26) podem ser comparadas, mas não subtraídas.
 - *Orçamento:* 2026 não fechou, e os valores não têm correção pela inflação. A fonte não informa a escola, então não há custo por escola.
-- *Refeições:* nas creches parceiras, a fonte conta pelo cadastro de alunos; nas outras, pelas refeições servidas. A comparação é aproximada.
+- *Refeições:* a contagem mudou em 2025, por isso não há anos anteriores. Nas creches parceiras, a fonte conta pelo cadastro de alunos; nas outras, pelas refeições servidas. A comparação é aproximada.
 - *Preço por refeição:* sem a quantidade por região e as condições do contrato, não dá para calcular economia.
 - *Servidores:* são cargos, não pessoas. Quem tem dois cargos conta duas vezes.
 
@@ -160,10 +173,10 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos, e todo
   ..pontos.pos().slice(1).map(p => curve.line(p.map(v => v * 1cm))),
 ))
 #let chave(cor, t) = box(baseline: 1pt, rect(width: 8pt, height: 8pt, radius: 2pt, fill: cor)) + h(4pt) + text(size: 9pt, t) + h(12pt)
-#let legenda = chave(vermelho, [O que é medido]) + chave(petroleo, [Como filtrar e agrupar])
+#let legenda = chave(vermelho, [Fato: o que é medido]) + chave(petroleo, [Dimensão: como filtrar e agrupar])
 
 = Anexo. Modelo dimensional
-Sete fatos guardam o que é medido, e seis dimensões servem para filtrar e agrupar. #text(weight: "bold")[PK] é a chave que identifica a linha; #text(weight: "bold")[FK], a que aponta para outra tabela. Linha cheia: ligação por chave. Linha tracejada: ligação por um campo em comum.
+São sete fatos e seis dimensões. *PK* é a chave que identifica cada linha da tabela, e *FK* é a chave que aponta para outra tabela. A linha cheia liga as tabelas por chave. A tracejada liga por um campo com o mesmo conteúdo.
 
 #legenda
 #let alt = 0.5
@@ -218,6 +231,6 @@ Sete fatos guardam o que é medido, e seis dimensões servem para filtrar e agru
   tabela(r, refeicao, "fato_refeicao", (("", "ano, mes"), ("", "tipo_unidade"), ("", "gestao"), ("", "refeicoes, dias_uteis")), vermelho)
 })
 
-*Gasto e etapa:* `dim_macroetapa` reúne as etapas no nível em que o orçamento é publicado. Gasto e matrículas são somados por ano e macroetapa antes de se juntar.
+*Gasto e etapa:* o orçamento só informa níveis amplos, como Educação Infantil. A `dim_macroetapa` junta as etapas nesses mesmos níveis para comparar gasto e matrículas.
 
-*Ligações por campo em comum:* preço e região, por `dre`; refeições e escolas, por tipo de unidade, com uma tabela de correspondência. Orçamento, refeições e preços se juntam às outras tabelas pelo ano.
+*Linhas tracejadas:* o preço se liga à escola pela região (`dre`), e as refeições, pelo tipo de unidade. Orçamento, refeições e preços usam o ano, e não uma data.
