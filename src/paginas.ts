@@ -1,16 +1,18 @@
 import type { ComponentType } from "react";
 import { Alimentacao } from "./telas/Alimentacao";
+import { Inicio } from "./telas/Inicio";
 import { Infraestrutura } from "./telas/infra/Infraestrutura";
 import { Metodologia } from "./telas/Metodologia";
 import { Orcamento } from "./telas/orcamento/Orcamento";
 import { Servidores } from "./telas/Servidores";
 import { MatriculasVagas } from "./telas/vagas/MatriculasVagas";
-import { VisaoExecutiva } from "./telas/VisaoExecutiva";
+
+export const NOME_PAINEL = "Painel da Rede Municipal de Ensino";
 
 export type Pagina = { id: string; nome: string; Tela: ComponentType<{ aba?: string }> };
 
 export const PAGINAS: Pagina[] = [
-  { id: "visao", nome: "Visão executiva", Tela: VisaoExecutiva },
+  { id: "inicio", nome: "Início", Tela: Inicio },
   { id: "vagas", nome: "Matrículas e vagas", Tela: MatriculasVagas },
   { id: "infraestrutura", nome: "Infraestrutura", Tela: Infraestrutura },
   { id: "orcamento", nome: "Orçamento", Tela: Orcamento },

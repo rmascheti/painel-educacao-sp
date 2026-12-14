@@ -9,7 +9,7 @@ const TABELAS: Tabela[] = [
   { id: "fato_servidor", nome: "Servidores", resumo: "cargos por escola e idade", x: 0, y: 330 },
   { id: "dim_distrito", nome: "Distrito", resumo: "96 distritos", x: 385, y: 0 },
   { id: "dim_escola", nome: "Escola", resumo: "nome, tipo, rede e DRE", x: 385, y: 115 },
-  { id: "dim_etapa", nome: "Etapa", resumo: "creche, pré-escola, fundamental", x: 385, y: 230 },
+  { id: "dim_etapa", nome: "Etapa", resumo: "da creche ao fundamental II", x: 385, y: 230 },
   { id: "dim_tempo", nome: "Tempo", resumo: "data de cada retrato", x: 385, y: 345 },
   { id: "fato_demanda", nome: "Demanda", resumo: "matrículas e fila", x: 770, y: 20 },
   { id: "fato_orcamento", nome: "Orçamento", resumo: "previsto, entregue, congelado", x: 770, y: 165 },

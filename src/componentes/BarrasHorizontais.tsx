@@ -1,4 +1,4 @@
-import type { Barra } from "./CartaoTema";
+export type Barra = { nome: string; valor: number; rotulo: string; destaque?: boolean };
 
 /** Lista com o nome acima da barra e o valor à direita. */
 export function BarrasHorizontais({ itens, maximo = 100 }: { itens: Barra[]; maximo?: number }) {

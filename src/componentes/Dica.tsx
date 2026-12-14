@@ -21,7 +21,7 @@ function encaixar(el: HTMLElement | null) {
   const r = el.getBoundingClientRect();
   const sobra = r.right - (document.documentElement.clientWidth - 16);
   if (sobra > 0) el.style.marginLeft = `${-sobra}px`;
-  if (r.bottom > innerHeight && r.top > r.height + 40) Object.assign(el.style, { top: "auto", bottom: "100%" });
+  if (r.bottom > innerHeight && r.top > r.height + 80) Object.assign(el.style, { top: "auto", bottom: "100%" });
 }
 
 /** Ícone ⓘ com explicação. Abre com o mouse, o teclado ou o toque; Esc fecha. */

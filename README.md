@@ -2,7 +2,7 @@
 
 Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne vagas, infraestrutura das escolas e orçamento em uma leitura rápida por região, com dados abertos da Prefeitura de São Paulo.
 
-![Visão executiva do painel](docs/visao-executiva.png)
+![Página inicial do painel](docs/inicio.png)
 
 ## O que o painel responde
 
@@ -14,7 +14,7 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 
 | Tela | Conteúdo |
 |---|---|
-| Visão executiva | Resumo dos temas e regiões com mais alertas |
+| Início | Principais números da rede e para quem é o painel |
 | Matrículas e vagas | Ocupação por região, distrito e escola; fila de creche |
 | Infraestrutura | Espaços que faltam, por região, e lista de escolas |
 | Orçamento | Quanto foi entregue, contratado e congelado, por tipo de gasto |
