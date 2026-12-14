@@ -33,7 +33,8 @@ export function Efetivos() {
           />
         </h2>
         <MapaNiveis
-          titulo="Professores sem cargo efetivo" cor={corDaMeta} legenda={LEGENDA_META} colunas={["Sem efetivo", "Proporção"]}
+          titulo="Professores sem cargo efetivo" cor={corDaMeta} legenda={LEGENDA_META} semDados={{ legenda: "Sem professores da Prefeitura", motivo: "só creches parceiras e centros de atividades" }}
+          colunas={["Sem efetivo", "Proporção"]}
           regioes={v.regioes} distritos={v.distritos} local={local} aoMudar={setLocal}
           escolas={(d) => <Escolas distrito={d} ver="semEfetivo" />}
         />

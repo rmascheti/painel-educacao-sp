@@ -35,7 +35,8 @@ export function Com60() {
           />
         </h2>
         <MapaNiveis
-          titulo="Professores efetivos com 60 anos ou mais" cor={(v) => tom(v, s.valor)} legenda={[{ nome: "Mais professores com 60 anos ou mais", cores: TONS_COMPARACAO }]} colunas={["60 ou mais", "Proporção"]}
+          titulo="Professores efetivos com 60 anos ou mais" cor={(v) => tom(v, s.valor)} legenda={[{ nome: "Mais professores com 60 anos ou mais", cores: TONS_COMPARACAO }]} semDados={{ legenda: "Sem professores da Prefeitura", motivo: "só creches parceiras e centros de atividades" }}
+          colunas={["60 ou mais", "Proporção"]}
           regioes={s.regioes.map(contar)} distritos={s.distritos.map(contar)} local={local} aoMudar={setLocal}
           escolas={(d) => <Escolas distrito={d} ver="com60" />}
         />

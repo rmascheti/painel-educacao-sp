@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 import { DISTRITOS, numero, porcento } from "../dados";
 import { Caminho, type Nivel } from "./Caminho";
 import { Legenda, type ItemLegenda } from "./Legenda";
-import { contornoDistrito, contornoRegiao, Mapa, type Area } from "./Mapa";
+import { contornoDistrito, contornoRegiao, distritosSemDados, LISTRAS, Mapa, type Area } from "./Mapa";
 
 /** Onde a pessoa está: cidade (vazio), região ou distrito. */
 export type Local = { regiao?: string; distrito?: string };
 type Contagem = { parte: number; todo: number };
 type Props = {
-  titulo: string; cor: (valor: number) => string; legenda: ItemLegenda[]; colunas: [parte: string, valor: string];
+  titulo: string; cor: (valor: number) => string; legenda: ItemLegenda[];
+  /** Para os distritos sem o que o mapa mede: nome na legenda e motivo na dica. */
+  semDados: { legenda: string; motivo: string }; colunas: [parte: string, valor: string];
   regioes: (Contagem & { nome: string })[]; distritos: (Contagem & { id: number })[];
   /** Conteúdo do quadro quando há um distrito aberto. */
   escolas: (distrito: number) => ReactNode;
@@ -16,7 +18,7 @@ type Props = {
 };
 
 /** Mapa e quadro com a proporção de cada lugar: cidade → região → distrito → escolas. */
-export function MapaNiveis({ titulo, cor, legenda, colunas, regioes, distritos, escolas, local, aoMudar }: Props) {
+export function MapaNiveis({ titulo, cor, legenda, semDados, colunas, regioes, distritos, escolas, local, aoMudar }: Props) {
   const { regiao, distrito } = local;
   const linhas = (regiao
     ? distritos.filter((d) => DISTRITOS[d.id].dre === regiao).map((d) => ({ ...d, id: String(d.id), nome: DISTRITOS[d.id].nome }))
@@ -32,17 +34,14 @@ export function MapaNiveis({ titulo, cor, legenda, colunas, regioes, distritos, 
     id: l.id, nome: l.nome, cor: cor(l.valor), d: regiao ? contornoDistrito(l.id) : contornoRegiao(l.id),
     detalhe: `${porcento(l.valor, 1)} · ${numero(l.parte)} de ${numero(l.todo)}`,
   }));
-  const comDados = new Set(linhas.map((l) => l.id));
-  const inativas: Area[] = regiao
-    ? Object.keys(DISTRITOS).filter((id) => !comDados.has(id)).map((id) => ({ id, nome: "", detalhe: "", d: contornoDistrito(id), cor: "#f1eced", inativa: true }))
-    : [];
+  const vazios = regiao ? distritosSemDados(regiao, linhas.map((l) => l.id), semDados.motivo) : [];
   const foco = regiao ? Object.keys(DISTRITOS).filter((id) => DISTRITOS[id].dre === regiao).map(contornoDistrito) : undefined;
 
   return (
     <div className="lado">
       <div>
-        <Mapa titulo={titulo} areas={[...inativas, ...ativas]} foco={foco} selecionada={distrito} aoClicar={abrir} voltar={anteriores.at(-1)} />
-        <Legenda itens={legenda} />
+        <Mapa titulo={titulo} areas={[...vazios, ...ativas]} foco={foco} selecionada={distrito} aoClicar={abrir} voltar={anteriores.at(-1)} />
+        <Legenda itens={vazios.some((a) => a.semDados) ? [...legenda, { nome: semDados.legenda, cores: [LISTRAS] }] : legenda} />
       </div>
       <div className="lista">
         {regiao && <Caminho anteriores={anteriores} atual={distrito ? DISTRITOS[distrito].nome : regiao} />}

@@ -145,6 +145,7 @@ h2:has(> .dica) { display: flex; align-items: center; }
 
 .lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem; margin-top: .6rem; }
 .lado .mapa { height: 32rem; }
+.lado .mapa + .legenda { align-content: flex-start; min-height: 3.4rem; } /* duas linhas, para o cartão não crescer */
 /* altura fixa: trocar de nível não muda o tamanho do cartão nem desloca a página */
 .lista { display: flex; flex-direction: column; height: 35rem; padding: 0; }
 .lista .rolavel { margin: 0 -.6rem 0 0; padding-right: .6rem; overflow: auto; scrollbar-width: thin; }
@@ -279,6 +280,7 @@ h2 em { color: var(--vermelho-texto); font-style: normal; }
   .faixa { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
   .faixa > div + div { border-left: 0; }
   .lado .mapa { height: 24rem; }
+  .lado .mapa + .legenda { min-height: 5rem; }
   .filtro { margin: -.4rem -1rem; padding: .4rem 1rem; }
   .lista { height: 31rem; font-size: .8125rem; }
   .lista th, .lista td { padding-right: .3rem; }

@@ -4,12 +4,11 @@ import { Dica } from "../../componentes/Dica";
 import { Legenda } from "../../componentes/Legenda";
 import { ListaEscolas } from "../../componentes/ListaEscolas";
 import { ordenar, TituloOrdenavel, type Ordem } from "../../componentes/Ordenacao";
-import { contornoDistrito, contornoRegiao, Mapa, type Area } from "../../componentes/Mapa";
+import { contornoDistrito, contornoRegiao, distritosSemDados, LISTRAS, Mapa, type Area } from "../../componentes/Mapa";
 import { dados, DISTRITOS, numero, porcento } from "../../dados";
 import { faixa, LEGENDA_OCUPACAO, FAIXAS_EXPLICADAS } from "../../dados/ocupacao";
 
 type Etapa = (typeof dados.vagas.etapas)[number];
-const INATIVA = "#f1eced";
 
 /** Mapa e lista da ocupação: cidade → região → distrito → escolas. */
 export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
@@ -33,10 +32,7 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
     d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id),
     detalhe: `${porcento(r.ocupacao, 1)} · ${numero(r.livres)} vagas livres`,
   }));
-  const comTurma = new Set(linhas.map((r) => r.id));
-  const inativas: Area[] = regiao
-    ? Object.keys(DISTRITOS).filter((id) => !comTurma.has(id)).map((id) => ({ id, nome: "", detalhe: "", d: contornoDistrito(id), cor: INATIVA, inativa: true }))
-    : [];
+  const vazios = regiao ? distritosSemDados(regiao, linhas.map((r) => r.id), "sem turmas municipais desta etapa") : [];
 
   return (
     <section className="cartao">
@@ -54,10 +50,10 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
         <div>
           <Mapa
             titulo={`Ocupação das vagas: ${etapa.nome}`}
-            areas={[...inativas, ...ativas]} foco={regiao ? daRegiao.map(contornoDistrito) : undefined}
+            areas={[...vazios, ...ativas]} foco={regiao ? daRegiao.map(contornoDistrito) : undefined}
             selecionada={distrito} aoClicar={abrir} voltar={anteriores.at(-1)}
           />
-          <Legenda itens={LEGENDA_OCUPACAO} />
+          <Legenda itens={vazios.some((a) => a.semDados) ? [...LEGENDA_OCUPACAO, { nome: "Sem turmas municipais", cores: [LISTRAS] }] : LEGENDA_OCUPACAO} />
         </div>
         <div className="lista">
           {regiao && <Caminho anteriores={anteriores} atual={distrito ? DISTRITOS[distrito].nome : regiao} />}

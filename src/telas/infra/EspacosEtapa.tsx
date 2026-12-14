@@ -41,7 +41,8 @@ export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
           />
         </h2>
         <MapaNiveis
-          titulo={`${etapa.nome}: unidades sem ${nome}`} cor={(v) => tom(v, media)} legenda={[{ nome: "Mais falta", cores: TONS_COMPARACAO }]} colunas={["Sem", "Proporção"]}
+          titulo={`${etapa.nome}: unidades sem ${nome}`} cor={(v) => tom(v, media)} legenda={[{ nome: "Mais falta", cores: TONS_COMPARACAO }]} semDados={{ legenda: "Sem unidade analisada", motivo: "sem unidade municipal da etapa ou com cadastro incompleto" }}
+          colunas={["Sem", "Proporção"]}
           regioes={etapa.regioes.map(contar)} distritos={etapa.distritos.map(contar)} local={local} aoMudar={irPara}
           escolas={(d) => <EscolasDoDistrito etapa={etapa.nome} indice={indice} distrito={d} />}
         />
