@@ -20,6 +20,7 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 | Orçamento | Quanto foi entregue, contratado e congelado, por tipo de gasto |
 | Servidores | Professores sem cargo efetivo e com 60 anos ou mais, por região, distrito, escola e área |
 | Alimentação | Refeições por dia letivo e gasto por ano |
+| Leis e metas | O que a legislação e os planos de governo preveem e o número correspondente no painel |
 | Modelo e metodologia | Diagrama do modelo, fontes, critérios e limitações |
 
 ## Tecnologias

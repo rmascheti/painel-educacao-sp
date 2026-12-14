@@ -195,7 +195,8 @@ def matriculas_e_vagas(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
         "etapas": etapas,
         "distritos": {str(r.id_distrito): {"nome": nome_proprio(r.distrito), "dre": dre[r.id_distrito]}
                       for r in t["dim_distrito"].itertuples()},
-        "fila": {"total": int(fila.fila_total.sum()), "unidadeEspecifica": int(fila.fila_unidade_especifica.sum()),
+        "fila": {"total": int(fila.fila_total.sum()), "mais30": int(fila.fila_mais_30_dias.sum()),
+                 "unidadeEspecifica": int(fila.fila_unidade_especifica.sum()),
                  "distritos": {str(r.id_distrito): int(r.fila_total) for r in fila.itertuples()}},
     }, escolas
 

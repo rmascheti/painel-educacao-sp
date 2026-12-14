@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { Alimentacao } from "./telas/Alimentacao";
 import { Inicio } from "./telas/Inicio";
 import { Infraestrutura } from "./telas/infra/Infraestrutura";
+import { Leis } from "./telas/Leis";
 import { Metodologia } from "./telas/Metodologia";
 import { Orcamento } from "./telas/orcamento/Orcamento";
 import { Servidores } from "./telas/servidores/Servidores";
@@ -18,6 +19,7 @@ export const PAGINAS: Pagina[] = [
   { id: "orcamento", nome: "Orçamento", Tela: Orcamento },
   { id: "servidores", nome: "Servidores", Tela: Servidores },
   { id: "alimentacao", nome: "Alimentação", Tela: Alimentacao },
+  { id: "leis", nome: "Leis e metas", Tela: Leis },
   { id: "metodologia", nome: "Modelo e metodologia", Tela: Metodologia },
 ];
 

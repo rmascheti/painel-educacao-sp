@@ -43,6 +43,11 @@ export function FilaCreche() {
           <Dica
             sobre="Fila e vagas livres por região"
             resumo="Crianças à espera e vagas livres, na mesma escala."
+            itens={[
+              { termo: numero(fila.unidadeEspecifica), texto: "esperam uma escola específica" },
+              { termo: numero(fila.total - fila.unidadeEspecifica - fila.mais30), texto: "aceitam outra escola e esperam até 30 dias" },
+              { termo: numero(fila.mais30), texto: "aceitam outra escola e esperam há mais de 30 dias, único grupo que a Prefeitura conta como fila" },
+            ]}
             atencao="As datas são diferentes: não subtraia uma da outra."
             dados="fila de ago/26; vagas de jun/26"
           />
