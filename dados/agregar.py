@@ -310,6 +310,30 @@ def servidores(t: dict[str, pd.DataFrame]) -> tuple[dict, list]:
     }, escolas
 
 
+# tipo de unidade no cadastro -> linha correspondente no relatório de refeições.
+# Nos CEMEIs, as crianças de creche contam em "Creches municipais" e as de pré-escola em "Pré-escola (EMEI)".
+TIPOS_REFEICAO = {
+    "Creches parceiras": ["CR.P.CONV", "CEI INDIR"],
+    "Creches municipais": ["CEI DIRET", "CEU CEI", "CCI/CIPS", "CEMEI", "CEU CEMEI"],
+    "Pré-escola (EMEI)": ["EMEI", "CEU EMEI", "EMEI P FOM", "CEMEI", "CEU CEMEI"],
+    "Fundamental e outras": ["EMEF", "CEU EMEF", "EMEFM", "EMEF P FOM", "CIEJA", "EMEBS", "CMCT"],
+}
+ORIGEM_MERENDA = {
+    "Sem detalhamento": "prefeitura", "Ações Governamentais": "prefeitura",
+    "PMSP-SME-FNDE/SALÁRIO EDUCAÇÃO": "salario", "PMSP-SME/FNDE-PNAE": "pnae",
+    "PMSP-SME/Convênio SEDUC PNAE": "estado",
+}
+
+
+def alunos_por_tipo(t: dict[str, pd.DataFrame]) -> dict[str, int]:
+    """Matrículas de dez/25 nas unidades de cada linha do relatório, sem atividades complementares."""
+    m = t["fato_turma"].merge(t["dim_escola"][["id_escola", "tipo"]], on="id_escola", validate="m:1")
+    m = m[(m.data_ref.str[:7] == "2025-12") & (m.id_etapa != "COMPL")]
+    cemei, creche = m.tipo.isin(["CEMEI", "CEU CEMEI"]), m.id_etapa == "CRECHE"
+    fora = {"Creches municipais": cemei & ~creche, "Pré-escola (EMEI)": cemei & creche}
+    return {n: int(m[m.tipo.isin(tipos) & ~fora.get(n, False)].matriculas.sum()) for n, tipos in TIPOS_REFEICAO.items()}
+
+
 def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
     r = t["fato_refeicao"]
     cheios = r[r.mes.between(2, 11)]  # dezembro tem apuração parcial na rede parceira
@@ -318,9 +342,22 @@ def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
     codigo = o.projeto_atividade.str[:4]
     gasto = lambda cods: o[codigo.isin(cods)].groupby("ano").vl_liquidado.sum() / 1e6
     merenda, leite = gasto(["6553", "2801"]), gasto(["2873"])
+    m = o[codigo.isin(["6553", "2801"]) & (o.vinculo_recurso != "Não informado")]
+    m = m.assign(origem=m.vinculo_recurso.map(ORIGEM_MERENDA))
+    assert m.origem.notna().all(), "origem do dinheiro da merenda não mapeada"
+    soma = m.groupby(["ano", "origem"])[["vl_liquidado", "vl_orcado_atualizado"]].sum()
+    entregue = (soma.vl_liquidado / 1e6).unstack(fill_value=0)
+    assert entregue.estado.max() == 0, "convênio estadual passou a ter entrega: mostrar na tela"
+    pnae = soma.xs("pnae", level="origem")
+    alunos = alunos_por_tipo(t)
+    por_tipo = cheios.groupby("tipo_unidade").refeicoes.sum() / mes.dias.sum()
     return {
+        "origem": [{"ano": int(a), **{k: round(float(x[k]), 1) for k in ("prefeitura", "salario", "pnae")}}
+                   for a, x in entregue.iterrows()],
+        "pnae": [{"ano": int(a), "previsto": round(x.vl_orcado_atualizado / 1e6, 1), "entregue": round(x.vl_liquidado / 1e6, 1),
+                  "valor": pct(x.vl_liquidado, x.vl_orcado_atualizado)} for a, x in pnae.iterrows()],
+        "porAluno": [{"nome": n, "valor": round(float(por_tipo[n] / a), 1)} for n, a in alunos.items()],
         "total": int(r.refeicoes.sum()), "porDia": round(mes.refeicoes.sum() / mes.dias.sum()),
-        "meses": [{"mes": int(m), "porDia": round(x.refeicoes / x.dias)} for m, x in mes.iterrows()],
         "tipos": [{"nome": n, "total": int(v)} for n, v in
                   r.groupby("tipo_unidade").refeicoes.sum().sort_values(ascending=False).items()],
         "gastos": [{"ano": int(a), "merenda": round(float(merenda[a]), 1), "leite": round(float(leite[a]), 1)}

@@ -216,6 +216,10 @@ h2 em { color: var(--vermelho-texto); font-style: normal; }
 
 .empilhada { display: flex; gap: 2px; height: 1.3rem; }
 .empilhada i { flex-basis: 0; min-width: 0; }
+.origem { display: flex; flex-direction: column; justify-content: space-around; flex: 1; margin-top: .6rem; }
+.origem li { display: grid; grid-template-columns: 1fr auto; gap: .4rem; padding: .7rem 0; border-top: 1px solid var(--linha); }
+.origem strong { font-weight: 600; }
+.origem .empilhada { grid-column: 1 / -1; height: 1.7rem; }
 .gastos { margin-top: .6rem; }
 .gastos a { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 8rem; align-items: center; gap: 1.5rem; padding: 1.7rem 0; border-top: 1px solid var(--linha); }
 .gastos a:hover h3 { color: var(--vermelho-texto); }

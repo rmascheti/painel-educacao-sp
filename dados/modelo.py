@@ -311,10 +311,14 @@ def main() -> None:
 
     orc = carregar_orcamento()
     atributos = {"Ds_Grupo": "grupo_despesa", "Ds_Programa": "programa", "Ds_SubFuncao": "subfuncao",
-                 "ProjAtiv_Descricao": "projeto_atividade", "Ds_Unidade": "unidade_orcamentaria"}
+                 "ProjAtiv_Descricao": "projeto_atividade", "Ds_Unidade": "unidade_orcamentaria",
+                 "TXT_VINC_PMSP": "vinculo_recurso"}
     orc = orc.rename(columns=atributos)
     nomes = list(atributos.values())
     orc[nomes] = orc[nomes].apply(lambda s: s.str.strip())
+    sem_vinculo = orc.vinculo_recurso.isna()
+    testar("orçamento: origem do dinheiro informada de 2023 em diante", not sem_vinculo[orc.ano >= 2023].any())
+    orc["vinculo_recurso"] = orc.vinculo_recurso.fillna("Não informado")  # coluna vazia até 2022
     dim_class = orc[nomes].drop_duplicates().sort_values(nomes).reset_index(drop=True)
     dim_class.insert(0, "id_classificacao", dim_class.index + 1)
     macro = set(dim_etapa.macroetapa)

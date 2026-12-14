@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { Fontes } from "../componentes/Fontes";
 import { dados, numero, porcento } from "../dados";
 
-const { vagas, infra, orcamento, servidores } = dados;
+const { vagas, infra, orcamento, servidores, alimentacao } = dados;
+const pnae = alimentacao.pnae.at(-1)!;
+const porCrianca = alimentacao.porAluno.find((t) => t.nome === "Creches municipais")!;
 const fundamental = infra.etapas.find((e) => e.nome === "Fundamental")!;
 const semEspaco = (nome: string) => fundamental.espacos.find((e) => e.nome === nome)!.sem;
 
@@ -61,6 +63,19 @@ const TEMAS: Tema[] = [
     ],
     href: "#servidores/efetivos", tela: "Servidores",
   },
+  {
+    nome: "Alimentação escolar",
+    regras: [
+      { texto: <>Usar ao menos <b>45% do dinheiro do PNAE</b> em compras da agricultura familiar.</>, norma: "Lei 15.226/2025", href: `${PLANALTO}_ato2023-2026/2025/lei/L15226.htm` },
+      { texto: <>Servir <b>ao menos 3 refeições por dia</b> na creche em tempo integral.</>, norma: "Resolução FNDE 4/2026, art. 18", href: "https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2026/resolucao-cd_fnde-no-4-de-26-de-fevereiro-de-2026.pdf" },
+      { texto: <>Aumentar a compra de <b>alimentos orgânicos</b> ano a ano, até 100% em 2026.</>, norma: "Lei municipal 16.140/2015 e Decreto 56.913/2016", href: "https://legislacao.prefeitura.sp.gov.br/leis/decreto-56913-de-05-de-abril-de-2016" },
+    ],
+    numeros: [
+      { valor: porcento(pnae.valor), nome: "do PNAE previsto para 2026 entregue até 19/11" },
+      { valor: numero(porCrianca.valor, 1), nome: "refeições por criança, por dia, nas creches municipais" },
+    ],
+    href: "#alimentacao", tela: "Alimentação",
+  },
 ];
 
 export function Leis() {
@@ -84,7 +99,7 @@ export function Leis() {
           </div>
         </section>
       ))}
-      <Fontes usadas={["turmas", "demanda", "ambientes", "orcamento", "servidores"]} />
+      <Fontes usadas={["turmas", "demanda", "ambientes", "orcamento", "servidores", "refeicoes"]} />
     </>
   );
 }
