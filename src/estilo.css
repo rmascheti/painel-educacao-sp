@@ -36,7 +36,7 @@ main { padding: 1.8rem 2rem 2.5rem; display: flex; flex-direction: column; gap: 
 .menu nav { display: flex; flex-direction: column; gap: .2rem; padding: 1rem .7rem; }
 .menu a { display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border-radius: .5rem; color: var(--texto-2); font-weight: 500; }
 .menu a:hover { background: var(--fundo); color: var(--texto); }
-.menu a[aria-current] { color: var(--vermelho-texto); background: var(--vermelho-claro); font-weight: 600; }
+.menu a[aria-current] { color: var(--vermelho-texto); background: var(--vermelho-claro); }
 .icone { flex-shrink: 0; width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .menu .fonte { margin-top: auto; padding: 1rem 1.4rem; font-size: .8rem; color: var(--texto-2); }
 
@@ -233,7 +233,6 @@ h2 em { color: var(--vermelho-texto); font-style: normal; }
 
 .modelo { display: block; width: 100%; max-width: 68rem; margin: 0 auto; min-width: 44rem; }
 .modelo path { fill: none; stroke: #8f8688; stroke-width: 1.6; transition: opacity .15s; }
-.modelo path.parcial { stroke-dasharray: 5 4; }
 .modelo path.forte { stroke: var(--texto); stroke-width: 2.4; }
 .modelo .fraca { opacity: .22; }
 .modelo g { transition: opacity .15s; }
@@ -241,8 +240,6 @@ h2 em { color: var(--vermelho-texto); font-style: normal; }
 .modelo .dimensao rect { fill: #05647d; }
 .modelo text { fill: #fff; font-size: 14px; }
 .modelo .titulo { font-size: 17px; font-weight: 600; }
-.texto ul { margin-top: .6rem; padding-left: 1.1rem; list-style: disc; }
-.texto li { padding: .25rem 0; }
 
 /* leis e metas: regra à esquerda, número do painel à direita */
 .lei { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.4rem 3rem; }

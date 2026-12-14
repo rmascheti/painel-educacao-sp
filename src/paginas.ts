@@ -8,7 +8,7 @@ import { Orcamento } from "./telas/orcamento/Orcamento";
 import { Servidores } from "./telas/servidores/Servidores";
 import { MatriculasVagas } from "./telas/vagas/MatriculasVagas";
 
-export const NOME_PAINEL = "Painel da Rede Municipal de Ensino";
+export const NOME_PAINEL = "Painel da Rede Municipal de Ensino de São Paulo";
 
 export type Pagina = { id: string; nome: string; Tela: ComponentType<{ aba?: string }> };
 

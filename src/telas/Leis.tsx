@@ -11,7 +11,7 @@ const PNE = `${PLANALTO}_ato2023-2026/2026/lei/l15388.htm`;
 const CONSTITUICAO = `${PLANALTO}constituicao/constituicao.htm`;
 
 type Regra = { texto: ReactNode; norma: string; href: string };
-type Tema = { nome: string; regras: Regra[]; numeros: { valor: string; nome: string }[]; nota: ReactNode; href: string; tela: string };
+type Tema = { nome: string; regras: Regra[]; numeros: { valor: string; nome: string }[]; href: string; tela: string };
 
 /** Textos conferidos nas normas em 14/12/2026 (D-052). */
 const TEMAS: Tema[] = [
@@ -25,9 +25,8 @@ const TEMAS: Tema[] = [
     ],
     numeros: [
       { valor: numero(vagas.fila.total), nome: "crianças na fila em ago/26" },
-      { valor: numero(vagas.fila.mais30), nome: "na fila pelo critério da Prefeitura" },
+      { valor: numero(vagas.fila.mais30), nome: "há mais de 30 dias na fila, sem escolher escola" },
     ],
-    nota: <>A Prefeitura conta só quem espera <b>há mais de 30 dias, sem escolher uma escola</b>. O painel conta todas as crianças.</>,
     href: "#vagas/creche", tela: "Matrículas e vagas",
   },
   {
@@ -37,10 +36,9 @@ const TEMAS: Tema[] = [
       { texto: <>Garantir condições mínimas de infraestrutura em todas as escolas <b>até 2029</b>.</>, norma: "Plano Nacional de Educação, meta 19.c", href: PNE },
     ],
     numeros: [
-      { valor: numero(semEspaco("Lab. de ciências")), nome: "escolas sem laboratório de ciências" },
-      { valor: numero(semEspaco("Sanitário acessível")), nome: "escolas sem sanitário acessível" },
+      { valor: numero(semEspaco("Lab. de ciências")), nome: "escolas de fundamental sem laboratório de ciências" },
+      { valor: numero(semEspaco("Sanitário acessível")), nome: "escolas de fundamental sem sanitário acessível" },
     ],
-    nota: <>De {numero(fundamental.unidades)} escolas de ensino fundamental. O espaço pode existir e não estar no cadastro.</>,
     href: "#infraestrutura/fundamental", tela: "Infraestrutura",
   },
   {
@@ -50,7 +48,6 @@ const TEMAS: Tema[] = [
       { texto: <>Na cidade de São Paulo, o mínimo sobe para <b>31%</b> e inclui a educação inclusiva.</>, norma: "Lei Orgânica do Município, art. 208", href: "https://legislacao.prefeitura.sp.gov.br/lei-0-de-04-de-abril-de-1990" },
     ],
     numeros: [{ valor: porcento((orcamento.total.liquidado / orcamento.total.orcado) * 100), nome: "do orçamento de 2026 entregue até 19/11" }],
-    nota: <>O painel mostra se o dinheiro previsto virou entrega. Ele <b>não calcula os mínimos</b>, que dependem da receita de impostos.</>,
     href: "#orcamento", tela: "Orçamento",
   },
   {
@@ -62,7 +59,6 @@ const TEMAS: Tema[] = [
       { valor: porcento(servidores.vinculo.valor), nome: "dos cargos de professor não são efetivos" },
       { valor: numero(servidores.com60), nome: "professores efetivos com 60 anos ou mais" },
     ],
-    nota: <>Dados de dez/25. A cidade está dentro do limite, mas as <b>aposentadorias</b> podem mudar isso se não houver reposição.</>,
     href: "#servidores/efetivos", tela: "Servidores",
   },
 ];
@@ -84,7 +80,6 @@ export function Leis() {
           <div>
             <h3>No painel</h3>
             <dl>{t.numeros.map((n) => <div key={n.nome}><dd className="numero">{n.valor}</dd><dt>{n.nome}</dt></div>)}</dl>
-            <p className="apoio">{t.nota}</p>
             <a className="botao" href={t.href}>Ver {t.tela}</a>
           </div>
         </section>

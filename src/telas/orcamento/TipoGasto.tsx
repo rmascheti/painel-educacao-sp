@@ -5,11 +5,10 @@ import { Dica } from "../../componentes/Dica";
 import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
 import { COR_AZUL, COR_BARRA, COR_DESTAQUE, Legenda } from "../../componentes/Legenda";
-import { dados, porcento, reais, variacao } from "../../dados";
+import { dados, porcento, reais } from "../../dados";
 import { DESCRICAO } from "./Orcamento";
 
 type Grupo = (typeof dados.orcamento.grupos)[number];
-const MATRICULAS = dados.orcamento.matriculas as Record<string, number>;
 const TODAS = "Todas", GERAL = "Sem etapa definida";
 
 export function TipoGasto({ grupo }: { grupo: Grupo }) {
@@ -32,7 +31,7 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
             Situação dos maiores gastos
             <Dica
               sobre="Situação dos maiores gastos"
-              resumo="Até 8 projetos. Quanto maior a barra, maior o valor previsto."
+              resumo="Até 8 projetos. Quanto maior a barra, maior o valor previsto atual."
               itens={SITUACOES_EXPLICADAS}
               nota="Passe o mouse na barra para ver os valores."
               dados="até 19/11/2026"
@@ -77,7 +76,6 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
               sobre="Mudança no previsto de 2026"
               resumo="Como o valor previsto mudou durante o ano."
               itens={[{ termo: "Inicial", texto: "previsto no começo de 2026" }, { termo: "Atual", texto: "previsto em 19/11/2026" }]}
-              dados="matrículas de dez/24 a dez/25"
             />
           </h2>
           <Legenda itens={[{ nome: "Previsto inicial", cores: [COR_BARRA] }, { nome: "Previsto atual", cores: [COR_AZUL] }]} />
@@ -89,7 +87,6 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
                 {([["Inicial", e.inicial], ["Atual", e.atual]] as const).map(([nome, valor]) => (
                   <div key={nome}><span className="apoio">{nome}</span><span className={`barra ${nome === "Atual" ? "livres" : ""}`} style={{ width: `${(valor / maiorEtapa) * 58}%` }} /><strong>{reais(valor)}</strong></div>
                 ))}
-                <p className="apoio">Matrículas: {variacao(MATRICULAS[e.nome])} em 1 ano</p>
               </div>
             );
           })}

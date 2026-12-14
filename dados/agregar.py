@@ -255,11 +255,7 @@ def orcamento(t: dict[str, pd.DataFrame]) -> dict:
                        for m in ("Educação Infantil", "Ensino Fundamental")],
             "projetos": sorted(projetos, key=lambda p: -p["orcado"]),
         })
-    turma = t["fato_turma"].merge(t["dim_etapa"], on="id_etapa")
-    mat = turma[turma.id_etapa.isin(ETAPAS)].groupby(["macroetapa", "data_ref"]).matriculas.sum().unstack()
-    antes, depois, _ = sorted(mat.columns)
-    return {"total": milhoes(hoje), "grupos": grupos,
-            "matriculas": {m: int(mat[depois][m] - mat[antes][m]) for m in mat.index}}
+    return {"total": milhoes(hoje), "grupos": grupos}
 
 
 MAX_OCULTO = 2

@@ -54,7 +54,7 @@ export function Orcamento({ aba }: { aba?: string }) {
           </section>
         </>
       )}
-      <Fontes usadas={grupo ? ["orcamento", { fonte: "turmas", ate: "dez/25", atualizada: "26/01/2026" }] : ["orcamento"]} />
+      <Fontes usadas={["orcamento"]} />
     </>
   );
 }
