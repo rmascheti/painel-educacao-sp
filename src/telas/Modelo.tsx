@@ -11,6 +11,7 @@ const TABELAS: Record<string, Tabela> = {
   orcamento: { nome: "Orçamento", linhas: ["previsto, congelado e entregue", "uma linha por classificação e ano"] },
   servidor: { nome: "Servidores", linhas: ["cargos", "uma linha por escola, cargo, vínculo e idade"] },
   refeicao: { nome: "Refeições", linhas: ["refeições e dias letivos", "uma linha por tipo de unidade e mês"] },
+  preco: { nome: "Preços", linhas: ["valor pago por refeição", "uma linha por região, refeição e ano"] },
   distrito: { nome: "Distrito", linhas: ["os 96 distritos da cidade", "usado nos mapas"] },
   escola: { nome: "Escola", linhas: ["nome, tipo e rede", "região (DRE) e distrito"] },
   etapa: { nome: "Etapa", linhas: ["creche, pré-escola,", "fundamental I e II e outras"] },
@@ -31,9 +32,9 @@ const TEMAS: Tema[] = [
   { id: "servidores", nome: "Servidores", fatos: ["servidor"], dimensoes: ["escola", "distrito", "tempo"],
     ligacoes: [["servidor", "escola"], ["servidor", "tempo"], ["escola", "distrito"]],
     respostas: ["Professores sem cargo efetivo, até a escola", "Professores com 60 anos ou mais", "Mudança ano a ano"] },
-  { id: "alimentacao", nome: "Alimentação", fatos: ["refeicao", "turma", "orcamento"], dimensoes: ["escola", "tempo", "classificacao"],
-    ligacoes: [["refeicao", "escola"], ["refeicao", "tempo"], ["turma", "escola"], ["turma", "tempo"], ["orcamento", "tempo"], ["orcamento", "classificacao"]],
-    respostas: ["Refeições por aluno, por dia", "Origem do dinheiro da merenda", "Taxa de entrega do PNAE"] },
+  { id: "alimentacao", nome: "Alimentação", fatos: ["preco", "refeicao", "turma", "orcamento"], dimensoes: ["escola", "tempo", "classificacao"],
+    ligacoes: [["preco", "escola"], ["preco", "tempo"], ["refeicao", "escola"], ["refeicao", "tempo"], ["turma", "escola"], ["turma", "tempo"], ["orcamento", "tempo"], ["orcamento", "classificacao"]],
+    respostas: ["Regiões que pagam mais por refeição", "Meses abaixo do mínimo de refeições na creche", "Dinheiro do PNAE ainda sem entrega"] },
 ];
 
 const L = 330, A = 84, PASSO = 102, X2 = 470, ALTURA = 3 * PASSO + A;

@@ -1,4 +1,4 @@
-import { reais } from "../dados";
+import { BarraDividida } from "./BarraDividida";
 
 export type Valores = { orcado: number; congelado: number; empenhado: number; liquidado: number };
 const PARTES = [
@@ -11,12 +11,6 @@ export const LEGENDA_ORCAMENTO = PARTES.map((p) => ({ nome: p.nome, cores: [p.co
 export const SITUACOES_EXPLICADAS = PARTES.map((p) => ({ termo: p.nome, texto: p.texto, cores: [p.cor] }));
 
 /** Barra dividida pela situação do dinheiro. O comprimento é o valor previsto, em relação a `maximo`. */
-export function BarraOrcamento({ valores, maximo = valores.orcado }: { valores: Valores; maximo?: number }) {
-  const partes = PARTES.map((p) => ({ ...p, v: Math.max(0, p.valor(valores)) }));
-  const texto = partes.map((p) => `${p.nome}: ${reais(p.v)}`).join("\n");
-  return (
-    <span className="empilhada" role="img" aria-label={texto.replaceAll("\n", "; ")} title={texto} style={{ width: `${(valores.orcado / maximo) * 100}%` }}>
-      {partes.filter((p) => p.v > 0).map((p) => <i key={p.nome} style={{ flexGrow: p.v, background: p.cor }} />)}
-    </span>
-  );
+export function BarraOrcamento({ titulo, valores, maximo = valores.orcado }: { titulo: string; valores: Valores; maximo?: number }) {
+  return <BarraDividida titulo={titulo} partes={PARTES.map((p) => ({ nome: p.nome, cor: p.cor, valor: Math.max(0, p.valor(valores)) }))} largura={(valores.orcado / maximo) * 100} />;
 }

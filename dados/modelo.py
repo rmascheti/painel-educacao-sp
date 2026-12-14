@@ -52,6 +52,15 @@ UNIDADES_REFEICAO = {
     "EMEF": ("Fundamental e outras", "Direta"),
 }
 MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+PRECOS = {2024: "valorunitariorefeicoes24.csv", 2025: "valores-unitarios-2025.csv"}
+# início do rótulo na fonte -> nome no painel
+TIPOS_PRECO = {
+    "Refeição PORCIONAMENTO EMEF/": "Refeição no fundamental",
+    "Lanche (5 horas) PORCIONAMENTO EMEF/": "Lanche no fundamental",
+    "Refeição PORCIONAMENTO EMEI": "Refeição na pré-escola",
+    "Lanche EMEI (6 horas) PORCIONAMENTO EMEI": "Lanche na pré-escola",
+    "Integral 01 ano a 03 anos": "Dia inteiro na creche",
+}
 ORGAO_SME = "16"
 ANO_INICIAL_ORCAMENTO = 2018
 
@@ -291,6 +300,29 @@ def carregar_refeicoes() -> pd.DataFrame:
     return f
 
 
+def carregar_precos() -> pd.DataFrame:
+    """Valor pago por refeição às empresas, por lote (região). Só escolas diretas; as parceiras compram por conta própria."""
+    siglas = {**DRE, "FO": DRE["FB"], "AS": DRE["SA"]}  # siglas próprias desta base
+    linhas = []
+    for ano, nome in PRECOS.items():
+        p = ler(BRUTO / "alimentacao" / nome, header=None, skiprows=1)
+        lotes = {c: re.match(r"Lote (\d+A?)\b.*?([A-Z.]+)\s*(?:I+)?\s*$", str(p.iloc[0][c])) for c in p.columns[1:]}
+        for inicio, tipo in TIPOS_PRECO.items():
+            x = p[p[0].fillna("").str.startswith(inicio)]
+            if len(x) != 1:
+                raise ValueError(f"preço {ano}: '{inicio}' tem {len(x)} linhas")
+            for c, m in lotes.items():
+                if m:
+                    valor = x.iloc[0][c].replace("R$", "").strip().replace(",", ".")
+                    linhas.append({"ano": ano, "lote": m[1], "dre": siglas[m[2].replace(".", "")],
+                                   "tipo_refeicao": tipo, "preco": float(valor)})
+    f = pd.DataFrame(linhas)
+    testar("preços: 14 lotes nas 13 DREs, nos dois anos",
+           (f.groupby(["ano", "tipo_refeicao"]).lote.nunique() == 14).all() and (f.groupby("ano").dre.nunique() == 13).all(), len(f))
+    testar("preços: valores plausíveis", f.preco.between(1, 30).all(), f"R$ {f.preco.min()} a {f.preco.max()}")
+    return f
+
+
 def main() -> None:
     SAIDA.mkdir(parents=True, exist_ok=True)
     turmas, demanda = carregar_turmas(), carregar_demanda()
@@ -356,7 +388,7 @@ def main() -> None:
     tabelas = {"dim_tempo": dim_tempo, "dim_etapa": dim_etapa, "dim_distrito": dim_distrito,
                "dim_escola": dim_escola, "dim_classificacao": dim_class, "fato_turma": fato_turma,
                "fato_demanda": fato_demanda, "fato_orcamento": fato_orc, "fato_ambiente": fato_amb,
-               "fato_servidor": fato_serv, "fato_refeicao": fato_ref}
+               "fato_servidor": fato_serv, "fato_refeicao": fato_ref, "fato_preco_refeicao": carregar_precos()}
     falhas = [t for t in testes if not t["ok"]]
     (SAIDA / "_validacao.json").write_text(json.dumps(testes, ensure_ascii=False, indent=2), encoding="utf-8")
     if falhas:

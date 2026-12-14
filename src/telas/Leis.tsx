@@ -4,7 +4,7 @@ import { dados, numero, porcento } from "../dados";
 
 const { vagas, infra, orcamento, servidores, alimentacao } = dados;
 const pnae = alimentacao.pnae.at(-1)!;
-const porCrianca = alimentacao.porAluno.find((t) => t.nome === "Creches municipais")!;
+const abaixo = alimentacao.creches[0].meses.filter((m) => m.valor < 3);
 const fundamental = infra.etapas.find((e) => e.nome === "Fundamental")!;
 const semEspaco = (nome: string) => fundamental.espacos.find((e) => e.nome === nome)!.sem;
 
@@ -72,7 +72,7 @@ const TEMAS: Tema[] = [
     ],
     numeros: [
       { valor: porcento(pnae.valor), nome: "do PNAE previsto para 2026 entregue até 19/11" },
-      { valor: numero(porCrianca.valor, 1), nome: "refeições por criança, por dia, nas creches municipais" },
+      { valor: `${abaixo.length} meses`, nome: "de 2025 com menos de 3 refeições por criança nas creches municipais" },
     ],
     href: "#alimentacao", tela: "Alimentação",
   },

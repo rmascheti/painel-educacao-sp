@@ -16,7 +16,9 @@ export const FONTES = {
   servidores: { nome: "Perfil dos servidores", conjunto: "microdados-servidores-perfil",
     uso: "Vínculo e idade dos professores", referencia: "dez/23, dez/24 e dez/25", ate: "dez/25", atualizada: "07/05/2026" },
   refeicoes: { nome: "Relatório de refeições servidas", conjunto: "alimentacao-escolar-relatorio-de-refeicoes-servidas",
-    uso: "Refeições por dia e por aluno", referencia: "2025", ate: "dez/25", atualizada: "18/11/2026" },
+    uso: "Refeições por criança na creche", referencia: "2025", ate: "dez/25", atualizada: "18/11/2026" },
+  precos: { nome: "Valor unitário das refeições", conjunto: "alimentacao-escolar-valor-unitario-das-refeicoes",
+    uso: "Preço pago por refeição em cada região", referencia: "2024 e 2025", ate: "2025", atualizada: "08/04/2026" },
   distritos: { nome: "Distritos (contornos)", conjunto: "distritos",
     uso: "Mapas", referencia: "lei de 1992", ate: "1992", atualizada: "07/12/2015" },
 };

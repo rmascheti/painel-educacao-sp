@@ -8,6 +8,7 @@
   "fato_ambiente": 78785,
   "fato_demanda": 1152,
   "fato_orcamento": 3743,
+  "fato_preco_refeicao": 140,
   "fato_refeicao": 66,
   "fato_servidor": 42628,
   "fato_turma": 307303
@@ -162,6 +163,16 @@
    "teste": "matrículas FUND2 2025-12: turmas × demanda (tol. 0,5%)",
    "ok": true,
    "detalhe": "180450 × 180679"
+  },
+  {
+   "teste": "preços: 14 lotes nas 13 DREs, nos dois anos",
+   "ok": true,
+   "detalhe": "140"
+  },
+  {
+   "teste": "preços: valores plausíveis",
+   "ok": true,
+   "detalhe": "R$ 2.14 a 22.82"
   }
  ]
 }

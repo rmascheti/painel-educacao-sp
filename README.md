@@ -17,9 +17,9 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 | Início | Principais números da rede e para quem é o painel |
 | Matrículas e vagas | Ocupação por região, distrito e escola; fila de creche |
 | Infraestrutura | Espaços que faltam, por região, e lista de escolas |
-| Orçamento | Quanto foi entregue, contratado e congelado, por tipo de gasto |
+| Orçamento | Quanto foi entregue, contratado e congelado, por tipo de gasto; origem do dinheiro da merenda |
 | Servidores | Professores sem cargo efetivo e com 60 anos ou mais, por região, distrito, escola e área |
-| Alimentação | Origem do dinheiro da merenda, entrega do PNAE, refeições por aluno e gasto por ano |
+| Alimentação | Preço por refeição em cada região, refeições por criança na creche e dinheiro do PNAE sem entrega |
 | Leis e metas | O que a legislação e os planos de governo preveem e o número correspondente no painel |
 | Modelo e metodologia | Modelo de dados por tema, fontes e PDF com as regras de negócio e o ETL |
 
@@ -65,7 +65,7 @@ Fonte: [Portal de Dados Abertos da Prefeitura de São Paulo](https://dados.prefe
 | Espaços das escolas | Ambientes das unidades educacionais | set/2026 |
 | Orçamento | Execução orçamentária | até 19/11/2026 |
 | Servidores | Perfil dos servidores | dez/2023 a dez/2025 |
-| Alimentação | Refeições servidas | 2025 |
+| Alimentação | Refeições servidas; valor unitário das refeições | 2025; 2024 e 2025 |
 
 As regras de cálculo, os tratamentos e as limitações estão em [Regras de negócio e ETL](public/regras-de-negocio-e-etl.pdf), gerado a partir de [`docs/regras-de-negocio.typ`](docs/regras-de-negocio.typ).
 

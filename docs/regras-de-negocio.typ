@@ -70,7 +70,7 @@ O painel reúne dados públicos da Prefeitura para apoiar decisões sobre as esc
   [*Falta estrutura?*], [Escolas sem registro de espaços essenciais, como sanitário acessível.], [Vale o que está no cadastro. Confirme com a escola antes de decidir.],
   [*O dinheiro virou entrega?*], [Valor entregue dividido pelo previsto mais atual.], [2026 está incompleto: os dados vão até 19/11.],
   [*Os professores são efetivos?*], [Cargos sem vínculo efetivo divididos por todos os cargos de professor.], [O Plano Nacional de Educação pede no máximo 30% até 2031. A cidade tem #pct(vinculo.valor, casas: 1).],
-  [*Quantas refeições por aluno?*], [Refeições por dia letivo divididas pelas matrículas.], [Creche em tempo integral: ao menos 3 refeições por dia.],
+  [*Onde agir na merenda?*], [Preço pago por refeição em cada região, refeições por criança na creche e dinheiro do PNAE sem entrega.], [Preço acima da média pede revisão do contrato. Creche em tempo integral: ao menos 3 refeições por dia.],
 )
 
 #pagebreak()
@@ -86,6 +86,7 @@ Todas as bases vêm do #link("https://dados.prefeitura.sp.gov.br")[Portal de Dad
   [Execução orçamentária], [previsto, congelado, contratado e entregue], [2018 a 19/11/2026],
   [Perfil dos servidores], [vínculo e idade dos professores], [dez/23, dez/24 e dez/25],
   [Refeições servidas], [refeições por mês e tipo de unidade], [2025],
+  [Valor unitário das refeições], [preço pago por refeição em cada região], [2024 e 2025],
   [Distritos], [contornos dos mapas], [divisão oficial de 96 distritos],
 )
 
@@ -117,7 +118,7 @@ Todas as bases vêm do #link("https://dados.prefeitura.sp.gov.br")[Portal de Dad
 
 #pagebreak(weak: true)
 = 3. Modelo de dados
-O modelo tem seis tabelas de fatos, com o que é medido, e cinco dimensões, usadas para filtrar e agrupar. As dimensões em comum permitem cruzar bases diferentes, como fila e vagas livres no mesmo distrito.
+O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usadas para filtrar e agrupar. As dimensões em comum permitem cruzar bases diferentes, como fila e vagas livres no mesmo distrito.
 #let n(t) = num(m.tabelas.at(t))
 #table(columns: (auto, 1fr, 1fr, auto), align: (left + top, left + top, left + top, right + top),
   [Fato], [Uma linha é], [Liga com], [Linhas],
@@ -127,6 +128,7 @@ O modelo tem seis tabelas de fatos, com o que é medido, e cinco dimensões, usa
   [`fato_orcamento`], [uma classificação em um ano], [classificação; ano; etapa, pela macroetapa], [#n("fato_orcamento")],
   [`fato_servidor`], [escola, cargo, vínculo e faixa de idade em uma data], [escola e tempo], [#n("fato_servidor")],
   [`fato_refeicao`], [um tipo de unidade em um mês], [ano; tipo da escola, por tabela de correspondência], [#n("fato_refeicao")],
+  [`fato_preco_refeicao`], [um lote de contrato, um tipo de refeição e um ano], [região (DRE); ano], [#n("fato_preco_refeicao")],
 )
 #table(columns: (auto, 1fr, auto), align: (left + top, left + top, right + top),
   [Dimensão], [Conteúdo], [Linhas],
@@ -185,10 +187,12 @@ O modelo tem seis tabelas de fatos, com o que é medido, e cinco dimensões, usa
 == Alimentação
 #table(columns: (4.4cm, 1fr),
   [Indicador], [Cálculo],
+  [Preço por refeição], [valor unitário pago às empresas em 2025, nas escolas da Prefeitura. A média é a simples das 13 regiões, sem peso pelo número de refeições. Campo Limpo tem dois lotes, e o valor é a média deles.],
   [Refeições por dia letivo], [refeições e lanches de fev a nov/25 ÷ dias letivos do período. Dezembro fica fora porque a rede parceira informou só 10 dias.],
-  [Refeições por aluno, por dia], [refeições por dia letivo ÷ matrículas de dez/25 no mesmo tipo de unidade. Nos CEMEIs, a creche conta em creches municipais e a pré-escola, em EMEI.],
+  [Refeições por criança, por dia], [em cada mês, refeições por dia letivo ÷ matrículas de dez/25 no mesmo tipo de unidade. A creche dos CEMEIs conta em creches municipais. O mínimo de 3 vem da Resolução FNDE 4/2026, art. 18.],
+  [Situação do dinheiro do PNAE], [entregue, contratado, congelado e ainda não usado, como em Orçamento, só no vínculo do PNAE],
   [Origem do dinheiro], [valor entregue nos projetos 6553 e 2801, pelo vínculo do recurso: Prefeitura, salário-educação e PNAE. Não inclui o Leve Leite.],
-  [Gasto por ano], [os mesmos projetos mais o Leve Leite (2873)],
+  [Gasto por ano], [os mesmos projetos mais o Leve Leite (2873). Fica em Orçamento, na aba Custeio.],
 )
 ]
 
@@ -220,7 +224,9 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos. Todos 
 - *Orçamento de 2026* ainda não fechou, e os valores não têm correção pela inflação.
 - *Orçamento e matrículas* podem mudar juntos sem que um cause o outro.
 - *Aposentadoria:* os dados não mostram quem já pode se aposentar.
-- *Refeições:* nas creches parceiras, a fonte conta pelo cadastro de alunos; nas outras unidades, pelas refeições servidas. A comparação entre elas é aproximada.
+- *Refeições:* nas creches parceiras, a fonte conta pelo cadastro de alunos; nas outras unidades, pelas refeições servidas. A comparação entre elas é aproximada. Como a conta usa todas as crianças matriculadas, as faltas reduzem o número.
+- *Mínimo de refeições:* a regra é de 2026, e os dados são de 2025. O painel usa o mínimo como referência.
+- *Preço por refeição:* a base não traz o número de refeições por região nem as condições de cada contrato. Por isso, o painel não calcula economia.
 - *Agricultura familiar e orgânicos:* as bases usadas não mostram quanto foi comprado.
 - *Cargos, não pessoas:* quem tem dois cargos conta duas vezes.
 

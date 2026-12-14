@@ -338,6 +338,9 @@ def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
     r = t["fato_refeicao"]
     cheios = r[r.mes.between(2, 11)]  # dezembro tem apuração parcial na rede parceira
     mes = cheios.groupby("mes").agg(refeicoes=("refeicoes", "sum"), dias=("dias_uteis", "first"))
+    por_mes = cheios.pivot_table(index="mes", columns="tipo_unidade", values="refeicoes", aggfunc="sum").div(mes.dias, axis=0)
+    p = t["fato_preco_refeicao"].groupby(["tipo_refeicao", "dre", "ano"]).preco.mean().unstack()  # Campo Limpo tem dois lotes
+    ultimo, anterior = p.columns.max(), p.columns.min()
     o = t["fato_orcamento"].merge(t["dim_classificacao"], on="id_classificacao", validate="m:1")
     codigo = o.projeto_atividade.str[:4]
     gasto = lambda cods: o[codigo.isin(cods)].groupby("ano").vl_liquidado.sum() / 1e6
@@ -345,21 +348,24 @@ def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
     m = o[codigo.isin(["6553", "2801"]) & (o.vinculo_recurso != "Não informado")]
     m = m.assign(origem=m.vinculo_recurso.map(ORIGEM_MERENDA))
     assert m.origem.notna().all(), "origem do dinheiro da merenda não mapeada"
-    soma = m.groupby(["ano", "origem"])[["vl_liquidado", "vl_orcado_atualizado"]].sum()
+    soma = m.groupby(["ano", "origem"])[["vl_liquidado", "vl_orcado_atualizado", "vl_congelado", "vl_empenhado"]].sum()
     entregue = (soma.vl_liquidado / 1e6).unstack(fill_value=0)
     assert entregue.estado.max() == 0, "convênio estadual passou a ter entrega: mostrar na tela"
     pnae = soma.xs("pnae", level="origem")
     alunos = alunos_por_tipo(t)
-    por_tipo = cheios.groupby("tipo_unidade").refeicoes.sum() / mes.dias.sum()
     return {
         "origem": [{"ano": int(a), **{k: round(float(x[k]), 1) for k in ("prefeitura", "salario", "pnae")}}
                    for a, x in entregue.iterrows()],
-        "pnae": [{"ano": int(a), "previsto": round(x.vl_orcado_atualizado / 1e6, 1), "entregue": round(x.vl_liquidado / 1e6, 1),
+        "pnae": [{"ano": int(a), "orcado": round(x.vl_orcado_atualizado / 1e6, 1), "liquidado": round(x.vl_liquidado / 1e6, 1),
+                  "congelado": round(x.vl_congelado / 1e6, 1), "empenhado": round(x.vl_empenhado / 1e6, 1),
                   "valor": pct(x.vl_liquidado, x.vl_orcado_atualizado)} for a, x in pnae.iterrows()],
-        "porAluno": [{"nome": n, "valor": round(float(por_tipo[n] / a), 1)} for n, a in alunos.items()],
-        "total": int(r.refeicoes.sum()), "porDia": round(mes.refeicoes.sum() / mes.dias.sum()),
-        "tipos": [{"nome": n, "total": int(v)} for n, v in
-                  r.groupby("tipo_unidade").refeicoes.sum().sort_values(ascending=False).items()],
+        "creches": [{"nome": n, "meses": [{"mes": int(k), "valor": round(float(v / alunos[n]), 2)} for k, v in por_mes[n].items()]}
+                    for n in ("Creches municipais", "Creches parceiras")],
+        "precos": [{"nome": n, "media": round(float(p.loc[n, ultimo].mean()), 2),
+                    "regioes": [{"nome": d, "preco": round(float(x[ultimo]), 2), "antes": round(float(x[anterior]), 2)}
+                                for d, x in p.loc[n].iterrows()]}
+                   for n in ("Refeição no fundamental", "Lanche no fundamental", "Refeição na pré-escola",
+                             "Lanche na pré-escola", "Dia inteiro na creche")],
         "gastos": [{"ano": int(a), "merenda": round(float(merenda[a]), 1), "leite": round(float(leite[a]), 1)}
                    for a in merenda.index],
     }

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Alimentacao } from "./telas/Alimentacao";
+import { Alimentacao } from "./telas/alimentacao/Alimentacao";
 import { Inicio } from "./telas/Inicio";
 import { Infraestrutura } from "./telas/infra/Infraestrutura";
 import { Leis } from "./telas/Leis";

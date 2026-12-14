@@ -6,6 +6,7 @@ import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
 import { COR_AZUL, COR_BARRA, COR_DESTAQUE, Legenda } from "../../componentes/Legenda";
 import { dados, porcento, reais } from "../../dados";
+import { Merenda } from "./Merenda";
 import { DESCRICAO } from "./Orcamento";
 
 type Grupo = (typeof dados.orcamento.grupos)[number];
@@ -46,7 +47,7 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
             <tbody>
               {projetos.map((p) => (
                 <tr key={p.nome + p.etapa}>
-                  <th scope="row" className="leve" title={p.nome}>{p.nome}</th><td><BarraOrcamento valores={p} maximo={maior} /></td>
+                  <th scope="row" className="leve" title={p.nome}>{p.nome}</th><td><BarraOrcamento titulo={p.nome} valores={p} maximo={maior} /></td>
                   <td className="num">{reais(p.orcado)}</td><td className="num"><strong>{porcento((p.liquidado / p.orcado) * 100)}</strong></td>
                 </tr>
               ))}
@@ -92,6 +93,7 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
           })}
         </section>
       </div>
+      {grupo.nome === "Custeio" && <Merenda />}
     </>
   );
 }

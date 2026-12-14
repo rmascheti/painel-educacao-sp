@@ -31,6 +31,8 @@ ARQUIVOS = [
      ["perfilservidor23.csv", "perfilservidor24.csv", "perfilservidor2025.csv"]),
     ("alimentacao", "alimentacao-escolar-relatorio-de-refeicoes-servidas",
      ["refeicoes-servidas-jan-a-dez-2025.csv"]),
+    ("alimentacao", "alimentacao-escolar-valor-unitario-das-refeicoes",
+     ["valorunitariorefeicoes24.csv", "valores-unitarios-2025.csv"]),
     ("orcamento", "execucao-orcamentaria",
      ["basedadosexecucaoconsolidados_2026.csv", "basedadosexecucao_2026.csv"]),
     ("orcamento", "base-dados-execucao", ["basedadosexecucao_1224-1.csv", "basedadosexecucao_1225.csv"]),

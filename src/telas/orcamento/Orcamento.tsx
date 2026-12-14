@@ -45,7 +45,7 @@ export function Orcamento({ aba }: { aba?: string }) {
                 <li key={g.nome}>
                   <a href={`#orcamento/${g.nome.toLowerCase()}`}>
                     <div><h3>{g.nome}</h3><p className="apoio">{DESCRICAO[g.nome]}</p></div>
-                    <BarraOrcamento valores={g} />
+                    <BarraOrcamento titulo={g.nome} valores={g} />
                     <div className="num"><p className="mudanca">{porcento(entregue(g))}</p><p className="apoio">de {reais(g.orcado)}</p></div>
                   </a>
                 </li>

@@ -1,10 +1,13 @@
+import type { CSSProperties } from "react";
+
 export type Coluna = { nome: string; valor: number; rotulo: string; destaque?: boolean; parcial?: boolean };
 
-/** Gráfico de colunas com o valor escrito em cada uma. A escala começa em zero; `parcial` marca período incompleto. */
-export function Colunas({ itens, maximo, titulo }: { itens: Coluna[]; maximo?: number; titulo: string }) {
+/** Gráfico de colunas com o valor escrito em cada uma. A escala começa em zero; `parcial` marca período incompleto; `marca`, uma linha de referência. */
+export function Colunas({ itens, maximo, titulo, marca }: { itens: Coluna[]; maximo?: number; titulo: string; marca?: { valor: number; nome: string } }) {
   const topo = maximo ?? Math.max(...itens.map((i) => i.valor));
   return (
-    <ul className="colunas" aria-label={titulo}>
+    <ul className={marca ? "colunas com-marca" : "colunas"} aria-label={titulo}>
+      {marca && <li className="marca" style={{ "--altura": marca.valor / topo * 0.88 } as CSSProperties}><span>{marca.nome}</span></li>}
       {itens.map((i) => (
         <li key={i.nome}>
           <div><strong>{i.rotulo}</strong><span className={i.destaque ? "destaque" : i.parcial ? "parcial" : undefined} style={{ height: `${(i.valor / topo) * 88}%` }} /></div>

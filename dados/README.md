@@ -41,6 +41,7 @@ erDiagram
 | `fato_ambiente` | tipo de ambiente registrado em uma escola (09/2026) | sem medida; contar presença ou falta do `espaco` |
 | `fato_servidor` | data × DRE × escola × cargo × vínculo × faixa de idade (12/2023 a 12/2025; escola só em 2025) | cargos; sem dados individuais |
 | `fato_refeicao` | mês × tipo de unidade (2025) | refeicoes, dias_uteis |
+| `fato_preco_refeicao` | lote (DRE) × tipo de refeição × ano (2024 e 2025) | preco (R$); não somar |
 
 ## Regras de uso
 - **Total de alunos:** filtrar `dim_etapa.regular = True`. As demais etapas contam o mesmo aluno de novo.
