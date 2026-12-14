@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Caminho } from "../../componentes/Caminho";
 import { Dica } from "../../componentes/Dica";
 import { Faixa } from "../../componentes/Faixa";
-import { Legenda } from "../../componentes/Legenda";
+import { COR_AZUL, COR_DESTAQUE, Legenda } from "../../componentes/Legenda";
 import { ListaEscolas } from "../../componentes/ListaEscolas";
 import { contornoDistrito, Mapa } from "../../componentes/Mapa";
 import { ordenar, TituloOrdenavel, type Ordem } from "../../componentes/Ordenacao";
@@ -51,6 +51,7 @@ export function FilaCreche() {
             dados="fila de ago/26; vagas de jun/26"
           />
         </h2>
+        <Legenda itens={[{ nome: "Crianças na fila", cores: [COR_DESTAQUE] }, { nome: "Vagas livres", cores: [COR_AZUL] }]} />
         <div className="rolavel">
           <table className="barras">
             <thead><tr><th>Região (DRE)</th><th>Na fila</th><th>Vagas livres</th></tr></thead>

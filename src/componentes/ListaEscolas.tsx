@@ -16,7 +16,7 @@ export function ListaEscolas({ etapa, distrito, ordem, aoOrdenar }: Props) {
       <thead>
         <tr>
           <TituloOrdenavel coluna="nome" nome="Escola" ordem={ordem} aoMudar={aoOrdenar} />
-          <TituloOrdenavel coluna="ocupacao" nome="Ocupação" numerica ordem={ordem} aoMudar={aoOrdenar} />
+          <TituloOrdenavel coluna="ocupacao" nome="Taxa de ocupação" numerica ordem={ordem} aoMudar={aoOrdenar} />
           <TituloOrdenavel coluna="livres" nome="Vagas livres" numerica ordem={ordem} aoMudar={aoOrdenar} />
         </tr>
       </thead>

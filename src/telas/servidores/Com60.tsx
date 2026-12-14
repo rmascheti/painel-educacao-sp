@@ -3,9 +3,10 @@ import { BarrasHorizontais } from "../../componentes/BarrasHorizontais";
 import { Colunas } from "../../componentes/Colunas";
 import { Dica } from "../../componentes/Dica";
 import { Faixa } from "../../componentes/Faixa";
+import { COR_BARRA, COR_DESTAQUE, Legenda } from "../../componentes/Legenda";
 import { MapaNiveis, type Local } from "../../componentes/MapaNiveis";
 import { dados, numero, porcento } from "../../dados";
-import { tom, TONS_COMPARACAO, tonsExplicados } from "../../dados/comparacao";
+import { LEGENDA_COMPARACAO, tom, tonsExplicados } from "../../dados/comparacao";
 import { Escolas } from "./Escolas";
 
 const s = dados.servidores;
@@ -24,7 +25,7 @@ export function Com60() {
       ]} />
       <section className="cartao">
         <h2>
-          Professores com 60 anos ou mais por região
+          Taxa de professores com 60 anos ou mais por região
           <Dica
             sobre="Professores com 60 anos ou mais"
             resumo="Onde a reposição de professores pode ser necessária primeiro."
@@ -34,8 +35,8 @@ export function Com60() {
           />
         </h2>
         <MapaNiveis
-          titulo="Professores efetivos com 60 anos ou mais" cor={(v) => tom(v, s.valor)} legenda={[{ nome: "Mais professores com 60 anos ou mais", cores: TONS_COMPARACAO }]} semDados={{ legenda: "Sem professores da Prefeitura", motivo: "só creches parceiras e centros de atividades" }}
-          colunas={["60 ou mais", "Proporção"]}
+          titulo="Professores efetivos com 60 anos ou mais" cor={(v) => tom(v, s.valor)} legenda={LEGENDA_COMPARACAO} semDados={{ legenda: "Sem professores da Prefeitura", motivo: "só creches parceiras e centros de atividades" }}
+          colunas={["60 ou mais", "Taxa"]}
           regioes={s.regioes.map(contar)} distritos={s.distritos.map(contar)} local={local} aoMudar={setLocal}
           escolas={(d) => <Escolas distrito={d} ver="com60" />}
         />
@@ -43,7 +44,7 @@ export function Com60() {
       <div className="dupla">
         <section className="cartao">
           <h2>
-            Por área, com 60 anos ou mais
+            Taxa por área, com 60 anos ou mais
             <Dica
               sobre="Por área"
               resumo="Parte dos professores efetivos de cada área com 60 anos ou mais."
@@ -51,10 +52,12 @@ export function Com60() {
               dados="dez/25"
             />
           </h2>
+          <Legenda itens={[{ nome: "Área com a maior taxa", cores: [COR_DESTAQUE] }, { nome: "Outras áreas", cores: [COR_BARRA] }]} />
           <BarrasHorizontais maximo={25} itens={s.areas.map((a, i) => ({ nome: a.nome, valor: a.valor, rotulo: porcento(a.valor), destaque: i === 0 }))} />
         </section>
         <section className="cartao">
           <h2>Professores efetivos por idade</h2>
+          <Legenda itens={[{ nome: "60 anos ou mais", cores: [COR_DESTAQUE] }, { nome: "Outras idades", cores: [COR_BARRA] }]} />
           <Colunas titulo="Professores efetivos por faixa de idade" itens={s.idades.map((f) => ({ nome: f.nome, valor: f.total, rotulo: numero(f.total), destaque: f.nome === "60 ou mais" }))} />
         </section>
       </div>

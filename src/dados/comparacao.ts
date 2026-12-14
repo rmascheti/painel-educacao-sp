@@ -10,9 +10,13 @@ export function tom(valor: number, media: number) {
   const razao = media > 0 ? valor / media : 0;
   return TONS.find((t) => razao < t.ate)!.cor;
 }
-export const TONS_COMPARACAO = TONS.map((t) => t.cor);
+const CORES = TONS.map((t) => t.cor);
+export const LEGENDA_COMPARACAO = [
+  { nome: "Abaixo da média da cidade", cores: CORES.slice(0, 2) },
+  { nome: "Na média ou acima", cores: CORES.slice(2) },
+];
 /** Tons explicados no tooltip, com o valor da média. */
 export const tonsExplicados = (media: string) => [
-  { termo: "Tons escuros", texto: `média da cidade (${media}) ou acima`, cores: TONS_COMPARACAO.slice(2) },
-  { termo: "Tons claros", texto: "abaixo da média", cores: TONS_COMPARACAO.slice(0, 2) },
+  { termo: "Tons escuros", texto: `média da cidade (${media}) ou acima`, cores: CORES.slice(2) },
+  { termo: "Tons claros", texto: "abaixo da média", cores: CORES.slice(0, 2) },
 ];

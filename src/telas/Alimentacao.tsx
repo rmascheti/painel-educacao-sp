@@ -3,6 +3,7 @@ import { Colunas } from "../componentes/Colunas";
 import { Dica } from "../componentes/Dica";
 import { Faixa } from "../componentes/Faixa";
 import { Fontes } from "../componentes/Fontes";
+import { COR_BARRA, Legenda } from "../componentes/Legenda";
 import { dados, numero, porcento, reais } from "../dados";
 
 const a = dados.alimentacao;
@@ -29,7 +30,7 @@ export function Alimentacao() {
               nota="Dezembro ficou fora: a rede parceira informou só 10 dias."
             />
           </h2>
-          <p className="apoio">Em milhões</p>
+          <Legenda itens={[{ nome: "Milhões de refeições e lanches", cores: [COR_BARRA] }]} />
           <Colunas titulo="Milhões de refeições por dia letivo" itens={a.meses.map((m) => ({ nome: MESES[m.mes - 1], valor: m.porDia, rotulo: numero(m.porDia / 1e6, 1) }))} />
         </section>
         <section className="cartao">
@@ -41,6 +42,7 @@ export function Alimentacao() {
               itens={[{ termo: "Creches", texto: "cada criança faz várias refeições por dia" }, { termo: "Fundamental e outras", texto: "EMEF, EMEFM, CIEJA, EMEBS e CMCT" }]}
             />
           </h2>
+          <Legenda itens={[{ nome: "Parte das refeições de 2025", cores: [COR_BARRA] }]} />
           <BarrasHorizontais maximo={60} itens={a.tipos.map((t) => { const v = (t.total / a.total) * 100; return { nome: t.nome, valor: v, rotulo: v < 1 ? `${porcento(v, 1)}` : porcento(v) }; })} />
         </section>
       </div>
@@ -53,7 +55,8 @@ export function Alimentacao() {
             dados="até 19/11/2026"
           />
         </h2>
-        <p className="apoio">Em milhões de reais. 2026 até 19/11</p>
+        <p className="apoio">Em milhões de reais</p>
+        <Legenda itens={[{ nome: "Ano completo", cores: [COR_BARRA] }, { nome: "2026, até 19/11", parcial: true }]} />
         <Colunas titulo="Gasto com alimentação por ano, em milhões de reais" itens={a.gastos.map((g) => ({ nome: String(g.ano), valor: g.merenda + g.leite, rotulo: numero(g.merenda + g.leite), parcial: g.ano === 2026 }))} />
       </section>
       <Fontes usadas={["refeicoes", "orcamento"]} />

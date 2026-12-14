@@ -6,7 +6,7 @@ import { useArquivo } from "../../dados/useArquivo";
 type Linha = [nome: string, distrito: number, efetivos: number, com60: number | null, semEfetivo: number];
 const importar = () => import("../../dados/professores.json");
 
-/** Escolas do distrito. Por idade, da maior quantidade para a menor; por vínculo, da maior proporção para a menor. */
+/** Escolas do distrito. Por idade, da maior quantidade para a menor; por vínculo, da maior taxa para a menor. */
 export function Escolas({ distrito, ver }: { distrito: number; ver: "com60" | "semEfetivo" }) {
   const { conteudo, falhou } = useArquivo<Linha[]>(importar);
   if (falhou) return <p className="apoio">Não foi possível carregar as escolas. Recarregue a página.</p>;
@@ -30,7 +30,7 @@ export function Escolas({ distrito, ver }: { distrito: number; ver: "com60" | "s
     .sort((a, b) => b.valor - a.valor || b.sem - a.sem || a.nome.localeCompare(b.nome));
   return (
     <table>
-      <thead><tr><th>Escola</th><th className="num">Sem efetivo</th><th className="num">Proporção</th></tr></thead>
+      <thead><tr><th>Escola</th><th className="num">Sem efetivo</th><th className="num">Taxa</th></tr></thead>
       <tbody>
         {linhas.map((l, i) => (
           <tr key={i}>

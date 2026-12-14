@@ -22,7 +22,7 @@ export function MatriculasVagas({ aba }: { aba?: string }) {
       <header className="cabeca"><h1>Matrículas e vagas</h1><Abas pagina="vagas" abas={ABAS} atual={ABAS[i].id} /></header>
       <Faixa itens={[
         { nome: "Matrículas", valor: numero(r.matriculas), apoio: `${r.variacaoPct > 0 ? "+" : ""}${porcento(r.variacaoPct, 1)} em 1 ano` },
-        { nome: "Ocupação", valor: porcento(r.ocupacao, 1), apoio: `de ${numero(r.vagas)} vagas` },
+        { nome: "Taxa de ocupação", valor: porcento(r.ocupacao, 1), apoio: `de ${numero(r.vagas)} vagas` },
         { nome: "Vagas livres", valor: numero(livres),
           apoio: etapa ? `${porcento((livres / r.vagas) * 100, 1)} das vagas` : `${porcento((livresCreche / livres) * 100)} estão em creche` },
       ]} />

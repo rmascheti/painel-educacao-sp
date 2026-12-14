@@ -37,9 +37,9 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
   return (
     <section className="cartao">
       <h2>
-        Ocupação por região: {etapa.nome}
+        Taxa de ocupação por região: {etapa.nome}
         <Dica
-          sobre="Ocupação por região"
+          sobre="Taxa de ocupação por região"
           resumo="Quanto das vagas abertas está ocupado."
           itens={FAIXAS_EXPLICADAS}
           nota="Clique na região para ver distritos e escolas."
@@ -49,7 +49,7 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
       <div className="lado">
         <div>
           <Mapa
-            titulo={`Ocupação das vagas: ${etapa.nome}`}
+            titulo={`Taxa de ocupação das vagas: ${etapa.nome}`}
             areas={[...vazios, ...ativas]} foco={regiao ? daRegiao.map(contornoDistrito) : undefined}
             selecionada={distrito} aoClicar={abrir} voltar={anteriores.at(-1)}
           />
@@ -64,7 +64,7 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
                   <tr>
                     {!regiao && <th>#</th>}
                     <TituloOrdenavel coluna="nome" nome={regiao ? "Distrito" : "Região (DRE)"} ordem={ordem} aoMudar={setOrdem} />
-                    <TituloOrdenavel coluna="ocupacao" nome="Ocupação" numerica ordem={ordem} aoMudar={setOrdem} />
+                    <TituloOrdenavel coluna="ocupacao" nome="Taxa de ocupação" numerica ordem={ordem} aoMudar={setOrdem} />
                     <TituloOrdenavel coluna="livres" nome="Vagas livres" numerica ordem={ordem} aoMudar={setOrdem} />
                   </tr>
                 </thead>

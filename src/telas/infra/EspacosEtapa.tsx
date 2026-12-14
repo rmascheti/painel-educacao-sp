@@ -4,7 +4,7 @@ import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
 import { MapaNiveis, type Local } from "../../componentes/MapaNiveis";
 import { dados, numero, porcento } from "../../dados";
-import { tom, TONS_COMPARACAO, tonsExplicados } from "../../dados/comparacao";
+import { LEGENDA_COMPARACAO, tom, tonsExplicados } from "../../dados/comparacao";
 import { EscolasDoDistrito } from "./EscolasDoDistrito";
 import { EscolasSemEspaco } from "./EscolasSemEspaco";
 
@@ -31,9 +31,9 @@ export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
       ]} />
       <section className="cartao">
         <h2>
-          <span>Unidades sem <em key={nome} className={mudou ? "mudou" : undefined}>{nome}</em> por região</span>
+          <span>Taxa de unidades sem <em key={nome} className={mudou ? "mudou" : undefined}>{nome}</em> por região</span>
           <Dica
-            sobre={`Unidades sem ${nome} por região`}
+            sobre={`Taxa de unidades sem ${nome} por região`}
             resumo="Parte das unidades de cada região sem o espaço."
             itens={tonsExplicados(porcento(media, 1))}
             nota="Clique na região para ver distritos e escolas. A lista no fim da página acompanha."
@@ -41,8 +41,8 @@ export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
           />
         </h2>
         <MapaNiveis
-          titulo={`${etapa.nome}: unidades sem ${nome}`} cor={(v) => tom(v, media)} legenda={[{ nome: "Mais falta", cores: TONS_COMPARACAO }]} semDados={{ legenda: "Sem unidade analisada", motivo: "sem unidade municipal da etapa ou com cadastro incompleto" }}
-          colunas={["Sem", "Proporção"]}
+          titulo={`${etapa.nome}: taxa de unidades sem ${nome}`} cor={(v) => tom(v, media)} legenda={LEGENDA_COMPARACAO} semDados={{ legenda: "Sem unidade analisada", motivo: "sem unidade municipal da etapa ou com cadastro incompleto" }}
+          colunas={["Sem", "Taxa"]}
           regioes={etapa.regioes.map(contar)} distritos={etapa.distritos.map(contar)} local={local} aoMudar={irPara}
           escolas={(d) => <EscolasDoDistrito etapa={etapa.nome} indice={indice} distrito={d} />}
         />

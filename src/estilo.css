@@ -119,9 +119,11 @@ h2:has(> .dica) { display: flex; align-items: center; }
 .faixa dd { margin: 0; }
 
 .legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; color: var(--texto-2); margin-top: .6rem; }
+.parte + .legenda { margin: -.4rem 0 .9rem; }
 .legenda li { display: flex; align-items: center; gap: .5rem; }
 .legenda span { display: flex; gap: 2px; }
 .legenda i, .amostra { display: inline-block; width: 1.05rem; height: 1.05rem; border-radius: 3px; }
+.legenda i.parcial { border: 2px dashed #8f8688; background: var(--trilha); }
 .amostra { margin-right: .6rem; vertical-align: -.15rem; }
 
 .mapa { position: relative; }
@@ -282,7 +284,7 @@ h2 em { color: var(--vermelho-texto); font-style: normal; }
   .filtro { margin: -.4rem -1rem; padding: .4rem 1rem; }
   .lista { height: 31rem; font-size: .8125rem; }
   .lista th, .lista td { padding-right: .3rem; }
-  .lista th.num { padding-left: .2rem; }
+  .lista th.num { padding-left: .2rem; white-space: normal; vertical-align: bottom; }
   .lista .ordenar { gap: .15rem; }
   .ordenar svg { width: .7rem; }
   .lista .amostra { margin-right: .35rem; }

@@ -4,7 +4,7 @@ import { Colunas } from "../../componentes/Colunas";
 import { Dica } from "../../componentes/Dica";
 import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
-import { Legenda } from "../../componentes/Legenda";
+import { COR_AZUL, COR_BARRA, COR_DESTAQUE, Legenda } from "../../componentes/Legenda";
 import { dados, porcento, reais, variacao } from "../../dados";
 import { DESCRICAO } from "./Orcamento";
 
@@ -43,7 +43,7 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
         <Legenda itens={LEGENDA_ORCAMENTO} />
         <div className="rolavel reserva-8">
           <table className="projetos">
-            <thead><tr><th>Projeto</th><th>Situação do dinheiro</th><th className="num">Previsto</th><th className="num">Entregue</th></tr></thead>
+            <thead><tr><th>Projeto</th><th>Situação do dinheiro</th><th className="num">Previsto</th><th className="num">Taxa de entrega</th></tr></thead>
             <tbody>
               {projetos.map((p) => (
                 <tr key={p.nome + p.etapa}>
@@ -58,14 +58,17 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
       <div className="dupla">
         <section className="cartao">
           <h2>
-            Entregue em cada ano
+            Taxa de entrega por ano
             <Dica
-              sobre="Entregue em cada ano"
+              sobre="Taxa de entrega por ano"
               resumo="Parte do valor previsto que foi entregue."
             />
           </h2>
-          <p className="apoio">2026 até 19/11</p>
-          <Colunas titulo="Porcentagem entregue por ano" maximo={100} itens={grupo.anos.map((a) => ({ nome: String(a.ano), valor: a.valor, rotulo: porcento(a.valor), destaque: a.ano === 2026 && grupo.nome === "Investimentos", parcial: a.ano === 2026 }))} />
+          <Legenda itens={[
+            { nome: "Ano completo", cores: [COR_BARRA] },
+            { nome: "2026, até 19/11", cores: [COR_DESTAQUE], parcial: grupo.nome !== "Investimentos" },
+          ]} />
+          <Colunas titulo="Taxa de entrega por ano" maximo={100} itens={grupo.anos.map((a) => ({ nome: String(a.ano), valor: a.valor, rotulo: porcento(a.valor), destaque: a.ano === 2026 && grupo.nome === "Investimentos", parcial: a.ano === 2026 }))} />
         </section>
         <section className="cartao">
           <h2>
@@ -77,6 +80,7 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
               dados="matrículas de dez/24 a dez/25"
             />
           </h2>
+          <Legenda itens={[{ nome: "Previsto inicial", cores: [COR_BARRA] }, { nome: "Previsto atual", cores: [COR_AZUL] }]} />
           {grupo.etapas.map((e) => {
             const v = (e.atual / e.inicial - 1) * 100;
             return (

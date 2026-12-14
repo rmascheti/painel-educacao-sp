@@ -3,6 +3,7 @@ import { BarrasHorizontais } from "../../componentes/BarrasHorizontais";
 import { Dica } from "../../componentes/Dica";
 import { Faixa } from "../../componentes/Faixa";
 import { Fontes } from "../../componentes/Fontes";
+import { COR_BARRA, COR_DESTAQUE, Legenda } from "../../componentes/Legenda";
 import { dados, numero, porcento } from "../../dados";
 import { EspacosEtapa } from "./EspacosEtapa";
 
@@ -24,14 +25,15 @@ export function Infraestrutura({ aba }: { aba?: string }) {
             { nome: "Sem sanitário acessível", valor: numero(infra.semSanitario), apoio: parte(infra.semSanitario) },
           ]} />
           <h2 className="parte">
-            Unidades sem cada espaço
+            Taxa de unidades sem cada espaço
             <Dica
-              sobre="Unidades sem cada espaço"
+              sobre="Taxa de unidades sem cada espaço"
               resumo="Parte das unidades sem registro de cada espaço."
               nota="Unidades com creche e pré-escola contam nas duas."
               dados="set/26"
             />
           </h2>
+          <Legenda itens={[{ nome: "Sanitário acessível", cores: [COR_DESTAQUE] }, { nome: "Outros espaços", cores: [COR_BARRA] }]} />
           <div className="temas">
             {infra.etapas.map((e, k) => {
               const sanitario = e.espacos[0];

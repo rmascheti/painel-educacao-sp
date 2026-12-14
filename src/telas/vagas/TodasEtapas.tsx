@@ -25,9 +25,9 @@ export function TodasEtapas() {
           return (
             <article key={e.id}>
               <h3><a href={`#vagas/${abaDaEtapa(i)}`}>{e.nome}</a></h3>
-              <p className="apoio">{porcento(e.ocupacao, 1)} de ocupação</p>
+              <p className="apoio">Taxa de {porcento(e.ocupacao, 1)}</p>
               <Mapa
-                titulo={`Ocupação por região: ${e.nome}`} aoClicar={abrir}
+                titulo={`Taxa de ocupação por região: ${e.nome}`} aoClicar={abrir}
                 areas={e.regioes.map((r) => ({
                   id: r.nome, d: contornoRegiao(r.nome), cor: faixa(r.ocupacao).cor, nome: r.nome,
                   detalhe: `${porcento(r.ocupacao, 1)} · ${numero(r.vagas - r.matriculas)} vagas livres`,

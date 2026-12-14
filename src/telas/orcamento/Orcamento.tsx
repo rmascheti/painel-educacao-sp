@@ -29,9 +29,9 @@ export function Orcamento({ aba }: { aba?: string }) {
           <section className="cartao">
             <div className="cabeca">
               <h2>
-                Quanto do orçamento virou entrega
+                Taxa de entrega do orçamento
                 <Dica
-                  sobre="Quanto do orçamento virou entrega"
+                  sobre="Taxa de entrega do orçamento"
                   resumo="Em que situação está o dinheiro previsto para 2026."
                   itens={SITUACOES_EXPLICADAS}
                   nota="O total inclui R$ 67 mi de inversões financeiras, fora do gráfico."
