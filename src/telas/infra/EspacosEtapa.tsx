@@ -23,23 +23,21 @@ export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
         { nome: "Alunos nessas unidades", valor: numero(espaco.alunos), apoio: "matriculados na etapa" },
       ]} />
       <section className="cartao">
-        <div className="cabeca">
-          <h2>
-            Unidades sem o espaço, por região
-            <Dica
-              sobre="Unidades sem o espaço, por região"
-              resumo="Parte das unidades de cada região sem o espaço."
-              itens={tonsExplicados(porcento(media, 1))}
-              nota="Clique em uma região para filtrar as escolas."
-              dados="set/26"
-            />
-          </h2>
-          <Escolha rotulo="Espaço" opcoes={nomes} valor={espaco.nome} aoMudar={(v) => setIndice(nomes.indexOf(v))} />
-        </div>
+        <h2>
+          Unidades sem o espaço por região
+          <Dica
+            sobre="Unidades sem o espaço por região"
+            resumo="Parte das unidades de cada região sem o espaço."
+            itens={tonsExplicados(porcento(media, 1))}
+            nota="Clique em uma região para filtrar as escolas."
+            dados="set/26"
+          />
+        </h2>
         <MapaRegioes
           titulo={`${etapa.nome}: unidades sem ${espaco.nome}`} media={media} legenda="Mais falta" colunas={["Sem", "Proporção"]}
           linhas={etapa.regioes.map((r) => ({ nome: r.nome, parte: r.sem[indice], todo: r.unidades }))}
           selecionada={regiao} aoSelecionar={setRegiao}
+          filtro={<Escolha rotulo="Espaço" opcoes={nomes} valor={espaco.nome} aoMudar={(v) => setIndice(nomes.indexOf(v))} />}
         />
       </section>
       <EscolasSemEspaco key={`${indice}-${regiao}`} etapa={etapa.nome} espacos={nomes} indice={indice} regiao={regiao} limpar={() => setRegiao(undefined)} />

@@ -64,14 +64,7 @@ def main() -> None:
     def caminho(g) -> str:
         return "".join("M" + "L".join("%.1f %.1f" % ponto(*c) for c in p.exterior.coords[:-1]) + "Z" for p in partes(g))
 
-    def centro(g) -> list[float]:
-        maior = max(partes(g), key=lambda p: p.area)
-        return [round(v, 1) for v in ponto(*shapely.maximum_inscribed_circle(maior).coords[0])]
-
-    regioes = {}
-    for nome, ds in dre.groupby("first"):
-        g = shapely.union_all(geo[ds.index].tolist())
-        regioes[nome] = {"d": caminho(g), "centro": centro(g)}
+    regioes = {nome: caminho(shapely.union_all(geo[ds.index].tolist())) for nome, ds in dre.groupby("first")}
     saida = {"largura": round((x1 - x0) * escala + 2 * MARGEM), "altura": ALTURA, "regioes": regioes,
              "distritos": {str(i): caminho(geo[i]) for i in sorted(geo.index)}}
     SAIDA.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

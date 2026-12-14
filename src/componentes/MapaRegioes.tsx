@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { porcento } from "../dados";
 import { tom, TONS_COMPARACAO } from "../dados/comparacao";
 import { Legenda } from "./Legenda";
@@ -7,25 +8,25 @@ export type LinhaRegiao = { nome: string; parte: number; todo: number };
 type Props = {
   titulo: string; linhas: LinhaRegiao[]; media: number; legenda: string; colunas: [parte: string, valor: string];
   selecionada?: string; aoSelecionar?: (nome?: string) => void;
+  /** Controle mostrado logo acima do mapa. */
+  filtro?: ReactNode;
 };
 
 /** Mapa das 13 regiões com a lista ao lado, comparadas com a média da cidade. */
-export function MapaRegioes({ titulo, linhas, media, legenda, colunas, selecionada, aoSelecionar }: Props) {
+export function MapaRegioes({ titulo, linhas, media, legenda, colunas, selecionada, aoSelecionar, filtro }: Props) {
   const ordem = linhas.map((l) => ({ ...l, valor: (l.parte / l.todo) * 100 })).sort((a, b) => b.valor - a.valor || b.parte - a.parte);
   const alternar = aoSelecionar && ((nome: string) => aoSelecionar(nome === selecionada ? undefined : nome));
   return (
     <div className="lado">
       <div>
+        {filtro}
         <Mapa
-          titulo={`${titulo}. Os números seguem a lista.`} selecionada={selecionada} aoClicar={alternar}
+          titulo={titulo} selecionada={selecionada} aoClicar={alternar}
           voltar={selecionada && aoSelecionar ? { nome: "Todas as regiões", abrir: () => aoSelecionar(undefined) } : undefined}
-          areas={ordem.map((l, i) => {
-            const cor = tom(l.valor, media);
-            return {
-              id: l.nome, nome: l.nome, cor, ...contornoRegiao(l.nome), numero: i + 1, numeroClaro: cor === TONS_COMPARACAO.at(-1),
-              detalhe: `${porcento(l.valor, 1)} · ${l.parte.toLocaleString("pt-BR")} de ${l.todo.toLocaleString("pt-BR")}`,
-            };
-          })}
+          areas={ordem.map((l) => ({
+            id: l.nome, nome: l.nome, cor: tom(l.valor, media), d: contornoRegiao(l.nome),
+            detalhe: `${porcento(l.valor, 1)} · ${l.parte.toLocaleString("pt-BR")} de ${l.todo.toLocaleString("pt-BR")}`,
+          }))}
         />
         <Legenda itens={[{ nome: legenda, cores: TONS_COMPARACAO }]} />
       </div>

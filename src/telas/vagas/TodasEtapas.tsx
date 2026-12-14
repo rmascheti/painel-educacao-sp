@@ -9,9 +9,9 @@ export function TodasEtapas() {
   return (
     <section className="cartao">
       <h2>
-        Ocupação das vagas por região, em cada etapa
+        Taxa de ocupação das vagas por região
         <Dica
-          sobre="Ocupação das vagas por região"
+          sobre="Taxa de ocupação das vagas por região"
           resumo="Quanto das vagas abertas está ocupado."
           itens={FAIXAS_EXPLICADAS}
           nota="Clique em um mapa para abrir a etapa."
@@ -22,7 +22,6 @@ export function TodasEtapas() {
       <div className="quatro">
         {dados.vagas.etapas.map((e, i) => {
           const abrir = () => { location.hash = `vagas/${abaDaEtapa(i)}`; };
-          const parteNova = e.emEscolasNovas / e.variacao;
           return (
             <article key={e.id}>
               <h3><a href={`#vagas/${abaDaEtapa(i)}`}>{e.nome}</a></h3>
@@ -30,13 +29,12 @@ export function TodasEtapas() {
               <Mapa
                 titulo={`Ocupação por região: ${e.nome}`} aoClicar={abrir}
                 areas={e.regioes.map((r) => ({
-                  id: r.nome, d: contornoRegiao(r.nome).d, cor: faixa(r.ocupacao).cor, nome: r.nome,
+                  id: r.nome, d: contornoRegiao(r.nome), cor: faixa(r.ocupacao).cor, nome: r.nome,
                   detalhe: `${porcento(r.ocupacao, 1)} · ${numero(r.vagas - r.matriculas)} vagas livres`,
                 }))}
               />
               <p className="mudanca">{variacao(e.variacao)}</p>
               <p className="apoio">matrículas em 1 ano</p>
-              {e.variacao > 0 && parteNova > 0.5 && <p className="apoio"><b>{porcento(parteNova * 100)} em escolas novas na rede</b></p>}
             </article>
           );
         })}

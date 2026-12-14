@@ -4,11 +4,11 @@ import mapa from "../dados/mapa.json";
 
 export type Area = {
   id: string; d: string; cor: string; nome: string; detalhe: string;
-  numero?: number; centro?: number[]; numeroClaro?: boolean; inativa?: boolean;
+  inativa?: boolean;
 };
 
 export const contornoDistrito = (id: number | string) => (mapa.distritos as Record<string, string>)[id];
-export const contornoRegiao = (nome: string) => (mapa.regioes as Record<string, { d: string; centro: number[] }>)[nome];
+export const contornoRegiao = (nome: string) => (mapa.regioes as Record<string, string>)[nome];
 
 /** Enquadra as áreas pedidas, com folga, mantendo a proporção do mapa inteiro. */
 function enquadrar(caminhos: string[]) {
@@ -49,9 +49,6 @@ export function Mapa({ titulo, areas, foco, selecionada, aoClicar, voltar }: Pro
           />
         ))}
         {escolhida && <path d={escolhida.d} className="contorno" />}
-        {areas.map((a) => a.numero && a.centro && (
-          <text key={a.id} x={a.centro[0]} y={a.centro[1]} fill={a.numeroClaro ? "#fff" : undefined}>{a.numero}</text>
-        ))}
       </svg>
       {voltar && <button type="button" className="voltar" aria-label={`Voltar para ${voltar.nome}`} onClick={voltar.abrir}>← Voltar</button>}
       {dica && (

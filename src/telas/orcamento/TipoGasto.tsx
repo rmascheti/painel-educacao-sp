@@ -41,13 +41,13 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
           <Escolha rotulo="Etapa" opcoes={opcoes} valor={etapa} aoMudar={setEtapa} />
         </div>
         <Legenda itens={LEGENDA_ORCAMENTO} />
-        <div className="rolavel">
+        <div className="rolavel reserva-8">
           <table className="projetos">
             <thead><tr><th>Projeto</th><th>Situação do dinheiro</th><th className="num">Previsto</th><th className="num">Entregue</th></tr></thead>
             <tbody>
               {projetos.map((p) => (
                 <tr key={p.nome + p.etapa}>
-                  <th scope="row" className="leve">{p.nome}</th><td><BarraOrcamento valores={p} maximo={maior} /></td>
+                  <th scope="row" className="leve" title={p.nome}>{p.nome}</th><td><BarraOrcamento valores={p} maximo={maior} /></td>
                   <td className="num">{reais(p.orcado)}</td><td className="num"><strong>{porcento((p.liquidado / p.orcado) * 100)}</strong></td>
                 </tr>
               ))}

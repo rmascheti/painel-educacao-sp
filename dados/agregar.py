@@ -178,7 +178,6 @@ def matriculas_e_vagas(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
         etapas.append({
             "id": id_etapa, "nome": nome, **resumo(h), "variacao": int(d.sum() - a.sum()),
             "variacaoPct": round((d.sum() / a.sum() - 1) * 100, 1),
-            "emEscolasNovas": int(d[~d.index.isin(a.index)].sum()),
             "regioes": [{"nome": n, **resumo(g)} for n, g in h.groupby("dre")],
             "distritos": [{"id": int(i), **resumo(g)} for i, g in h.groupby("id_distrito")],
         })

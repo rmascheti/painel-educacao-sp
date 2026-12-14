@@ -11,6 +11,9 @@ export const porcento = (valor: number, casas = 0) => `${numero(valor, casas)}%`
 /** Com sinal: variacao(17018) → "+17.018". */
 export const variacao = (valor: number) => (valor > 0 ? "+" : "") + numero(valor);
 
-/** Recebe milhões: reais(1457.7) → "R$ 1,5 bi". */
-export const reais = (milhoes: number) =>
-  milhoes >= 1000 ? `R$ ${numero(milhoes / 1000, 1)} bi` : `R$ ${numero(milhoes, milhoes > 0 && milhoes < 10 ? 1 : 0)} mi`;
+/** Recebe milhões: reais(1457.7) → "R$ 1,5 bi"; reais(0.05) → "R$ 50 mil". */
+export function reais(milhoes: number) {
+  if (milhoes >= 1000) return `R$ ${numero(milhoes / 1000, 1)} bi`;
+  if (milhoes > 0 && milhoes < 1) return `R$ ${numero(milhoes * 1000)} mil`;
+  return `R$ ${numero(milhoes, milhoes > 0 && milhoes < 10 ? 1 : 0)} mi`;
+}

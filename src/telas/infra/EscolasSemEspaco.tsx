@@ -14,7 +14,7 @@ export function EscolasSemEspaco({ etapa, espacos, indice, regiao, limpar }: Pro
   const linhas = conteudo?.[etapa].filter((l) => l[3].includes(indice) && (!regiao || l[1] === regiao));
   return (
     <section className="cartao">
-      <div className="cabeca">
+      <div className="cabeca filtravel">
         <h2>
           Escolas sem {espacos[indice].toLowerCase()}, das maiores para as menores
           <Dica
@@ -30,7 +30,7 @@ export function EscolasSemEspaco({ etapa, espacos, indice, regiao, limpar }: Pro
       {!linhas && !falhou && <p className="apoio">Carregando escolas…</p>}
       {linhas && (
         <>
-          <div className="rolavel">
+          <div className="rolavel reserva-12">
             <table>
               <thead><tr><th>#</th><th>Escola</th><th>Região (DRE)</th><th className="num">Alunos</th><th className="folga">Também falta</th></tr></thead>
               <tbody>

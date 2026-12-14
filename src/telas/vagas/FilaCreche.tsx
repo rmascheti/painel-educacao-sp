@@ -5,6 +5,7 @@ import { Faixa } from "../../componentes/Faixa";
 import { Legenda } from "../../componentes/Legenda";
 import { ListaEscolas } from "../../componentes/ListaEscolas";
 import { contornoDistrito, Mapa } from "../../componentes/Mapa";
+import { ordenar, TituloOrdenavel, type Ordem } from "../../componentes/Ordenacao";
 import { dados, numero, porcento } from "../../dados";
 
 const { fila, etapas } = dados.vagas;
@@ -23,6 +24,8 @@ const MAIOR = Math.max(...REGIOES.flatMap((r) => [r.fila, r.livres]));
 
 export function FilaCreche() {
   const [distrito, setDistrito] = useState<string>();
+  const [ordem, setOrdem] = useState<Ordem>({ coluna: "fila", decrescente: true });
+  const [ordemEscolas, setOrdemEscolas] = useState<Ordem>({ coluna: "livres", decrescente: true });
   const atual = DISTRITOS.find((d) => d.id === distrito);
   const voltar = { nome: "Todos os distritos", abrir: () => setDistrito(undefined) };
   return (
@@ -86,11 +89,18 @@ export function FilaCreche() {
           <div className="lista">
             {atual && <Caminho anteriores={[voltar]} atual={`${atual.nome}: ${numero(atual.fila)} na fila`} />}
             <div className="rolavel">
-              {atual ? <ListaEscolas etapa="CRECHE" distrito={Number(atual.id)} ordem="livres" /> : (
+              {atual ? <ListaEscolas etapa="CRECHE" distrito={Number(atual.id)} ordem={ordemEscolas} aoOrdenar={setOrdemEscolas} /> : (
                 <table>
-                  <thead><tr><th>#</th><th>Distrito</th><th className="num">Na fila</th><th className="num">Vagas livres</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <TituloOrdenavel coluna="nome" nome="Distrito" ordem={ordem} aoMudar={setOrdem} />
+                      <TituloOrdenavel coluna="fila" nome="Na fila" numerica ordem={ordem} aoMudar={setOrdem} />
+                      <TituloOrdenavel coluna="livres" nome="Vagas livres" numerica ordem={ordem} aoMudar={setOrdem} />
+                    </tr>
+                  </thead>
                   <tbody>
-                    {FILA_MAIOR.map((d, i) => (
+                    {ordenar(FILA_MAIOR, ordem).map((d, i) => (
                       <tr key={d.id} className="clicavel" onClick={() => setDistrito(d.id)}>
                         <td>{i + 1}</td><td><button type="button">{d.nome}</button></td>
                         <td className="num"><strong>{numero(d.fila)}</strong></td><td className="num">{numero(d.livres)}</td>

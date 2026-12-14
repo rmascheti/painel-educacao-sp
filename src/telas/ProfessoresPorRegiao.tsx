@@ -25,14 +25,10 @@ export function ProfessoresPorRegiao() {
   if (regiao) anteriores.push({ nome: "Todas as regiões", abrir: () => { setDistrito(undefined); setRegiao(undefined); } });
   if (regiao && distrito) anteriores.push({ nome: regiao, abrir: () => setDistrito(undefined) });
 
-  const ativas: Area[] = linhas.map((r, i) => {
-    const cor = tom(r.valor, s.valor);
-    return {
-      id: r.id, nome: r.nome, cor, d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id).d,
-      detalhe: `${porcento(r.valor, 1)} · ${numero(r.com60)} de ${numero(r.total)}`,
-      ...(!regiao && { numero: i + 1, centro: contornoRegiao(r.id).centro, numeroClaro: cor === TONS_COMPARACAO.at(-1) }),
-    };
-  });
+  const ativas: Area[] = linhas.map((r) => ({
+    id: r.id, nome: r.nome, cor: tom(r.valor, s.valor), d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id),
+    detalhe: `${porcento(r.valor, 1)} · ${numero(r.com60)} de ${numero(r.total)}`,
+  }));
   const comDados = new Set(linhas.map((r) => r.id));
   const inativas: Area[] = regiao
     ? Object.keys(DISTRITOS).filter((id) => !comDados.has(id)).map((id) => ({ id, nome: "", detalhe: "", d: contornoDistrito(id), cor: "#f1eced", inativa: true }))
@@ -55,7 +51,7 @@ export function ProfessoresPorRegiao() {
       <div className="lado">
         <div>
           <Mapa
-            titulo="Professores efetivos com 60 anos ou mais. Os números seguem a lista." areas={[...inativas, ...ativas]} foco={foco}
+            titulo="Professores efetivos com 60 anos ou mais." areas={[...inativas, ...ativas]} foco={foco}
             selecionada={distrito} aoClicar={abrir} voltar={anteriores.at(-1)}
           />
           <Legenda itens={[{ nome: "Mais professores com 60 anos ou mais", cores: TONS_COMPARACAO }]} />

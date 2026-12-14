@@ -3,6 +3,7 @@ import { Caminho, type Nivel } from "../../componentes/Caminho";
 import { Dica } from "../../componentes/Dica";
 import { Legenda } from "../../componentes/Legenda";
 import { ListaEscolas } from "../../componentes/ListaEscolas";
+import { ordenar, TituloOrdenavel, type Ordem } from "../../componentes/Ordenacao";
 import { contornoDistrito, contornoRegiao, Mapa, type Area } from "../../componentes/Mapa";
 import { dados, numero, porcento } from "../../dados";
 import { faixa, LEGENDA_OCUPACAO, FAIXAS_EXPLICADAS } from "../../dados/ocupacao";
@@ -15,6 +16,7 @@ const INATIVA = "#f1eced";
 export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
   const [regiao, setRegiao] = useState<string>();
   const [distrito, setDistrito] = useState<string>();
+  const [ordem, setOrdem] = useState<Ordem>({ coluna: "ocupacao", decrescente: true });
 
   const linhas = (regiao
     ? etapa.distritos.filter((d) => DISTRITOS[d.id].dre === regiao).map((d) => ({ ...d, id: String(d.id), nome: DISTRITOS[d.id].nome }))
@@ -27,11 +29,10 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
   if (regiao && distrito) anteriores.push({ nome: regiao, abrir: () => setDistrito(undefined) });
 
   const daRegiao = Object.keys(DISTRITOS).filter((id) => DISTRITOS[id].dre === regiao);
-  const ativas: Area[] = linhas.map((r, i) => ({
+  const ativas: Area[] = linhas.map((r) => ({
     id: r.id, nome: r.nome, cor: faixa(r.ocupacao).cor,
-    d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id).d,
+    d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id),
     detalhe: `${porcento(r.ocupacao, 1)} · ${numero(r.livres)} vagas livres`,
-    ...(!regiao && { numero: i + 1, centro: contornoRegiao(r.id).centro, numeroClaro: r.ocupacao >= 99 }),
   }));
   const comTurma = new Set(linhas.map((r) => r.id));
   const inativas: Area[] = regiao
@@ -53,7 +54,7 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
       <div className="lado">
         <div>
           <Mapa
-            titulo={`Ocupação das vagas: ${etapa.nome}. Os números seguem a lista.`}
+            titulo={`Ocupação das vagas: ${etapa.nome}`}
             areas={[...inativas, ...ativas]} foco={regiao ? daRegiao.map(contornoDistrito) : undefined}
             selecionada={distrito} aoClicar={abrir} voltar={anteriores.at(-1)}
           />
@@ -62,11 +63,18 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
         <div className="lista">
           {regiao && <Caminho anteriores={anteriores} atual={distrito ? DISTRITOS[distrito].nome : regiao} />}
           <div className="rolavel">
-            {distrito ? <ListaEscolas etapa={etapa.id} distrito={Number(distrito)} ordem="ocupacao" /> : (
+            {distrito ? <ListaEscolas etapa={etapa.id} distrito={Number(distrito)} ordem={ordem} aoOrdenar={setOrdem} /> : (
               <table>
-                <thead><tr>{!regiao && <th>#</th>}<th>{regiao ? "Distrito" : "Região (DRE)"}</th><th className="num">Ocupação</th><th className="num">Vagas livres</th></tr></thead>
+                <thead>
+                  <tr>
+                    {!regiao && <th>#</th>}
+                    <TituloOrdenavel coluna="nome" nome={regiao ? "Distrito" : "Região (DRE)"} ordem={ordem} aoMudar={setOrdem} />
+                    <TituloOrdenavel coluna="ocupacao" nome="Ocupação" numerica ordem={ordem} aoMudar={setOrdem} />
+                    <TituloOrdenavel coluna="livres" nome="Vagas livres" numerica ordem={ordem} aoMudar={setOrdem} />
+                  </tr>
+                </thead>
                 <tbody>
-                  {linhas.map((r, i) => (
+                  {ordenar(linhas, ordem).map((r, i) => (
                     <tr key={r.id} className="clicavel" onClick={() => abrir(r.id)}>
                       {!regiao && <td>{i + 1}</td>}
                       <td><i className="amostra" style={{ background: faixa(r.ocupacao).cor }} /><button type="button">{r.nome}</button></td>
