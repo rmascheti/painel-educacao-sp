@@ -8,8 +8,8 @@ import { dados, porcento, reais } from "../../dados";
 import { TipoGasto } from "./TipoGasto";
 
 const { total, grupos } = dados.orcamento;
-const ABAS = [{ id: "todas", nome: "Todas" }, { id: "custeio", nome: "Custeio" }, { id: "pessoal", nome: "Pessoal" }, { id: "investimentos", nome: "Investimentos" }];
-export const DESCRICAO: Record<string, string> = { Custeio: "contratos, merenda", Pessoal: "salários e encargos", Investimentos: "obras e equipamentos" };
+const ABAS = [{ id: "todos", nome: "Todos" }, { id: "custeio", nome: "Custeio" }, { id: "pessoal", nome: "Pessoal" }, { id: "investimentos", nome: "Investimentos" }];
+export const DESCRICAO: Record<string, string> = { Custeio: "creches parceiras, contratos e merenda", Pessoal: "salários e encargos", Investimentos: "obras e equipamentos" };
 const entregue = (v: { liquidado: number; orcado: number }) => (v.liquidado / v.orcado) * 100;
 const investimentos = grupos.find((g) => g.nome === "Investimentos")!;
 

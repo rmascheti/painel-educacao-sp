@@ -3,7 +3,8 @@ import { Fontes } from "../componentes/Fontes";
 import { dados, numero, porcento } from "../dados";
 
 const { vagas, infra, orcamento, servidores, alimentacao } = dados;
-const pnae = alimentacao.pnae.at(-1)!;
+/** A norma existe, mas as bases usadas não medem o cumprimento. */
+const SEM_DADO = "Sem dado";
 const abaixo = alimentacao.creches[0].meses.filter((m) => m.valor < 3);
 const fundamental = infra.etapas.find((e) => e.nome === "Fundamental")!;
 const semEspaco = (nome: string) => fundamental.espacos.find((e) => e.nome === nome)!.sem;
@@ -38,8 +39,8 @@ const TEMAS: Tema[] = [
       { texto: <>Garantir condições mínimas de infraestrutura em todas as escolas <b>até 2029</b>.</>, norma: "Plano Nacional de Educação, meta 19.c", href: PNE },
     ],
     numeros: [
-      { valor: numero(semEspaco("Lab. de ciências")), nome: "escolas de fundamental sem laboratório de ciências" },
-      { valor: numero(semEspaco("Sanitário acessível")), nome: "escolas de fundamental sem sanitário acessível" },
+      { valor: numero(semEspaco("Lab. de ciências")), nome: "escolas de fundamental sem registro de laboratório de ciências" },
+      { valor: numero(semEspaco("Sanitário acessível")), nome: "escolas de fundamental sem registro de sanitário acessível" },
     ],
     href: "#infraestrutura/fundamental", tela: "Infraestrutura",
   },
@@ -49,7 +50,10 @@ const TEMAS: Tema[] = [
       { texto: <>Aplicar no ensino ao menos <b>25% da receita de impostos</b>.</>, norma: "Constituição, art. 212", href: CONSTITUICAO },
       { texto: <>Na cidade de São Paulo, o mínimo sobe para <b>31%</b> e inclui a educação inclusiva.</>, norma: "Lei Orgânica do Município, art. 208", href: "https://legislacao.prefeitura.sp.gov.br/lei-0-de-04-de-abril-de-1990" },
     ],
-    numeros: [{ valor: porcento((orcamento.total.liquidado / orcamento.total.orcado) * 100), nome: "do orçamento de 2026 entregue até 19/11" }],
+    numeros: [
+      { valor: SEM_DADO, nome: "sobre a parte da receita de impostos aplicada no ensino" },
+      { valor: porcento((orcamento.total.liquidado / orcamento.total.orcado) * 100), nome: "do orçamento de 2026 entregue até 19/11" },
+    ],
     href: "#orcamento", tela: "Orçamento",
   },
   {
@@ -71,8 +75,8 @@ const TEMAS: Tema[] = [
       { texto: <>Aumentar a compra de <b>alimentos orgânicos</b> ano a ano, até 100% em 2026.</>, norma: "Lei municipal 16.140/2015 e Decreto 56.913/2016", href: "https://legislacao.prefeitura.sp.gov.br/leis/decreto-56913-de-05-de-abril-de-2016" },
     ],
     numeros: [
-      { valor: porcento(pnae.valor), nome: "do PNAE previsto para 2026 entregue até 19/11" },
       { valor: `${abaixo.length} meses`, nome: "de 2025 com menos de 3 refeições por criança nas creches municipais" },
+      { valor: SEM_DADO, nome: "sobre compras da agricultura familiar e de orgânicos" },
     ],
     href: "#alimentacao", tela: "Alimentação",
   },

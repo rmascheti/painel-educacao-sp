@@ -7,7 +7,7 @@ const { vagas, infra, orcamento } = dados;
 const NUMEROS = [
   { href: "#vagas", valor: numero(vagas.total.matriculas), nome: "matrículas", apoio: `${porcento(vagas.total.ocupacao)} das vagas ocupadas` },
   { href: "#vagas/creche", valor: numero(vagas.fila.total), nome: "crianças na fila", apoio: "à espera de creche" },
-  { href: "#infraestrutura", valor: numero(infra.semSanitario), nome: "unidades sem sanitário acessível", apoio: `${porcento((infra.semSanitario / infra.analisadas) * 100)} das analisadas` },
+  { href: "#infraestrutura", valor: numero(infra.semSanitario), nome: "unidades sem registro de sanitário acessível", apoio: `${porcento((infra.semSanitario / infra.analisadas) * 100)} das analisadas` },
   { href: "#orcamento", valor: reais(orcamento.total.orcado), nome: "de orçamento em 2026", apoio: `${porcento((orcamento.total.liquidado / orcamento.total.orcado) * 100)} entregue até 19/11` },
 ];
 

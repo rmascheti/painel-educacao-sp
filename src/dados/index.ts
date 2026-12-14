@@ -13,6 +13,7 @@ export const variacao = (valor: number) => (valor > 0 ? "+" : "") + numero(valor
 
 /** Recebe milhões: reais(1457.7) → "R$ 1,5 bi"; reais(0.05) → "R$ 50 mil". */
 export function reais(milhoes: number) {
+  if (milhoes === 0) return "R$ 0";
   if (milhoes >= 1000) return `R$ ${numero(milhoes / 1000, 1)} bi`;
   if (milhoes > 0 && milhoes < 1) return `R$ ${numero(milhoes * 1000)} mil`;
   return `R$ ${numero(milhoes, milhoes > 0 && milhoes < 10 ? 1 : 0)} mi`;

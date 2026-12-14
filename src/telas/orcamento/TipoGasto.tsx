@@ -4,7 +4,7 @@ import { Colunas } from "../../componentes/Colunas";
 import { Dica } from "../../componentes/Dica";
 import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
-import { COR_AZUL, COR_BARRA, COR_DESTAQUE, Legenda } from "../../componentes/Legenda";
+import { COR_AZUL, COR_BARRA, Legenda } from "../../componentes/Legenda";
 import { dados, porcento, reais } from "../../dados";
 import { Merenda } from "./Merenda";
 import { DESCRICAO } from "./Orcamento";
@@ -66,9 +66,9 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
           </h2>
           <Legenda itens={[
             { nome: "Ano completo", cores: [COR_BARRA] },
-            { nome: "2026, até 19/11", cores: [COR_DESTAQUE], parcial: grupo.nome !== "Investimentos" },
+            { nome: "2026, até 19/11", parcial: true },
           ]} />
-          <Colunas titulo="Taxa de entrega por ano" maximo={100} itens={grupo.anos.map((a) => ({ nome: String(a.ano), valor: a.valor, rotulo: porcento(a.valor), destaque: a.ano === 2026 && grupo.nome === "Investimentos", parcial: a.ano === 2026 }))} />
+          <Colunas titulo="Taxa de entrega por ano" maximo={100} itens={grupo.anos.map((a) => ({ nome: String(a.ano), valor: a.valor, rotulo: porcento(a.valor), parcial: a.ano === 2026 }))} />
         </section>
         <section className="cartao">
           <h2>
