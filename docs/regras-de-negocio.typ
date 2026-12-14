@@ -355,30 +355,32 @@ As tabelas que foram construídas a partir do modelo conceitual. #text(weight: "
 == De onde vem cada tabela
 Todos os arquivos são do Portal de Dados Abertos da Prefeitura de São Paulo. O nome do conjunto leva à página dele no portal. A data é a da publicação do arquivo usado.
 #let conjunto(nome, endereco) = link("https://dados.prefeitura.sp.gov.br/dataset/" + endereco, nome)
-#let arquivos(..nomes) = { set text(size: 7.5pt); nomes.pos().map(n => raw(n)).join(linebreak()) }
-#let datas(..d) = d.pos().join(linebreak())
-#table(columns: (3.1cm, 4.5cm, 1fr, 1.9cm),
+// mesma altura de linha nas duas colunas, para cada data ficar ao lado do seu arquivo
+#let linhas(itens) = stack(..itens.map(i => box(height: 12pt, align(horizon, i))))
+#let arquivos(..nomes) = linhas(nomes.pos().map(n => text(size: 8.4pt, raw(n))))
+#let datas(..d) = linhas(d.pos())
+#table(columns: (3.4cm, 4.3cm, 1fr, 2.1cm),
   [Tabela], [Conjunto no portal], [Arquivo], [Publicação],
   [`fato_turma` \ `dim_escola`], conjunto([Perfil das turmas e unidades educacionais em funcionamento], "perfil-das-turmas-e-unidades-educacionais-em-funcionamento"),
   arquivos("perfil_das_turmas_122024.csv", "perfil_das_turmas_122025.csv", "perfil-das-turmas_062026.csv"), datas([22/01/2025], [26/01/2026], [08/07/2026]),
   [`dim_escola` \ (local e subprefeitura)], conjunto([Cadastro de escolas municipais, conveniadas e privadas], "cadastro-de-escolas-municipais-conveniadas-e-privadas"),
-  arquivos("escolas122025.csv"), [26/01/2026],
+  arquivos("escolas122025.csv"), datas([26/01/2026]),
   [`fato_demanda` \ `dim_distrito`], conjunto([Demanda registrada e matrículas], "demanda-e-matriculas"),
   arquivos("publicacao-demanda-e-matriculas-dez-2024.csv", "publicacao-demanda-e-matriculas-dez-2025-.csv", "publicacao-demanda-e-matricula-ago-2026.csv"), datas([28/10/2025], [20/01/2026], [06/10/2026]),
   [`fato_ambiente`], conjunto([Ambientes das unidades educacionais], "ambientes-das-unidades-educacionais"),
-  arquivos("ambientes_set26.csv"), [07/10/2026],
+  arquivos("ambientes_set26.csv"), datas([07/10/2026]),
   [`fato_servidor`], conjunto([Microdados: perfil dos servidores da educação municipal], "microdados-servidores-perfil"),
   arquivos("perfilservidor23.csv", "perfilservidor24.csv", "perfilservidor2025.csv"), datas([16/04/2024], [16/05/2025], [07/05/2026]),
   [`fato_orcamento` \ `dim_classificacao`], conjunto([Execução orçamentária], "execucao-orcamentaria"),
-  arquivos("basedadosexecucaoconsolidados_2026.csv"), [19/11/2026],
+  arquivos("basedadosexecucaoconsolidados_2026.csv"), datas([19/11/2026]),
   [Só para conferir o orçamento], [#conjunto([Execução orçamentária], "execucao-orcamentaria") (2026) e #conjunto([Base de dados da execução], "base-dados-execucao") (2024 e 2025)],
   arquivos("basedadosexecucao_1224-1.csv", "basedadosexecucao_1225.csv", "basedadosexecucao_2026.csv"), datas([03/11/2025], [20/01/2026], [19/11/2026]),
   [`fato_refeicao`], conjunto([Relatório de refeições servidas], "alimentacao-escolar-relatorio-de-refeicoes-servidas"),
-  arquivos("refeicoes-servidas-jan-a-dez-2025.csv"), [18/11/2026],
+  arquivos("refeicoes-servidas-jan-a-dez-2025.csv"), datas([18/11/2026]),
   [`fato_preco_refeicao`], conjunto([Valor unitário das refeições], "alimentacao-escolar-valor-unitario-das-refeicoes"),
   arquivos("valorunitariorefeicoes24.csv", "valores-unitarios-2025.csv"), datas([16/04/2025], [08/04/2026]),
   [Mapas], conjunto([Distritos do Município de São Paulo], "distritos"),
-  arquivos("layerdistrito.zip"), [07/12/2015],
+  arquivos("layerdistrito.zip"), datas([07/12/2015]),
 )
 - *Criadas pelo projeto:* `dim_etapa`, que organiza as etapas e séries das turmas, e `dim_tempo`, com as datas das bases.
 - *Centro do distrito:* é a média das coordenadas das escolas, do cadastro de escolas.
