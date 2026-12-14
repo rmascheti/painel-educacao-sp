@@ -21,7 +21,7 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 | Servidores | Professores sem cargo efetivo e com 60 anos ou mais, por região, distrito, escola e área |
 | Alimentação | Preço por refeição em cada região, refeições por criança na creche e dinheiro do PNAE sem entrega |
 | Leis e metas | O que a legislação e os planos de governo preveem e o número correspondente no painel |
-| Modelo e metodologia | Modelo de dados por tema, fontes e PDF com as regras de negócio, o ETL e os diagramas do modelo |
+| Modelo e metodologia | Modelo de dados por tema, fontes e PDF com as regras de negócio, o ETL e o diagrama do modelo |
 
 ## Tecnologias
 
