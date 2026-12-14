@@ -265,28 +265,45 @@ MAX_OCULTO = 2
 
 
 def servidores(t: dict[str, pd.DataFrame]) -> tuple[dict, list]:
-    """Cargos efetivos de professor e parcela com 60 anos ou mais.
+    """Cargos de professor sem vínculo efetivo e, entre os efetivos, parcela com 60 anos ou mais.
 
     Por escola, de 0 a MAX_OCULTO professores com 60+ viram None, para não indicar a idade de ninguém.
     """
     s = t["fato_servidor"]
-    s = s[s.cargo.fillna("").str.startswith("PROF.") & (s.vinculo == "EFETIVO")]
+    s = s[s.cargo.fillna("").str.startswith("PROF.")]
+    escola = t["dim_escola"][["id_escola", "nome", "tipo", "id_distrito"]]
+
+    def sem_efetivo(df: pd.DataFrame) -> dict:
+        n, v = int(df.cargos.sum()), int(df.cargos[df.vinculo != "EFETIVO"].sum())
+        return {"parte": v, "todo": n, "valor": pct(v, n)}
+
+    atual = s[s.data_ref == s.data_ref.max()]
+    todos_na_escola = atual.dropna(subset="id_escola").merge(escola, on="id_escola", validate="m:1")
+    vinculo = {
+        **sem_efetivo(atual),
+        "anos": [{"ano": int(d[:4]), **sem_efetivo(g)} for d, g in s.groupby("data_ref")],
+        "regioes": [{"nome": d, **sem_efetivo(g)} for d, g in atual.groupby("dre")],
+        "distritos": [{"id": int(i), **sem_efetivo(g)} for i, g in todos_na_escola.groupby("id_distrito")],
+        "areas": sorted(({"nome": a, **sem_efetivo(g)} for a, g in atual.groupby(atual.cargo.map(AREAS))), key=lambda a: -a["valor"]),
+    }
+    s = s[s.vinculo == "EFETIVO"]
 
     def parcela(df: pd.DataFrame) -> dict:
         n, v = int(df.cargos.sum()), int(df.cargos[df.faixa_idade == "60 ou mais"].sum())
-        return {"total": n, "com60": v, "valor": pct(v, n)}
+        return {"total": n, "com60": v, "valor": pct(v, n) if n else 0.0}
 
     hoje = s[s.data_ref == s.data_ref.max()]
     area = hoje.cargo.map(AREAS)
-    na_escola = hoje.dropna(subset="id_escola").merge(
-        t["dim_escola"][["id_escola", "nome", "tipo", "id_distrito"]], on="id_escola", validate="m:1")
+    na_escola = todos_na_escola[todos_na_escola.vinculo == "EFETIVO"]
     distritos = [{"id": int(i), **parcela(g)} for i, g in na_escola.groupby("id_distrito")]
     escolas = []
-    for (tipo, nome, distrito, _), g in na_escola.groupby(["tipo", "nome", "id_distrito", "id_escola"]):
-        p = parcela(g)
-        escolas.append([nome_escola(tipo, nome), int(distrito), p["total"], p["com60"] if p["com60"] > MAX_OCULTO else None])
+    for (tipo, nome, distrito, _), g in todos_na_escola.groupby(["tipo", "nome", "id_distrito", "id_escola"]):
+        p = parcela(g[g.vinculo == "EFETIVO"])
+        escolas.append([nome_escola(tipo, nome), int(distrito), p["total"], p["com60"] if p["com60"] > MAX_OCULTO else None,
+                        sem_efetivo(g)["parte"]])
     return {
         **parcela(hoje),
+        "vinculo": vinculo,
         "anos": [{"ano": int(d[:4]), **parcela(g)} for d, g in s.groupby("data_ref")],
         "regioes": [{"nome": d, **parcela(g)} for d, g in hoje.groupby("dre")],
         "distritos": distritos,

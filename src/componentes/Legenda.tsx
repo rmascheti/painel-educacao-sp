@@ -1,4 +1,6 @@
-export function Legenda({ itens }: { itens: { nome: string; cores: string[] }[] }) {
+export type ItemLegenda = { nome: string; cores: string[] };
+
+export function Legenda({ itens }: { itens: ItemLegenda[] }) {
   return (
     <ul className="legenda">
       {itens.map((i) => (

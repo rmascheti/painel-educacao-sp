@@ -18,7 +18,7 @@ Painel para apoiar a gestão de uma rede com mais de 950 mil matrículas. Reúne
 | Matrículas e vagas | Ocupação por região, distrito e escola; fila de creche |
 | Infraestrutura | Espaços que faltam, por região, e lista de escolas |
 | Orçamento | Quanto foi entregue, contratado e congelado, por tipo de gasto |
-| Servidores | Professores com 60 anos ou mais, por região, distrito, escola e área |
+| Servidores | Professores sem cargo efetivo e com 60 anos ou mais, por região, distrito, escola e área |
 | Alimentação | Refeições por dia letivo e gasto por ano |
 | Modelo e metodologia | Diagrama do modelo, fontes, critérios e limitações |
 

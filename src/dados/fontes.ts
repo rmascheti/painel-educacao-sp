@@ -14,7 +14,7 @@ export const FONTES = {
   orcamento: { nome: "Execução orçamentária", conjunto: "execucao-orcamentaria",
     uso: "Previsto, entregue e congelado", referencia: "2018 a 19/11/2026", ate: "19/11/2026", atualizada: "19/11/2026" },
   servidores: { nome: "Perfil dos servidores", conjunto: "microdados-servidores-perfil",
-    uso: "Idade dos professores", referencia: "dez/23, dez/24 e dez/25", ate: "dez/25", atualizada: "07/05/2026" },
+    uso: "Vínculo e idade dos professores", referencia: "dez/23, dez/24 e dez/25", ate: "dez/25", atualizada: "07/05/2026" },
   refeicoes: { nome: "Relatório de refeições servidas", conjunto: "alimentacao-escolar-relatorio-de-refeicoes-servidas",
     uso: "Refeições por dia letivo", referencia: "2025", ate: "dez/25", atualizada: "18/11/2026" },
   distritos: { nome: "Distritos (contornos)", conjunto: "distritos",

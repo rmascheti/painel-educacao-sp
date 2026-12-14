@@ -4,7 +4,7 @@ import { Escolha } from "../../componentes/Escolha";
 import { Faixa } from "../../componentes/Faixa";
 import { MapaNiveis, type Local } from "../../componentes/MapaNiveis";
 import { dados, numero, porcento } from "../../dados";
-import { tonsExplicados } from "../../dados/comparacao";
+import { tom, TONS_COMPARACAO, tonsExplicados } from "../../dados/comparacao";
 import { EscolasDoDistrito } from "./EscolasDoDistrito";
 import { EscolasSemEspaco } from "./EscolasSemEspaco";
 
@@ -41,7 +41,7 @@ export function EspacosEtapa({ etapa }: { etapa: Etapa }) {
           />
         </h2>
         <MapaNiveis
-          titulo={`${etapa.nome}: unidades sem ${nome}`} media={media} legenda="Mais falta" colunas={["Sem", "Proporção"]}
+          titulo={`${etapa.nome}: unidades sem ${nome}`} cor={(v) => tom(v, media)} legenda={[{ nome: "Mais falta", cores: TONS_COMPARACAO }]} colunas={["Sem", "Proporção"]}
           regioes={etapa.regioes.map(contar)} distritos={etapa.distritos.map(contar)} local={local} aoMudar={irPara}
           escolas={(d) => <EscolasDoDistrito etapa={etapa.nome} indice={indice} distrito={d} />}
         />

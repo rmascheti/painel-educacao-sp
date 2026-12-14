@@ -85,7 +85,8 @@ export function Metodologia() {
             <li><b>Falta de espaço:</b> 4 espaços na educação infantil e 5 no fundamental. Unidades com menos de 5 tipos de ambiente no cadastro ficam fora.</li>
             <li><b>Fila:</b> crianças na fila divididas por matriculadas mais fila.</li>
             <li><b>Entregue:</b> valor liquidado dividido pelo orçado atualizado.</li>
-            <li><b>Professores:</b> cargos efetivos, com 60 anos ou mais como sinal de reposição futura.</li>
+            <li><b>Sem cargo efetivo:</b> contratados e outros vínculos, sobre todos os cargos de professor da rede direta.</li>
+            <li><b>60 anos ou mais:</b> só entre os efetivos, como sinal de reposição futura.</li>
           </ul>
         </section>
         <section className="cartao texto">

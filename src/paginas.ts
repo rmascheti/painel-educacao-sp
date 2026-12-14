@@ -4,7 +4,7 @@ import { Inicio } from "./telas/Inicio";
 import { Infraestrutura } from "./telas/infra/Infraestrutura";
 import { Metodologia } from "./telas/Metodologia";
 import { Orcamento } from "./telas/orcamento/Orcamento";
-import { Servidores } from "./telas/Servidores";
+import { Servidores } from "./telas/servidores/Servidores";
 import { MatriculasVagas } from "./telas/vagas/MatriculasVagas";
 
 export const NOME_PAINEL = "Painel da Rede Municipal de Ensino";
