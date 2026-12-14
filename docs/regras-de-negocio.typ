@@ -142,26 +142,7 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos, e todo
 - a soma dos distritos é igual ao total publicado;
 - as matrículas das turmas batem com as da base de demanda, com diferença máxima aceita de 0,5%.
 
-// Números do teste de 14/12/2026. Erro = soma das diferenças ÷ soma da demanda real, nos 96 distritos.
-#block(breakable: false, above: 1.7em)[
-= 6. Teste de previsão para creche
-Foi testada uma previsão da demanda de creche por distrito, com um ano de antecedência. Demanda é a soma de matrículas e fila. O teste simulou cada ano de 2011 a 2026, usando só os dados que existiam até o ano anterior, e comparou cinco métodos com a conta mais simples: repetir o ano anterior.
-
-#table(columns: (1fr, auto, auto), align: (left, right, right),
-  [Método], [Erro médio], [Anos em que superou repetir],
-  [*Repetir o ano anterior*], [*7,1%*], [referência],
-  [Tendência do distrito], [7,8%], [7 de 16],
-  [Metade da variação da cidade], [8,0%], [7 de 16],
-  [Regressão linear], [8,7%], [4 de 16],
-  [Reta de 3 anos do distrito], [9,1%], [6 de 16],
-  [Variação da cidade], [10,0%], [6 de 16],
-)
-*Resultado:* nenhum método foi melhor que repetir o ano anterior de forma consistente. Por isso, *a previsão não entrou no painel*. Um próximo passo é incluir nascimentos por distrito.
-
-#text(size: 8.5pt, fill: cinza)[O teste usa a base Demanda e matrículas, de 2006 a 2026: setembro até 2022, outubro depois.]
-]
-
-= 7. Limitações
+= 6. Limitações
 - *Critérios do painel:* os limites de ocupação e de cadastro não são normas oficiais.
 - *Vagas* são as das turmas abertas, não a capacidade do prédio.
 - *Espaço sem registro* pode existir na escola e não estar no cadastro.
