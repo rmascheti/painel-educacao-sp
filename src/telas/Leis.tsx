@@ -26,7 +26,7 @@ const TEMAS: Tema[] = [
       { texto: <><b>Manter a fila zerada.</b></>, norma: "Programa de Metas 2025–2028, meta 77", href: "https://prefeitura.sp.gov.br/documents/d/planejamento/00_balanco_semestral_jun_26_vf_-pdf" },
     ],
     numeros: [
-      { valor: numero(vagas.fila.total), nome: "crianças na fila em ago/26" },
+      { valor: numero(vagas.fila.total), nome: "crianças na fila em out/26" },
       { valor: numero(vagas.fila.mais30), nome: "há mais de 30 dias na fila, sem escolher escola" },
     ],
     href: "#vagas/creche", tela: "Matrículas e vagas",

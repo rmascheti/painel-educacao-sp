@@ -26,7 +26,7 @@ TURMAS = [
 DEMANDA = {
     "2024-12-31": "publicacao-demanda-e-matriculas-dez-2024.csv",
     "2025-12-31": "publicacao-demanda-e-matriculas-dez-2025-.csv",
-    "2026-08-31": "publicacao-demanda-e-matricula-ago-2026.csv",
+    "2026-10-31": "publicacao-demanda-e-matricula-out-2026.csv",
 }
 CADASTRO = "escolas122025.csv"
 AMBIENTES = "ambientes_set26.csv"

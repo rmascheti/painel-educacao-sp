@@ -66,7 +66,7 @@ O painel reúne dados públicos da Prefeitura para apoiar decisões sobre as esc
 #table(columns: (3.6cm, 1fr, 1fr),
   [Pergunta], [Como o painel responde], [Como ler],
   [*Faltam vagas?*], [Matrículas divididas pelas vagas das turmas abertas.], [98% ou mais: no limite. De 95% a 97,9%: adequado. Menos de 95%: com sobra.],
-  [*Quem espera creche?*], [Todas as crianças na fila, inclusive as que esperam uma escola específica.], [A Prefeitura só considera fila quem espera há mais de 30 dias e aceita outra escola. Em ago/26, esse grupo era de #num(d.vagas.fila.mais30).],
+  [*Quem espera creche?*], [Todas as crianças na fila, inclusive as que esperam uma escola específica.], [A Prefeitura só considera fila quem espera há mais de 30 dias e aceita outra escola. Em out/26, esse grupo era de #num(d.vagas.fila.mais30).],
   [*Falta estrutura?*], [Escolas sem registro de espaços essenciais, como sanitário acessível.], [Vale o que está no cadastro. Confirme com a escola antes de decidir.],
   [*O dinheiro virou entrega?*], [Valor entregue dividido pelo previsto mais atual.], [2026 está incompleto: os dados vão até 19/11.],
   [*Os professores são efetivos?*], [Cargos sem vínculo efetivo divididos por todos os cargos de professor.], [O Plano Nacional de Educação pede no máximo 30% até 2031. A cidade tem #pct(vinculo.valor, casas: 1).],
@@ -80,7 +80,7 @@ Todas as bases vêm do #link("https://dados.prefeitura.sp.gov.br")[Portal de Dad
 #table(columns: (auto, 1fr, auto),
   [Base], [Uso], [Referência],
   [Perfil das turmas], [vagas, matrículas, ocupação e dados das escolas], [dez/24, dez/25 e jun/26],
-  [Demanda e matrículas], [fila de creche por distrito; conferência das matrículas], [dez/24, dez/25 e ago/26],
+  [Demanda e matrículas], [fila de creche por distrito; conferência das matrículas], [dez/24, dez/25 e out/26],
   [Cadastro de escolas], [coordenadas e subprefeitura], [dez/25],
   [Ambientes das unidades], [espaços registrados em cada escola], [set/26],
   [Execução orçamentária], [previsto, congelado, contratado e entregue], [2018 a 19/11/2026],
@@ -147,7 +147,7 @@ O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usa
   [Taxa de ocupação], [matrículas ÷ vagas das turmas abertas, em jun/26],
   [Vagas livres], [vagas − matrículas],
   [Mudança em 1 ano], [matrículas de dez/25 − matrículas de dez/24. São datas iguais: junho e dezembro não se comparam.],
-  [Fila de creche], [até 30 dias + mais de 30 dias + unidade específica, em ago/26],
+  [Fila de creche], [até 30 dias + mais de 30 dias + unidade específica, em out/26],
   [Fila maior que as vagas livres], [distritos em que a fila passa das vagas livres de creche],
 )
 ]
@@ -220,7 +220,7 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos. Todos 
 - *Limites de ocupação e de cadastro* são critérios deste painel, não normas oficiais. O de 30% sem cargo efetivo vem do Plano Nacional de Educação.
 - *Vagas* são as das turmas abertas, não a capacidade do prédio.
 - *Espaço sem registro* pode existir na escola e não estar no cadastro.
-- *As datas das bases são diferentes.* Fila (ago/26) e vagas (jun/26) podem ser comparadas, mas não subtraídas.
+- *As datas das bases são diferentes.* Fila (out/26) e vagas (jun/26) podem ser comparadas, mas não subtraídas.
 - *Orçamento de 2026* ainda não fechou, e os valores não têm correção pela inflação.
 - *Orçamento e matrículas* podem mudar juntos sem que um cause o outro.
 - *Aposentadoria:* os dados não mostram quem já pode se aposentar.
@@ -366,7 +366,7 @@ Todos os arquivos são do Portal de Dados Abertos da Prefeitura de São Paulo. O
   [`dim_escola` \ (local e subprefeitura)], conjunto([Cadastro de escolas municipais, conveniadas e privadas], "cadastro-de-escolas-municipais-conveniadas-e-privadas"),
   arquivos("escolas122025.csv"), datas([26/01/2026]),
   [`fato_demanda` \ `dim_distrito`], conjunto([Demanda registrada e matrículas], "demanda-e-matriculas"),
-  arquivos("publicacao-demanda-e-matriculas-dez-2024.csv", "publicacao-demanda-e-matriculas-dez-2025-.csv", "publicacao-demanda-e-matricula-ago-2026.csv"), datas([28/10/2025], [20/01/2026], [06/10/2026]),
+  arquivos("publicacao-demanda-e-matriculas-dez-2024.csv", "publicacao-demanda-e-matriculas-dez-2025-.csv", "publicacao-demanda-e-matricula-out-2026.csv"), datas([28/10/2025], [20/01/2026], [19/11/2026]),
   [`fato_ambiente`], conjunto([Ambientes das unidades educacionais], "ambientes-das-unidades-educacionais"),
   arquivos("ambientes_set26.csv"), datas([07/10/2026]),
   [`fato_servidor`], conjunto([Microdados: perfil dos servidores da educação municipal], "microdados-servidores-perfil"),
@@ -384,4 +384,4 @@ Todos os arquivos são do Portal de Dados Abertos da Prefeitura de São Paulo. O
 )
 - *Criadas pelo projeto:* `dim_etapa`, que organiza as etapas e séries das turmas, e `dim_tempo`, com as datas das bases.
 - *Centro do distrito:* é a média das coordenadas das escolas, do cadastro de escolas.
-- *Nome repetido no portal:* há dois arquivos `publicacao-demanda-e-matricula-ago-2026.csv`, com os títulos Ago/2026 e Out/2026. O painel usa o de agosto.
+- *Nome repetido no portal:* os dados de out/26 da fila foram publicados com o nome do arquivo de agosto, `publicacao-demanda-e-matricula-ago-2026.csv`. O painel usa os de outubro (título Out/2026), salvos com "out" no nome.

@@ -32,7 +32,7 @@ export function FilaCreche() {
     <>
       <h2 className="parte">Fila de espera</h2>
       <Faixa itens={[
-        { nome: "Crianças na fila", valor: numero(fila.total), apoio: "em ago/26" },
+        { nome: "Crianças na fila", valor: numero(fila.total), apoio: "em out/26" },
         { nome: "Por unidade específica", valor: numero(fila.unidadeEspecifica), apoio: `${porcento((fila.unidadeEspecifica / fila.total) * 100)} da fila` },
         { nome: "Fila maior que as vagas livres", valor: `${FILA_MAIOR.length} distritos`, apoio: `de ${DISTRITOS.length}` },
       ]} />
@@ -48,7 +48,7 @@ export function FilaCreche() {
               { termo: numero(fila.total - fila.unidadeEspecifica - fila.mais30), texto: "aceitam outra escola e esperam até 30 dias" },
               { termo: numero(fila.mais30), texto: "aceitam outra escola e esperam há mais de 30 dias, único grupo que a Prefeitura conta como fila" },
             ]}
-            dados="fila de ago/26; vagas de jun/26"
+            dados="fila de out/26; vagas de jun/26"
           />
         </h2>
         <Legenda itens={[{ nome: "Crianças na fila", cores: [COR_DESTAQUE] }, { nome: "Vagas livres", cores: [COR_AZUL] }]} />
@@ -76,7 +76,7 @@ export function FilaCreche() {
             sobre="Onde a fila é maior que as vagas livres"
             resumo="Distritos onde há mais crianças na fila do que vagas livres."
             nota="Clique em um distrito para ver as creches com vaga."
-            dados="fila de ago/26; vagas de jun/26"
+            dados="fila de out/26; vagas de jun/26"
           />
         </h2>
         <div className="lado">

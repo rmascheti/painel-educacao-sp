@@ -38,7 +38,7 @@ erDiagram
 | Tabela | Uma linha é | Medidas |
 |---|---|---|
 | `fato_turma` | uma turma em um retrato (12/2024, 12/2025, 06/2026) | vagas, matriculas |
-| `fato_demanda` | distrito × etapa em um retrato (12/2024, 12/2025, 08/2026) | matriculas, fila por tipo de espera |
+| `fato_demanda` | distrito × etapa em um retrato (12/2024, 12/2025, 10/2026) | matriculas, fila por tipo de espera |
 | `fato_orcamento` | classificação × ano (2018 a 2026) | orçado, congelado, empenhado, liquidado, pago (R$) |
 | `fato_ambiente` | tipo de ambiente registrado em uma escola (09/2026) | sem medida; contar presença ou falta do `espaco` |
 | `fato_servidor` | data × DRE × escola × cargo × vínculo × faixa de idade (12/2023 a 12/2025; escola só em 2025) | cargos; sem dados individuais |

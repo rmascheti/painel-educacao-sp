@@ -61,7 +61,7 @@ Fonte: [Portal de Dados Abertos da Prefeitura de São Paulo](https://dados.prefe
 | Tema | Base | Referência |
 |---|---|---|
 | Vagas e matrículas | Perfil das turmas | jun/2026 |
-| Fila de creche | Demanda e matrículas por distrito | ago/2026 |
+| Fila de creche | Demanda e matrículas por distrito | out/2026 |
 | Espaços das escolas | Ambientes das unidades educacionais | set/2026 |
 | Orçamento | Execução orçamentária | até 19/11/2026 |
 | Servidores | Perfil dos servidores | dez/2023 a dez/2025 |

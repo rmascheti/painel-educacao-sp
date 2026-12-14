@@ -8,7 +8,7 @@ export const FONTES = {
   turmas: { nome: "Perfil das turmas", conjunto: "perfil-das-turmas-e-unidades-educacionais-em-funcionamento",
     uso: "Vagas, matrículas, ocupação e dados das escolas", referencia: "dez/24, dez/25 e jun/26", ate: "jun/26", atualizada: "08/07/2026" },
   demanda: { nome: "Demanda e matrículas", conjunto: "demanda-e-matriculas",
-    uso: "Fila de creche por distrito", referencia: "ago/26", ate: "ago/26", atualizada: "06/10/2026" },
+    uso: "Fila de creche por distrito", referencia: "out/26", ate: "out/26", atualizada: "19/11/2026" },
   ambientes: { nome: "Ambientes das unidades educacionais", conjunto: "ambientes-das-unidades-educacionais",
     uso: "Espaços que faltam", referencia: "set/26", ate: "set/26", atualizada: "07/10/2026" },
   orcamento: { nome: "Execução orçamentária", conjunto: "execucao-orcamentaria",

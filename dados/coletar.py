@@ -24,7 +24,7 @@ ARQUIVOS = [
      ["perfil_das_turmas_122024.csv", "perfil_das_turmas_122025.csv", "perfil-das-turmas_062026.csv"]),
     ("escolas_matriculas", "demanda-e-matriculas",
      ["publicacao-demanda-e-matriculas-dez-2024.csv", "publicacao-demanda-e-matriculas-dez-2025-.csv",
-      "publicacao-demanda-e-matricula-ago-2026.csv"]),
+      "publicacao-demanda-e-matricula-out-2026.csv"]),
     ("escolas_matriculas", "cadastro-de-escolas-municipais-conveniadas-e-privadas", ["escolas122025.csv"]),
     ("escolas_matriculas", "ambientes-das-unidades-educacionais", ["ambientes_set26.csv"]),
     ("escolas_matriculas", "microdados-servidores-perfil",
@@ -39,8 +39,8 @@ ARQUIVOS = [
     ("territorio", "distritos", ["layerdistrito.zip"]),
 ]
 
-# O portal repete o nome deste arquivo em dois recursos (ago e out/2026): vale o recurso com este título.
-REPETIDOS = {"publicacao-demanda-e-matricula-ago-2026.csv": "Ago/2026"}
+# O portal publicou out/2026 com o nome do arquivo de agosto. Título e arquivo no portal -> nome local.
+RENOMEAR = {("Demanda e Matrículas - Out/2026", "publicacao-demanda-e-matricula-ago-2026.csv"): "publicacao-demanda-e-matricula-out-2026.csv"}
 
 
 def criar_sessao() -> requests.Session:
@@ -58,8 +58,7 @@ def enderecos(sessao: requests.Session, conjunto: str) -> dict[str, str]:
     urls = {}
     for x in r.json()["result"]["resources"]:
         arquivo = unquote(urlparse(x.get("url") or "").path.rsplit("/", 1)[-1])
-        if REPETIDOS.get(arquivo, "") in x["name"]:
-            urls[arquivo] = x["url"]
+        urls[RENOMEAR.get((x["name"], arquivo), arquivo)] = x["url"]
     return urls
 
 
