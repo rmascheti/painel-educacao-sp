@@ -79,7 +79,7 @@ O painel reúne dados públicos da Prefeitura para apoiar decisões sobre as esc
 Todas as bases vêm do #link("https://dados.prefeitura.sp.gov.br")[Portal de Dados Abertos da Prefeitura de São Paulo] e são baixadas por script, pela API do portal.
 #table(columns: (auto, 1fr, auto),
   [Base], [Uso], [Referência],
-  [Perfil das turmas], [vagas, matrículas, ocupação e dados das escolas], [dez/24, dez/25 e jun/26],
+  [Perfil das turmas], [vagas, matrículas, ocupação e dados das escolas], [dez/24, jun/25, dez/25 e jun/26],
   [Demanda e matrículas], [fila de creche por distrito; conferência das matrículas], [dez/24, dez/25 e out/26],
   [Cadastro de escolas], [coordenadas e subprefeitura], [dez/25],
   [Ambientes das unidades], [espaços registrados em cada escola], [set/26],
@@ -146,7 +146,7 @@ O modelo tem sete tabelas de fatos, com o que é medido, e cinco dimensões, usa
   [Indicador], [Cálculo],
   [Taxa de ocupação], [matrículas ÷ vagas das turmas abertas, em jun/26],
   [Vagas livres], [vagas − matrículas],
-  [Mudança em 1 ano], [matrículas de dez/25 − matrículas de dez/24. São datas iguais: junho e dezembro não se comparam.],
+  [Mudança em 1 ano], [matrículas de jun/26 − matrículas de jun/25. O mês é o mesmo porque, entre dezembro e junho, muda o ano letivo.],
   [Fila de creche], [até 30 dias + mais de 30 dias + unidade específica, em out/26],
   [Fila maior que as vagas livres], [distritos em que a fila passa das vagas livres de creche],
 )
@@ -362,7 +362,7 @@ Todos os arquivos são do Portal de Dados Abertos da Prefeitura de São Paulo. O
 #table(columns: (3.4cm, 4.3cm, 1fr, 2.1cm),
   [Tabela], [Conjunto no portal], [Arquivo], [Publicação],
   [`fato_turma` \ `dim_escola`], conjunto([Perfil das turmas e unidades educacionais em funcionamento], "perfil-das-turmas-e-unidades-educacionais-em-funcionamento"),
-  arquivos("perfil_das_turmas_122024.csv", "perfil_das_turmas_122025.csv", "perfil-das-turmas_062026.csv"), datas([22/01/2025], [26/01/2026], [08/07/2026]),
+  arquivos("perfil_das_turmas_122024.csv", "perfil_das_turmas_062025.csv", "perfil_das_turmas_122025.csv", "perfil-das-turmas_062026.csv"), datas([22/01/2025], [13/08/2025], [26/01/2026], [08/07/2026]),
   [`dim_escola` \ (local e subprefeitura)], conjunto([Cadastro de escolas municipais, conveniadas e privadas], "cadastro-de-escolas-municipais-conveniadas-e-privadas"),
   arquivos("escolas122025.csv"), datas([26/01/2026]),
   [`fato_demanda` \ `dim_distrito`], conjunto([Demanda registrada e matrículas], "demanda-e-matriculas"),

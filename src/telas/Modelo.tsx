@@ -22,7 +22,7 @@ type Tema = { id: string; nome: string; fatos: string[]; dimensoes: string[]; li
 const TEMAS: Tema[] = [
   { id: "vagas", nome: "Matrículas e vagas", fatos: ["turma", "demanda"], dimensoes: ["escola", "distrito", "etapa", "tempo"],
     ligacoes: [["turma", "escola"], ["turma", "etapa"], ["turma", "tempo"], ["demanda", "distrito"], ["demanda", "etapa"], ["demanda", "tempo"], ["escola", "distrito"]],
-    respostas: ["Taxa de ocupação por região, distrito e escola", "Fila de creche e vagas livres no mesmo distrito", "Mudança nas matrículas em 1 ano"] },
+    respostas: ["Taxa de ocupação por região, distrito e escola", "Fila de creche e vagas livres no mesmo distrito", "Mudança nas matrículas de jun/25 a jun/26"] },
   { id: "infraestrutura", nome: "Infraestrutura", fatos: ["ambiente", "turma"], dimensoes: ["escola", "distrito", "etapa"],
     ligacoes: [["ambiente", "escola"], ["turma", "escola"], ["turma", "etapa"], ["escola", "distrito"]],
     respostas: ["Escolas sem cada espaço, por etapa", "Alunos nas escolas onde falta o espaço"] },

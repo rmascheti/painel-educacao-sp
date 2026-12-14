@@ -15,7 +15,7 @@ export function TodasEtapas() {
           resumo="Quanto das vagas abertas está ocupado."
           itens={FAIXAS_EXPLICADAS}
           nota="Clique em um mapa para abrir a etapa."
-          dados="ocupação de jun/26; matrículas de dez/24 a dez/25"
+          dados="ocupação de jun/26; matrículas de jun/25 e jun/26"
         />
       </h2>
       <Legenda itens={LEGENDA_OCUPACAO} />
@@ -34,7 +34,7 @@ export function TodasEtapas() {
                 }))}
               />
               <p className="mudanca">{variacao(e.variacao)}</p>
-              <p className="apoio">matrículas em 1 ano</p>
+              <p className="apoio">matrículas desde jun/25</p>
             </article>
           );
         })}

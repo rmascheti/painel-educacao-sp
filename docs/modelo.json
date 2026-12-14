@@ -2,16 +2,16 @@
  "tabelas": {
   "dim_classificacao": 1927,
   "dim_distrito": 96,
-  "dim_escola": 4694,
+  "dim_escola": 4695,
   "dim_etapa": 11,
-  "dim_tempo": 6,
-  "fato_ambiente": 78785,
+  "dim_tempo": 7,
+  "fato_ambiente": 78786,
   "fato_demanda": 1152,
   "fato_orcamento": 3743,
   "fato_preco_refeicao": 140,
   "fato_refeicao": 66,
-  "fato_servidor": 42628,
-  "fato_turma": 307303
+  "fato_servidor": 42629,
+  "fato_turma": 405118
  },
  "testes": [
   {
@@ -87,7 +87,7 @@
   {
    "teste": "fato_turma: turma única por data",
    "ok": true,
-   "detalhe": "307303"
+   "detalhe": "405118"
   },
   {
    "teste": "fato_demanda: chave única",
@@ -102,7 +102,7 @@
   {
    "teste": "dim_escola sem rede/DRE/distrito nulos",
    "ok": true,
-   "detalhe": "4694"
+   "detalhe": "4695"
   },
   {
    "teste": "fato_turma: medidas sem nulos ou negativos",
@@ -117,7 +117,7 @@
   {
    "teste": "fato_ambiente: chave única",
    "ok": true,
-   "detalhe": "78785"
+   "detalhe": "78786"
   },
   {
    "teste": "fato_ambiente: todos os espaços analisados existem na base",

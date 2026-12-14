@@ -167,14 +167,16 @@ def resumo(df: pd.DataFrame) -> dict:
 def matriculas_e_vagas(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
     turma = t["fato_turma"][t["fato_turma"].id_etapa.isin(ETAPAS)]
     turma = turma.merge(t["dim_escola"][["id_escola", "nome", "tipo", "dre", "id_distrito"]], on="id_escola", validate="m:1")
-    antes, depois, atual = sorted(turma.data_ref.unique())  # dez/24, dez/25, jun/26
+    atual = turma.data_ref.max()
+    antes = f"{int(atual[:4]) - 1}{atual[4:]}"  # mesma data do ano anterior: junho e dezembro não se comparam
+    assert antes in set(turma.data_ref), f"sem turmas em {antes}"
     hoje = turma[turma.data_ref == atual]
     soma = turma.groupby("data_ref").matriculas.sum()
 
     etapas, escolas = [], {}
     for id_etapa, nome in ETAPAS.items():
         x, h = turma[turma.id_etapa == id_etapa], hoje[hoje.id_etapa == id_etapa]
-        a, d = (x[x.data_ref == q].groupby("id_escola").matriculas.sum() for q in (antes, depois))
+        a, d = (x[x.data_ref == q].groupby("id_escola").matriculas.sum() for q in (antes, atual))
         etapas.append({
             "id": id_etapa, "nome": nome, **resumo(h), "variacao": int(d.sum() - a.sum()),
             "variacaoPct": round((d.sum() / a.sum() - 1) * 100, 1),
@@ -191,7 +193,7 @@ def matriculas_e_vagas(t: dict[str, pd.DataFrame]) -> tuple[dict, dict]:
     fila = fila[fila.id_etapa == "CRECHE"]
     dre = hoje.groupby("id_distrito").dre.first()
     return {
-        "total": {**resumo(hoje), "variacaoPct": round((soma[depois] / soma[antes] - 1) * 100, 1)},
+        "total": {**resumo(hoje), "variacaoPct": round((soma[atual] / soma[antes] - 1) * 100, 1)},
         "etapas": etapas,
         "distritos": {str(r.id_distrito): {"nome": nome_proprio(r.distrito), "dre": dre[r.id_distrito]}
                       for r in t["dim_distrito"].itertuples()},
@@ -330,8 +332,9 @@ def alunos_por_tipo(t: dict[str, pd.DataFrame]) -> dict[str, int]:
     m = t["fato_turma"].merge(t["dim_escola"][["id_escola", "tipo"]], on="id_escola", validate="m:1")
     m = m[(m.data_ref.str[:7] == "2025-12") & (m.id_etapa != "COMPL")]
     cemei, creche = m.tipo.isin(["CEMEI", "CEU CEMEI"]), m.id_etapa == "CRECHE"
+    nenhuma = pd.Series(False, index=m.index)
     fora = {"Creches municipais": cemei & ~creche, "Pré-escola (EMEI)": cemei & creche}
-    return {n: int(m[m.tipo.isin(tipos) & ~fora.get(n, False)].matriculas.sum()) for n, tipos in TIPOS_REFEICAO.items()}
+    return {n: int(m[m.tipo.isin(tipos) & ~fora.get(n, nenhuma)].matriculas.sum()) for n, tipos in TIPOS_REFEICAO.items()}
 
 
 def alimentacao(t: dict[str, pd.DataFrame]) -> dict:

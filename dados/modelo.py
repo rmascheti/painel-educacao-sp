@@ -20,6 +20,7 @@ SAIDA = PASTA / "saida"
 
 TURMAS = [
     "perfil_das_turmas_122024.csv",
+    "perfil_das_turmas_062025.csv",
     "perfil_das_turmas_122025.csv",
     "perfil-das-turmas_062026.csv",
 ]
@@ -205,7 +206,8 @@ def montar_escola(turmas: pd.DataFrame) -> pd.DataFrame:
     e = e[["id_escola", "_nome", "_tipo", "_rede", "_dre", "_distrito", "_inep"]]
     e.columns = ["id_escola", "nome", "tipo", "rede", "dre", "distrito", "cod_inep"]
     por_nome = {chave(v): v for v in DRE.values()}
-    e["dre"] = e.dre.map(lambda d: DRE.get(d) or por_nome.get(d))
+    siglas = {**DRE, "FO": DRE["FB"]}  # jun/25 usa FO para Freguesia/Brasilândia
+    e["dre"] = e.dre.map(lambda d: siglas.get(d) or por_nome.get(d))
     e["rede"] = e.rede.map(REDE)
     c = ler(BRUTO / "escolas_matriculas" / CADASTRO)
     c = pd.DataFrame({

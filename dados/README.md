@@ -8,7 +8,7 @@ portal de dados abertos → coletar.py → modelo.py → agregar.py e mapa.py �
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r dados/requirements.txt
-.venv/bin/python -I dados/coletar.py    # baixa ~310 MB em dados/bruto/
+.venv/bin/python -I dados/coletar.py    # baixa ~330 MB em dados/bruto/
 .venv/bin/python -I dados/modelo.py     # gera e testa as tabelas em dados/saida/
 .venv/bin/python -I dados/agregar.py    # indicadores e vagas por escola
 .venv/bin/python -I dados/mapa.py       # contornos dos mapas
@@ -37,7 +37,7 @@ erDiagram
 
 | Tabela | Uma linha é | Medidas |
 |---|---|---|
-| `fato_turma` | uma turma em um retrato (12/2024, 12/2025, 06/2026) | vagas, matriculas |
+| `fato_turma` | uma turma em um retrato (12/2024, 06/2025, 12/2025, 06/2026) | vagas, matriculas |
 | `fato_demanda` | distrito × etapa em um retrato (12/2024, 12/2025, 10/2026) | matriculas, fila por tipo de espera |
 | `fato_orcamento` | classificação × ano (2018 a 2026) | orçado, congelado, empenhado, liquidado, pago (R$) |
 | `fato_ambiente` | tipo de ambiente registrado em uma escola (09/2026) | sem medida; contar presença ou falta do `espaco` |

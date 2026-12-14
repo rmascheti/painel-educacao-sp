@@ -1,4 +1,4 @@
-"""Baixa do Portal de Dados Abertos da Prefeitura os arquivos usados no painel (~310 MB).
+"""Baixa do Portal de Dados Abertos da Prefeitura os arquivos usados no painel (~330 MB).
 
 Saída: dados/bruto/<tema>/ (arquivos originais, sem alteração)
 Uso:   python -I dados/coletar.py
@@ -21,7 +21,8 @@ TEMPO_LIMITE = (20, 120)  # conexão, leitura (s)
 # (tema, conjunto de dados no portal, arquivos)
 ARQUIVOS = [
     ("escolas_matriculas", "perfil-das-turmas-e-unidades-educacionais-em-funcionamento",
-     ["perfil_das_turmas_122024.csv", "perfil_das_turmas_122025.csv", "perfil-das-turmas_062026.csv"]),
+     ["perfil_das_turmas_122024.csv", "perfil_das_turmas_062025.csv", "perfil_das_turmas_122025.csv",
+      "perfil-das-turmas_062026.csv"]),
     ("escolas_matriculas", "demanda-e-matriculas",
      ["publicacao-demanda-e-matriculas-dez-2024.csv", "publicacao-demanda-e-matriculas-dez-2025-.csv",
       "publicacao-demanda-e-matricula-out-2026.csv"]),
