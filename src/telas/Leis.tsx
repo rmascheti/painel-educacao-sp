@@ -24,7 +24,7 @@ const TEMAS: Tema[] = [
       { texto: <><b>Atender 100% da procura</b> por creche até 2036.</>, norma: "Plano Nacional de Educação, meta 1.a", href: PNE },
       { texto: <>A família pode <b>exigir a vaga</b> na Justiça.</>, norma: "STF, Tema 548", href: "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=548" },
       { texto: <>O município deve levantar a procura todo ano e <b>planejar novas vagas</b> onde faltar.</>, norma: "Lei 14.851/2024", href: `${PLANALTO}_ato2023-2026/2024/lei/L14851.htm` },
-      { texto: <><b>Manter a fila zerada.</b></>, norma: "Programa de Metas 2025–2028, meta 77", href: "https://prefeitura.sp.gov.br/documents/d/planejamento/00_balanco_semestral_jun_26_vf_-pdf" },
+      { texto: <><b>Manter a fila zerada.</b></>, norma: "Programa de Metas 2025-2028, meta 77", href: "https://prefeitura.sp.gov.br/documents/d/planejamento/00_balanco_semestral_jun_26_vf_-pdf" },
     ],
     numeros: [
       { valor: numero(vagas.fila.total), nome: "crianças na fila em out/26" },

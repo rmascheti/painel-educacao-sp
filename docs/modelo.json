@@ -125,44 +125,44 @@
    "detalhe": ""
   },
   {
-   "teste": "matrículas CRECHE 2024-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas CRECHE 2024-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "345019 × 345019"
+   "detalhe": "345019 e 345019"
   },
   {
-   "teste": "matrículas PRE 2024-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas PRE 2024-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "216068 × 216107"
+   "detalhe": "216068 e 216107"
   },
   {
-   "teste": "matrículas FUND1 2024-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas FUND1 2024-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "250808 × 251032"
+   "detalhe": "250808 e 251032"
   },
   {
-   "teste": "matrículas FUND2 2024-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas FUND2 2024-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "183062 × 183303"
+   "detalhe": "183062 e 183303"
   },
   {
-   "teste": "matrículas CRECHE 2025-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas CRECHE 2025-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "330106 × 330106"
+   "detalhe": "330106 e 330106"
   },
   {
-   "teste": "matrículas PRE 2025-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas PRE 2025-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "206331 × 206370"
+   "detalhe": "206331 e 206370"
   },
   {
-   "teste": "matrículas FUND1 2025-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas FUND1 2025-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "267826 × 268037"
+   "detalhe": "267826 e 268037"
   },
   {
-   "teste": "matrículas FUND2 2025-12: turmas × demanda (tol. 0,5%)",
+   "teste": "matrículas FUND2 2025-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
-   "detalhe": "180450 × 180679"
+   "detalhe": "180450 e 180679"
   },
   {
    "teste": "preços: 14 lotes nas 13 DREs, nos dois anos",

@@ -26,7 +26,7 @@ export function App() {
     return () => removeEventListener("hashchange", mudar);
   }, []);
 
-  useEffect(() => { document.title = `${pagina.nome} · ${NOME_PAINEL}`; }, [pagina]);
+  useEffect(() => { document.title = `${pagina.nome} - ${NOME_PAINEL}`; }, [pagina]);
 
   const alternarMenu = () => {
     setMenuAberto(!menuAberto);

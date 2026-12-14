@@ -1,4 +1,4 @@
-/** Ícones de linha, 20 × 20, um por página. */
+/** Ícones de linha, 20 x 20, um por página. */
 const TRACOS: Record<string, string> = {
   inicio: "M3 9.5 10 3.5l7 6M5 8v8.5h10V8M8.5 16.5V12h3v4.5",
   vagas: "M7 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2.5 16.500c0-3 2-4.5 4.5-4.500s4.5 1.5 4.5 4.500M13 4.200a2.5 2.5 0 0 1 0 4.600M14.5 12.300c1.8.5 3 1.9 3 4.2",

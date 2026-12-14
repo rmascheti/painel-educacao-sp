@@ -8,7 +8,7 @@ export function EscolasDoDistrito({ etapa, indice, distrito }: { etapa: string; 
   const { conteudo, falhou } = useEspacos();
   const [ordem, setOrdem] = useState<Ordem>({ coluna: "sem", decrescente: true });
   if (falhou) return <p className="apoio">Não foi possível carregar as escolas. Recarregue a página.</p>;
-  if (!conteudo) return <p className="apoio">Carregando escolas…</p>;
+  if (!conteudo) return <p className="apoio">Carregando escolas...</p>;
   const linhas = conteudo[etapa].filter((l) => l[1] === distrito).map(([nome, , alunos, faltam]) => ({ nome, alunos, sem: faltam.includes(indice) }))
     .sort((a, b) => Number(b.sem) - Number(a.sem) || b.alunos - a.alunos);
   return (

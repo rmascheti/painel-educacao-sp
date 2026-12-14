@@ -29,7 +29,7 @@ export function EscolasSemEspaco({ etapa, espacos, indice, mudou, local, limpar 
         {filtro && <button type="button" className="botao" onClick={limpar}>{filtro} ✕<span className="so-leitor"> remover filtro</span></button>}
       </div>
       {falhou && <p className="apoio">Não foi possível carregar as escolas. Recarregue a página.</p>}
-      {!linhas && !falhou && <p className="apoio">Carregando escolas…</p>}
+      {!linhas && !falhou && <p className="apoio">Carregando escolas...</p>}
       {linhas && (
         <>
           <div className="rolavel reserva-12">
@@ -45,7 +45,7 @@ export function EscolasSemEspaco({ etapa, espacos, indice, mudou, local, limpar 
                 {ordenar(linhas, ordem).slice(0, limite).map(({ nome, regiao, distrito, alunos, faltam }, i) => (
                   <tr key={i}>
                     <td>{i + 1}</td><th scope="row" className="leve">{nome}</th><td>{regiao}</td><td>{distrito}</td><td className="num"><strong>{numero(alunos)}</strong></td>
-                    <td className="folga">{faltam.filter((f) => f !== indice).map((f) => espacos[f]).join(", ") || "—"}</td>
+                    <td className="folga">{faltam.filter((f) => f !== indice).map((f) => espacos[f]).join(", ") || "-"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -28,10 +28,11 @@
 
 #set document(title: "Regras de negócio e ETL: Painel da Rede Municipal de Ensino de São Paulo")
 #set text(font: ("Lato", "Liberation Sans"), size: 10pt, lang: "pt", region: "BR", fill: rgb("#231f20"))
+#set smartquote(enabled: false)
 #set par(leading: 0.62em, spacing: 0.95em)
 #set page(paper: "a4", margin: (x: 2cm, top: 2cm, bottom: 1.9cm), footer: context {
   set text(size: 8pt, fill: cinza)
-  grid(columns: (1fr, auto), [Painel da Rede Municipal de Ensino de São Paulo · Dados até 19/11/2026], counter(page).display("1 de 1", both: true))
+  grid(columns: (1fr, auto), [Painel da Rede Municipal de Ensino de São Paulo - Dados até 19/11/2026], counter(page).display("1 de 1", both: true))
 })
 #show heading.where(level: 1): it => block(above: 1.7em, below: 0.8em, sticky: true, text(size: 15pt, weight: "bold", it.body))
 #show heading.where(level: 2): it => block(above: 1.3em, below: 0.6em, sticky: true, text(size: 11pt, weight: "bold", fill: vermelho, it.body))
@@ -92,7 +93,7 @@ Todas as bases vêm do #link("https://dados.prefeitura.sp.gov.br")[Portal de Dad
 
 = 2. Etapas do ETL
 #let caixa(titulo, corpo, cor) = block(fill: cor, radius: 5pt, inset: 9pt, width: 100%, height: 2.9cm, text(fill: white, size: 9pt)[*#titulo* \ #corpo])
-#let seta = align(horizon + center, text(size: 15pt, fill: cinza)[→])
+#let seta = align(horizon + center, text(size: 15pt, fill: cinza)[>])
 #grid(columns: (1fr, 14pt, 1fr, 14pt, 1fr, 14pt, 1fr), gutter: 3pt,
   caixa([1\. Coletar], [`coletar.py` \ baixa os arquivos originais, sem alterar], petroleo), seta,
   caixa([2\. Tratar e modelar], [`modelo.py` \ limpa, padroniza e cria fatos e dimensões], petroleo), seta,
@@ -206,7 +207,7 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos. Todos 
   [Fonte com ela mesma], [soma dos distritos igual ao total publicado; orçamento consolidado igual aos arquivos anuais de 2024, 2025 e 2026],
   [Uma fonte com outra], [matrículas contadas pelas turmas e publicadas na base de demanda, com diferença máxima aceita de 0,5%],
 )
-#let conc = m.testes.filter(t => t.teste.starts-with("matrículas") and t.teste.contains("2025-12")).map(t => (t.teste.split(" ").at(1), ..t.detalhe.split(" × ").map(int)))
+#let conc = m.testes.filter(t => t.teste.starts-with("matrículas") and t.teste.contains("2025-12")).map(t => (t.teste.split(" ").at(1), ..t.detalhe.split(" e ").map(int)))
 #let nomes = (CRECHE: "Creche", PRE: "Pré-escola", FUND1: "Fundamental I", FUND2: "Fundamental II")
 #block(breakable: false)[
   == Matrículas de dez/25 nas duas fontes
@@ -272,17 +273,17 @@ O que existe na rede de ensino e como uma coisa se liga à outra. *1* e *N* most
   traco((15.6, 5.5), (15.6, 6.8)); rotulo(15.75, 5.65, "1"); rotulo(15.75, 6.35, "N")
   traco((13, 7.3), (14.2, 7.3)); rotulo(13.1, 6.9, "N"); rotulo(13.95, 6.9, "1")
   entidade(0, 0, 3, [Preço da refeição], [por contrato e ano], vermelho)
-  entidade(3.6, 0, 2.5, [Espaço], [quadra, sanitário...], vermelho)
+  entidade(3.6, 0, 2.5, [Espaço], [quadra, sala etc.], vermelho)
   entidade(6.5, 0, 2.7, [Cargo], [vínculo e idade], vermelho)
   entidade(9.8, 0, 2.8, [Tipo de unidade], [creche, EMEI, EMEF], petroleo)
   entidade(14.2, 0, 2.8, [Refeições], [servidas por mês], vermelho)
   entidade(0, 2.3, 3, [Região], [diretoria de educação], petroleo)
   entidade(4.4, 2.3, 5, [Escola], [nome, rede e endereço], petroleo)
   entidade(10.4, 2.3, 2.6, [Turma], [vagas e matrículas], vermelho)
-  entidade(14.2, 2.3, 2.8, [Etapa], [creche, pré-escola...], petroleo)
+  entidade(14.2, 2.3, 2.8, [Etapa], [creche, pré-escola etc.], petroleo)
   entidade(0, 4.5, 3, [Distrito], [divisão da cidade], petroleo)
   entidade(10.4, 4.5, 2.6, [Demanda], [matrículas e fila], vermelho)
-  entidade(14.2, 4.5, 2.8, [Nível de ensino], [infantil, médio...], petroleo)
+  entidade(14.2, 4.5, 2.8, [Nível de ensino], [infantil, médio etc.], petroleo)
   entidade(10.4, 6.75, 2.6, [Gasto do ano], [previsto e entregue], vermelho)
   entidade(14.2, 6.75, 2.8, [Classificação], [projeto, tipo, origem], petroleo)
 })

@@ -10,7 +10,7 @@ import { faixa, LEGENDA_OCUPACAO, FAIXAS_EXPLICADAS } from "../../dados/ocupacao
 
 type Etapa = (typeof dados.vagas.etapas)[number];
 
-/** Mapa e lista da ocupação: cidade → região → distrito → escolas. */
+/** Mapa e lista da ocupação: cidade > região > distrito > escolas. */
 export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
   const [regiao, setRegiao] = useState<string>();
   const [distrito, setDistrito] = useState<string>();
@@ -30,7 +30,7 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
   const ativas: Area[] = linhas.map((r) => ({
     id: r.id, nome: r.nome, cor: faixa(r.ocupacao).cor,
     d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id),
-    detalhe: `${porcento(r.ocupacao, 1)} · ${numero(r.livres)} vagas livres`,
+    detalhe: `${porcento(r.ocupacao, 1)}, ${numero(r.livres)} vagas livres`,
   }));
   const vazios = regiao ? distritosSemDados(regiao, linhas.map((r) => r.id), "sem turmas municipais desta etapa") : [];
 

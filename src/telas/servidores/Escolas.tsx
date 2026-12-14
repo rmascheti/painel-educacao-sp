@@ -13,7 +13,7 @@ export function Escolas({ distrito, ver }: { distrito: number; ver: "com60" | "s
   const { conteudo, falhou } = useArquivo<Linha[]>(importar);
   const [ordem, setOrdem] = useState<Ordem>({ coluna: ver === "com60" ? "com60" : "valor", decrescente: true });
   if (falhou) return <p className="apoio">Não foi possível carregar as escolas. Recarregue a página.</p>;
-  if (!conteudo) return <p className="apoio">Carregando escolas…</p>;
+  if (!conteudo) return <p className="apoio">Carregando escolas...</p>;
   const escolas = conteudo.filter((l) => l[1] === distrito);
 
   if (ver === "com60") {

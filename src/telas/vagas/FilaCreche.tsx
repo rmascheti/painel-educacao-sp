@@ -86,7 +86,7 @@ export function FilaCreche() {
               voltar={atual && voltar}
               areas={DISTRITOS.map((d) => ({
                 id: d.id, d: contornoDistrito(d.id), nome: d.nome, cor: d.fila > d.livres ? VERMELHO : CINZA,
-                detalhe: `${numero(d.fila)} na fila · ${numero(d.livres)} vagas livres`,
+                detalhe: `${numero(d.fila)} na fila, ${numero(d.livres)} vagas livres`,
               }))}
             />
             <Legenda itens={[{ nome: "Fila maior", cores: [VERMELHO] }, { nome: "Vagas livres cobrem a fila", cores: [CINZA] }]} />

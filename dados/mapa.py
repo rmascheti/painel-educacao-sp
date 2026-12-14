@@ -68,7 +68,7 @@ def main() -> None:
     saida = {"largura": round((x1 - x0) * escala + 2 * MARGEM), "altura": ALTURA, "regioes": regioes,
              "distritos": {str(i): caminho(geo[i]) for i in sorted(geo.index)}}
     SAIDA.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"{SAIDA.relative_to(RAIZ)}: {SAIDA.stat().st_size / 1024:.1f} KB · {len(geo)} distritos, {len(regioes)} regiões")
+    print(f"{SAIDA.relative_to(RAIZ)}: {SAIDA.stat().st_size / 1024:.1f} KB, {len(geo)} distritos, {len(regioes)} regiões")
 
 
 if __name__ == "__main__":

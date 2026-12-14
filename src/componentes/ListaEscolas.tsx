@@ -7,7 +7,7 @@ type Props = { etapa: string; distrito: number; ordem: Ordem; aoOrdenar: (o: Ord
 export function ListaEscolas({ etapa, distrito, ordem, aoOrdenar }: Props) {
   const { escolas, falhou } = useEscolas(etapa, distrito);
   if (falhou) return <p className="apoio">Não foi possível carregar as escolas. Recarregue a página.</p>;
-  if (!escolas) return <p className="apoio">Carregando escolas…</p>;
+  if (!escolas) return <p className="apoio">Carregando escolas...</p>;
   const linhas = ordenar(escolas
     .map((e) => ({ ...e, livres: e.vagas - e.matriculas, ocupacao: (e.matriculas / e.vagas) * 100 }))
     .sort((a, b) => b.matriculas - a.matriculas), ordem);

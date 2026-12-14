@@ -385,7 +385,7 @@ def main() -> None:
     for dt_turma, dt_dem in (("2024-12-31", "2024-12-31"), ("2025-12-18", "2025-12-31")):
         for et in ("CRECHE", "PRE", "FUND1", "FUND2"):
             x, y = int(a[dt_turma, et]), int(b[dt_dem, et])
-            testar(f"matrículas {et} {dt_dem[:7]}: turmas × demanda (tol. 0,5%)", abs(x - y) / y <= 0.005, f"{x} × {y}")
+            testar(f"matrículas {et} {dt_dem[:7]}: turmas e demanda (tol. 0,5%)", abs(x - y) / y <= 0.005, f"{x} e {y}")
 
     tabelas = {"dim_tempo": dim_tempo, "dim_etapa": dim_etapa, "dim_distrito": dim_distrito,
                "dim_escola": dim_escola, "dim_classificacao": dim_class, "fato_turma": fato_turma,

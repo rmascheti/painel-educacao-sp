@@ -39,7 +39,7 @@ export function PrecoRefeicao() {
           <div className="seletor"><Escolha rotulo="Refeição" opcoes={PRECOS.map((p) => p.nome)} valor={nome} aoMudar={trocar} /></div>
           <Mapa titulo={`Preço por região: ${nome}`} areas={linhas.map((r) => ({
             id: r.nome, nome: r.nome, d: contornoRegiao(r.nome), cor: tom(r.preco, tipo.media),
-            detalhe: `${preco(r.preco)} · ${sinal(r.diferenca)} da média`,
+            detalhe: `${preco(r.preco)}, ${sinal(r.diferenca)} da média`,
           }))} />
           <Legenda itens={LEGENDA_COMPARACAO} />
         </div>

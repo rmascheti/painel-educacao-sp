@@ -3,7 +3,7 @@
 Coleta, modelo dimensional e agregação dos dados do painel. O app não precisa desta etapa para funcionar: ela só atualiza os arquivos de `src/dados/`.
 
 ```text
-portal de dados abertos → coletar.py → modelo.py → agregar.py e mapa.py → src/dados/*.json
+portal de dados abertos para coletar.py para modelo.py para agregar.py e mapa.py para src/dados/*.json
 ```
 
 ```bash
@@ -38,17 +38,17 @@ erDiagram
 | Tabela | Uma linha é | Medidas |
 |---|---|---|
 | `fato_turma` | uma turma em um retrato (12/2024, 06/2025, 12/2025, 06/2026) | vagas, matriculas |
-| `fato_demanda` | distrito × etapa em um retrato (12/2024, 12/2025, 10/2026) | matriculas, fila por tipo de espera |
-| `fato_orcamento` | classificação × ano (2018 a 2026) | orçado, congelado, empenhado, liquidado, pago (R$) |
+| `fato_demanda` | distrito por etapa em um retrato (12/2024, 12/2025, 10/2026) | matriculas, fila por tipo de espera |
+| `fato_orcamento` | classificação por ano (2018 a 2026) | orçado, congelado, empenhado, liquidado, pago (R$) |
 | `fato_ambiente` | tipo de ambiente registrado em uma escola (09/2026) | sem medida; contar presença ou falta do `espaco` |
-| `fato_servidor` | data × DRE × escola × cargo × vínculo × faixa de idade (12/2023 a 12/2025; escola só em 2025) | cargos; sem dados individuais |
-| `fato_refeicao` | mês × tipo de unidade (2025) | refeicoes, dias_uteis |
-| `fato_preco_refeicao` | lote (DRE) × tipo de refeição × ano (2024 e 2025) | preco (R$); não somar |
+| `fato_servidor` | data por DRE por escola por cargo por vínculo por faixa de idade (12/2023 a 12/2025; escola só em 2025) | cargos; sem dados individuais |
+| `fato_refeicao` | mês por tipo de unidade (2025) | refeicoes, dias_uteis |
+| `fato_preco_refeicao` | lote (DRE) por tipo de refeição por ano (2024 e 2025) | preco (R$); não somar |
 
 ## Regras de uso
 - **Total de alunos:** filtrar `dim_etapa.regular = True`. As demais etapas contam o mesmo aluno de novo.
 - **Matrículas, vagas e fila são retratos:** não somar entre datas.
-- **Orçamento × matrículas:** ligar por ano e `macroetapa`, nunca por escola.
+- **Orçamento e matrículas:** ligar por ano e `macroetapa`, nunca por escola.
 - **2026 é parcial:** orçamento extraído em 19/11/2026.
 - **Servidores:** cada linha da fonte é um cargo; quem tem dois cargos conta duas vezes.
 - **Refeições:** usar só 2025; os anos anteriores têm outra forma de contagem.

@@ -18,7 +18,7 @@ type Props = {
   local: Local; aoMudar: (l: Local) => void;
 };
 
-/** Mapa e quadro com a proporção de cada lugar: cidade → região → distrito → escolas. */
+/** Mapa e quadro com a proporção de cada lugar: cidade > região > distrito > escolas. */
 export function MapaNiveis({ titulo, cor, legenda, semDados, colunas, regioes, distritos, escolas, local, aoMudar }: Props) {
   const { regiao, distrito } = local;
   const [ordem, setOrdem] = useState<Ordem>({ coluna: "valor", decrescente: true });
@@ -34,7 +34,7 @@ export function MapaNiveis({ titulo, cor, legenda, semDados, colunas, regioes, d
 
   const ativas: Area[] = linhas.map((l) => ({
     id: l.id, nome: l.nome, cor: cor(l.valor), d: regiao ? contornoDistrito(l.id) : contornoRegiao(l.id),
-    detalhe: `${porcento(l.valor, 1)} · ${numero(l.parte)} de ${numero(l.todo)}`,
+    detalhe: `${porcento(l.valor, 1)}, ${numero(l.parte)} de ${numero(l.todo)}`,
   }));
   const vazios = regiao ? distritosSemDados(regiao, linhas.map((l) => l.id), semDados.motivo) : [];
   const foco = regiao ? Object.keys(DISTRITOS).filter((id) => DISTRITOS[id].dre === regiao).map(contornoDistrito) : undefined;

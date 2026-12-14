@@ -71,7 +71,7 @@ export function Mapa({ titulo, areas, foco, selecionada, aoClicar, voltar }: Pro
         ))}
         {escolhida && <path d={escolhida.d} className="contorno" />}
       </svg>
-      {voltar && <button type="button" className="voltar" aria-label={`Voltar para ${voltar.nome}`} onClick={voltar.abrir}>← Voltar</button>}
+      {voltar && <button type="button" className="voltar" aria-label={`Voltar para ${voltar.nome}`} onClick={voltar.abrir}>Voltar</button>}
       {dica && (
         <div className="dica-mapa" aria-hidden="true" style={{ left: dica.x, top: dica.y }}>
           <b>{dica.area.nome}</b>{dica.area.detalhe}

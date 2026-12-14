@@ -30,7 +30,7 @@ export function TodasEtapas() {
                 titulo={`Taxa de ocupação por região: ${e.nome}`} aoClicar={abrir}
                 areas={e.regioes.map((r) => ({
                   id: r.nome, d: contornoRegiao(r.nome), cor: faixa(r.ocupacao).cor, nome: r.nome,
-                  detalhe: `${porcento(r.ocupacao, 1)} · ${numero(r.vagas - r.matriculas)} vagas livres`,
+                  detalhe: `${porcento(r.ocupacao, 1)}, ${numero(r.vagas - r.matriculas)} vagas livres`,
                 }))}
               />
               <p className="mudanca">{variacao(e.variacao)}</p>
