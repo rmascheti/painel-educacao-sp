@@ -26,7 +26,6 @@ export function Alimentacao() {
             <Dica
               sobre="Refeições por dia letivo"
               resumo="Refeições e lanches do mês divididos pelos dias letivos."
-              atencao="Anos anteriores usam outra contagem e não são comparáveis."
               nota="Dezembro ficou fora: a rede parceira informou só 10 dias."
             />
           </h2>
@@ -51,7 +50,6 @@ export function Alimentacao() {
           <Dica
             sobre="Gasto com alimentação por ano"
             resumo="Valor entregue em merenda e no programa Leve Leite."
-            atencao="Sem correção pela inflação. 2026 ainda não fechou."
             dados="até 19/11/2026"
           />
         </h2>

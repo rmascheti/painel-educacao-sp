@@ -48,7 +48,6 @@ export function FilaCreche() {
               { termo: numero(fila.total - fila.unidadeEspecifica - fila.mais30), texto: "aceitam outra escola e esperam até 30 dias" },
               { termo: numero(fila.mais30), texto: "aceitam outra escola e esperam há mais de 30 dias, único grupo que a Prefeitura conta como fila" },
             ]}
-            atencao="As datas são diferentes: não subtraia uma da outra."
             dados="fila de ago/26; vagas de jun/26"
           />
         </h2>

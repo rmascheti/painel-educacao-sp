@@ -20,7 +20,6 @@ export function EscolasSemEspaco({ etapa, espacos, indice, mudou, local, limpar 
           <Dica
             sobre="Escolas sem o espaço"
             resumo="Escolas ordenadas pelo número de alunos da etapa."
-            atencao="Confirme com a escola antes de decidir: o espaço pode existir e não estar no cadastro."
             dados="espaços de set/26; alunos de jun/26"
           />
         </h2>

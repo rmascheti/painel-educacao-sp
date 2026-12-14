@@ -28,7 +28,6 @@ export function Infraestrutura({ aba }: { aba?: string }) {
             <Dica
               sobre="Unidades sem cada espaço"
               resumo="Parte das unidades sem registro de cada espaço."
-              atencao="O espaço pode existir e não estar no cadastro."
               nota="Unidades com creche e pré-escola contam nas duas."
               dados="set/26"
             />

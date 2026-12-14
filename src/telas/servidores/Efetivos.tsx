@@ -27,7 +27,6 @@ export function Efetivos() {
             sobre="Professores sem cargo efetivo"
             resumo="Parte dos cargos de professor ocupada por contratados e outros vínculos não efetivos."
             itens={META_EXPLICADA}
-            atencao="A meta vale para a rede inteira. Nas regiões, distritos e escolas, é só uma referência."
             nota="Quem tem dois cargos conta duas vezes. As creches parceiras não entram: os professores não são da Prefeitura."
             dados="dez/25"
           />

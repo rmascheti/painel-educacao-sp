@@ -29,7 +29,6 @@ export function Com60() {
             sobre="Professores com 60 anos ou mais"
             resumo="Onde a reposição de professores pode ser necessária primeiro."
             itens={tonsExplicados(porcento(s.valor, 1))}
-            atencao="Os dados não mostram quem já pode se aposentar."
             nota="Quem tem dois cargos conta duas vezes. Quem trabalha fora das escolas não entra nos distritos."
             dados="dez/25"
           />

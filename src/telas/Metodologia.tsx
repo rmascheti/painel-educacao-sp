@@ -92,11 +92,12 @@ export function Metodologia() {
         <section className="cartao texto">
           <h2>Limitações</h2>
           <ul>
-            <li>Os limites são critérios deste painel, não normas oficiais.</li>
+            <li>Os limites são critérios deste painel, não normas oficiais. A exceção é o de 30% sem cargo efetivo, do Plano Nacional de Educação, que vale para a rede inteira.</li>
             <li>"Vagas" são as das turmas abertas, não a capacidade do prédio.</li>
             <li>Um espaço sem registro pode existir na escola.</li>
             <li>As bases têm datas diferentes. Vagas e fila não devem ser subtraídas.</li>
             <li>2026 ainda não fechou no orçamento, e os valores não têm correção pela inflação.</li>
+            <li>Os dados não mostram quais professores já podem se aposentar.</li>
             <li>Refeições só são mostradas em 2025, porque a forma de contagem mudou.</li>
           </ul>
         </section>

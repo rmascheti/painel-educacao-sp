@@ -62,7 +62,6 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
             <Dica
               sobre="Entregue em cada ano"
               resumo="Parte do valor previsto que foi entregue."
-              atencao="2026 ainda não fechou: não compare com os anos anteriores."
             />
           </h2>
           <p className="apoio">2026 até 19/11</p>
@@ -75,7 +74,6 @@ export function TipoGasto({ grupo }: { grupo: Grupo }) {
               sobre="Mudança no previsto de 2026"
               resumo="Como o valor previsto mudou durante o ano."
               itens={[{ termo: "Inicial", texto: "previsto no começo de 2026" }, { termo: "Atual", texto: "previsto em 19/11/2026" }]}
-              atencao="Orçamento e matrículas lado a lado não provam que um causou o outro."
               dados="matrículas de dez/24 a dez/25"
             />
           </h2>

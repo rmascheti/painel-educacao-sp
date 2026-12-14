@@ -34,7 +34,6 @@ export function Orcamento({ aba }: { aba?: string }) {
                   sobre="Quanto do orçamento virou entrega"
                   resumo="Em que situação está o dinheiro previsto para 2026."
                   itens={SITUACOES_EXPLICADAS}
-                  atencao="Em pessoal, o que ainda não foi usado inclui as folhas do fim do ano e o 13º."
                   nota="O total inclui R$ 67 mi de inversões financeiras, fora do gráfico."
                 />
               </h2>
