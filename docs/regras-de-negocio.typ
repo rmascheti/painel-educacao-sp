@@ -109,44 +109,44 @@ As taxas aparecem no painel em porcentagem: 0,96 é 96%.
 #show math.equation.where(block: true): set block(spacing: 0pt)
 #let regras(titulo, variaveis, ..itens) = block(breakable: false, above: 1.5em)[
   == #titulo
-  #block(below: 1.1em, text(size: 9pt, fill: cinza)[Onde: #variaveis.])
+  #block(below: 1.1em, text(size: 9pt, fill: cinza)[#variaveis.])
   #grid(columns: (5.2cm, 1fr), row-gutter: 0.95em, align: horizon, ..itens)
 ]
 #let nota(corpo) = block(above: 0.9em, text(size: 9pt, corpo))
 
 #regras([Matrículas e vagas],
-  [$M$: matrículas; $V$: vagas das turmas abertas; $F$: crianças na fila de creche, em out/26; $d$: distrito],
-  [Taxa de ocupação], $ O = M / V $,
-  [Vagas livres], $ L = V - M $,
-  [Mudança em 1 ano], $ Delta M = M_"jun/26" - M_"jun/25" $,
-  [Fila de creche], $ F = F_"até 30 dias" + F_"mais de 30 dias" + F_"unidade específica" $,
-  [Fila maior que as vagas livres], $ F_d > L_d $,
+  [*Vagas:* as das turmas abertas. *Fila:* crianças à espera de creche, em out/26],
+  [Taxa de ocupação], $ "Ocupação" = "Matrículas" / "Vagas" $,
+  [Vagas livres], $ "Vagas livres" = "Vagas" - "Matrículas" $,
+  [Mudança em 1 ano], $ "Mudança" = "Matrículas"_"jun/26" - "Matrículas"_"jun/25" $,
+  [Fila de creche], $ "Fila" = "Fila"_"até 30 dias" + "Fila"_"mais de 30 dias" + "Fila"_"unidade específica" $,
+  [Fila maior que as vagas livres], $ "Fila"_"distrito" > "Vagas livres"_"distrito" $,
 )
 #regras([Infraestrutura],
-  [$U$: unidades analisadas da etapa; $S$: unidades analisadas sem registro do espaço],
-  [Taxa sem o espaço], $ I = S / U $,
+  [*Unidades:* creches e escolas analisadas em cada etapa],
+  [Taxa sem o espaço], $ "Taxa" = "Unidades sem registro do espaço" / "Unidades analisadas" $,
 )
 #nota[*Unidades analisadas:* só as que têm 5 ou mais tipos de ambiente no cadastro, #num(d.infra.analisadas) no total. Com menos, o cadastro é tratado como incompleto.]
 #nota[*Espaços avaliados:* sanitário acessível em todas as etapas. Na creche e na pré-escola, também parque infantil, refeitório e brinquedoteca. No fundamental, também quadra, sala de leitura e laboratórios de informática e de ciências.]
 #regras([Orçamento],
-  [$P$: previsto atualizado; $E$: empenhado, ou seja, contratado; $Q$: liquidado, ou seja, entregue e conferido; $C$: congelado],
-  [Taxa de entrega], $ G = Q / P $,
-  [Contratado, a entregar], $ A = E - Q $,
-  [Ainda não usado], $ B = P - E - C $,
+  [*Previsto:* orçamento atualizado. *Contratado:* valor empenhado. *Entregue:* valor liquidado, com o serviço feito e conferido. *Congelado:* bloqueado pela Prefeitura],
+  [Taxa de entrega], $ "Entrega" = "Entregue" / "Previsto" $,
+  [Contratado, a entregar], $ "A entregar" = "Contratado" - "Entregue" $,
+  [Ainda não usado], $ "Não usado" = "Previsto" - "Contratado" - "Congelado" $,
 )
 #regras([Servidores],
-  [$T$: cargos de professor; $N$: cargos sem vínculo efetivo; $H$: cargos efetivos; $H_(60+)$: cargos efetivos com 60 anos ou mais],
-  [Taxa sem cargo efetivo], $ X = N / T $,
-  [Taxa com 60 anos ou mais], $ Y = H_(60+) / H $,
+  [*Cargos:* os de professor da rede direta, em dez/25],
+  [Taxa sem cargo efetivo], $ "Taxa" = "Cargos sem vínculo efetivo" / "Total de cargos" $,
+  [Taxa com 60 anos ou mais], $ "Taxa" = "Cargos efetivos com 60 anos ou mais" / "Cargos efetivos" $,
 )
 #nota[*Privacidade:* o painel não tem dados individuais. Escolas com até 2 professores de 60 anos ou mais mostram "até 2".]
 #regras([Alimentação],
-  [$p_r$: preço da refeição na região $r$; $R$: refeições e lanches do mês; $D$: dias letivos do mês; $M$: matrículas de dez/25 no mesmo tipo de unidade],
-  [Preço médio da cidade], $ macron(p) = 1 / 13 sum_(r=1)^13 p_r $,
-  [Refeições por criança, por dia], $ K = R / (D dot M) $,
+  [*Refeições:* inclui lanches. *Matrículas:* as de dez/25, no mesmo tipo de unidade],
+  [Preço médio da cidade], $ "Preço médio" = "Soma dos preços das 13 regiões" / 13 $,
+  [Refeições por criança, por dia], $ "Refeições por criança" = "Refeições do mês" / ("Dias letivos do mês" dot "Matrículas") $,
 )
 #nota[*Preço:* as 13 regiões têm o mesmo peso. Campo Limpo tem dois lotes, e o valor é a média deles.]
-#nota[*Refeições:* de fev a nov/25. Dezembro fica fora porque a rede parceira informou só 10 dias. O mínimo de 3 por dia vem da Resolução FNDE 4/2026, art. 18, e vale para creche em tempo integral.]
+#nota[*Meses usados:* de fev a nov/25. Janeiro, mês de férias, está em branco na base. Dezembro está incompleto: a rede parceira informou só 10 dias.]
 
 = 5. Verificações
 O modelo só é gravado se passar em #m.testes.len() testes automáticos, e todos passaram. Eles conferem se:
@@ -230,7 +230,5 @@ São sete fatos e seis dimensões. *PK* é a chave que identifica cada linha da 
   tabela(r, demanda, "fato_demanda", (("FK", "data_ref"), ("FK", "id_distrito"), ("FK", "id_etapa"), ("", "matriculas, fila_total"), ("", "fila por tipo de espera")), vermelho)
   tabela(r, refeicao, "fato_refeicao", (("", "ano, mes"), ("", "tipo_unidade"), ("", "gestao"), ("", "refeicoes, dias_uteis")), vermelho)
 })
-
-*Gasto e etapa:* o orçamento só informa níveis amplos, como Educação Infantil. A `dim_macroetapa` junta as etapas nesses mesmos níveis para comparar gasto e matrículas.
 
 *Linhas tracejadas:* o preço se liga à escola pela região (`dre`), e as refeições, pelo tipo de unidade. Orçamento, refeições e preços usam o ano, e não uma data.
