@@ -30,7 +30,7 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
   const ativas: Area[] = linhas.map((r) => ({
     id: r.id, nome: r.nome, cor: faixa(r.ocupacao).cor,
     d: regiao ? contornoDistrito(r.id) : contornoRegiao(r.id),
-    detalhe: `${porcento(r.ocupacao, 1)}, ${numero(r.livres)} vagas livres`,
+    detalhe: `${numero(r.matriculas)} matrículas, ${porcento(r.ocupacao, 1)}, ${numero(r.livres)} vagas livres`,
   }));
   const vazios = regiao ? distritosSemDados(regiao, linhas.map((r) => r.id), "sem turmas municipais desta etapa") : [];
 
@@ -64,7 +64,8 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
                   <tr>
                     {!regiao && <th>#</th>}
                     <TituloOrdenavel coluna="nome" nome={regiao ? "Distrito" : "Região (DRE)"} ordem={ordem} aoMudar={setOrdem} />
-                    <TituloOrdenavel coluna="ocupacao" nome="Taxa de ocupação" numerica ordem={ordem} aoMudar={setOrdem} />
+                    <TituloOrdenavel coluna="matriculas" nome="Matrículas" numerica ordem={ordem} aoMudar={setOrdem} />
+                    <TituloOrdenavel coluna="ocupacao" nome="Ocupação" numerica ordem={ordem} aoMudar={setOrdem} />
                     <TituloOrdenavel coluna="livres" nome="Vagas livres" numerica ordem={ordem} aoMudar={setOrdem} />
                   </tr>
                 </thead>
@@ -73,7 +74,7 @@ export function OcupacaoEtapa({ etapa }: { etapa: Etapa }) {
                     <tr key={r.id} className="clicavel" onClick={() => abrir(r.id)}>
                       {!regiao && <td>{i + 1}</td>}
                       <td><i className="amostra" style={{ background: faixa(r.ocupacao).cor }} /><button type="button">{r.nome}</button></td>
-                      <td className="num"><strong>{porcento(r.ocupacao, 1)}</strong></td><td className="num">{numero(r.livres)}</td>
+                      <td className="num">{numero(r.matriculas)}</td><td className="num"><strong>{porcento(r.ocupacao, 1)}</strong></td><td className="num">{numero(r.livres)}</td>
                     </tr>
                   ))}
                 </tbody>

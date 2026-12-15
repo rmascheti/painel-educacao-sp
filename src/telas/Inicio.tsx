@@ -42,10 +42,10 @@ export function Inicio() {
         <Fontes usadas={["turmas", "demanda", "ambientes", "orcamento"]} />
       </div>
       <figure>
-        <Mapa titulo="Matrículas na rede municipal em cada um dos 96 distritos de São Paulo" areas={AREAS} />
+        <Mapa titulo="Matrículas na rede municipal, da creche ao fundamental, em cada um dos 96 distritos de São Paulo" areas={AREAS} />
         <figcaption>
-          <b>Matrículas por distrito</b>
-          <span className="escala">menos<span aria-hidden="true">{TONS.map((t) => <i key={t} style={{ background: t }} />)}</span>mais</span>
+          <b>Matrículas por distrito, da creche ao fundamental, em jun/26</b>
+          <span className="escala">{numero(DISTRITOS[0].matriculas)}<span aria-hidden="true">{TONS.map((t) => <i key={t} style={{ background: t }} />)}</span>{numero(DISTRITOS.at(-1)!.matriculas)}</span>
         </figcaption>
       </figure>
     </div>

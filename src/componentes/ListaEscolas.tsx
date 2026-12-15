@@ -16,13 +16,14 @@ export function ListaEscolas({ etapa, distrito, ordem, aoOrdenar }: Props) {
       <thead>
         <tr>
           <TituloOrdenavel coluna="nome" nome="Escola" ordem={ordem} aoMudar={aoOrdenar} />
-          <TituloOrdenavel coluna="ocupacao" nome="Taxa de ocupação" numerica ordem={ordem} aoMudar={aoOrdenar} />
+          <TituloOrdenavel coluna="matriculas" nome="Matrículas" numerica ordem={ordem} aoMudar={aoOrdenar} />
+          <TituloOrdenavel coluna="ocupacao" nome="Ocupação" numerica ordem={ordem} aoMudar={aoOrdenar} />
           <TituloOrdenavel coluna="livres" nome="Vagas livres" numerica ordem={ordem} aoMudar={aoOrdenar} />
         </tr>
       </thead>
       <tbody>
         {linhas.map((e, i) => (
-          <tr key={i}><td className="quebra">{e.nome}</td><td className="num"><strong>{porcento(e.ocupacao, 1)}</strong></td><td className="num">{numero(e.livres)}</td></tr>
+          <tr key={i}><td className="quebra">{e.nome}</td><td className="num">{numero(e.matriculas)}</td><td className="num"><strong>{porcento(e.ocupacao, 1)}</strong></td><td className="num">{numero(e.livres)}</td></tr>
         ))}
       </tbody>
     </table>

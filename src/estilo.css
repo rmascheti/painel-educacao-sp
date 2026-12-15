@@ -151,7 +151,7 @@ h2:has(> .dica) { display: flex; align-items: center; }
 .quatro .mapa { height: 18rem; margin: .4rem 0; }
 .mudanca { font: 650 1.45rem/1.2 var(--titulo); font-stretch: 108%; }
 
-.lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem; margin-top: .6rem; }
+.lado { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: 2rem; margin-top: .6rem; }
 .lado .mapa { height: 32rem; }
 .lado .mapa + .legenda { align-content: flex-start; min-height: 3.4rem; } /* duas linhas, para o cartão não crescer */
 /* altura fixa: trocar de nível não muda o tamanho do cartão nem desloca a página */
@@ -165,7 +165,7 @@ h2:has(> .dica) { display: flex; align-items: center; }
 .lista tr.clicavel:hover { background: var(--fundo); }
 .lista button, .ordenar { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .ordenar { display: inline-flex; align-items: center; gap: .3rem; }
-.lista th.num { padding-left: 1.2rem; }
+.lista th.num { padding-left: .8rem; }
 .num .ordenar { flex-direction: row-reverse; }
 .ordenar svg { width: .85rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .35; }
 .ordenar:hover, .ordenar.ativa { color: var(--texto); }
