@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "unico": "node scripts/html-unico.mjs",
     "pdf": "typst compile --root . docs/regras-de-negocio.typ public/regras-de-negocio-e-etl.pdf"
   },
   "dependencies": {
