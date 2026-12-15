@@ -59,7 +59,7 @@ const TEMAS: Tema[] = [
   {
     nome: "Professores efetivos",
     regras: [
-      { texto: <>Ter <b>no máximo 30%</b> dos profissionais do magistério sem cargo efetivo até 2031.</>, norma: "Plano Nacional de Educação, meta 17.d", href: PNE },
+      { texto: <>Reduzir progressivamente o número de profissionais do magistério sem cargo efetivo a <b>no máximo 30%</b> (trinta por cento) em cada rede pública.</>, norma: "Plano Nacional de Educação, meta 17.d", href: PNE },
     ],
     numeros: [
       { valor: porcento(servidores.vinculo.valor), nome: "dos cargos de professor não são efetivos" },
