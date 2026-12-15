@@ -329,9 +329,9 @@ def alunos_por_tipo(t: dict[str, pd.DataFrame]) -> dict[str, int]:
 
 def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
     r = t["fato_refeicao"]
-    cheios = r[r.mes.between(2, 11)]  # dezembro tem apuração parcial na rede parceira
-    mes = cheios.groupby("mes").agg(refeicoes=("refeicoes", "sum"), dias=("dias_uteis", "first"))
-    por_mes = cheios.pivot_table(index="mes", columns="tipo_unidade", values="refeicoes", aggfunc="sum").div(mes.dias, axis=0)
+    # refeições por dia letivo; os dias variam por rede (dez/25: 15 na direta, 10 na parceira). Janeiro vem em branco.
+    por_mes = (r.pivot_table(index="mes", columns="tipo_unidade", values="refeicoes", aggfunc="sum")
+               / r.pivot_table(index="mes", columns="tipo_unidade", values="dias_uteis", aggfunc="first"))
     p = t["fato_preco_refeicao"].groupby(["tipo_refeicao", "dre", "ano"]).preco.mean().unstack()  # Campo Limpo tem dois lotes
     ultimo, anterior = p.columns.max(), p.columns.min()
     o = t["fato_orcamento"].merge(t["dim_classificacao"], on="id_classificacao", validate="m:1")

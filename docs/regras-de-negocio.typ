@@ -146,7 +146,7 @@ As taxas aparecem no painel em porcentagem: 0,96 é 96%.
   [Refeições por criança, por dia], $ "Refeições_por_criança" = "Refeições_do_mês" / ("Dias_letivos_do_mês" dot "Matrículas") $,
 )
 #nota[*Preço:* as 13 regiões têm o mesmo peso. Campo Limpo tem dois lotes, e o valor é a média deles.]
-#nota[*Meses usados:* de fev a nov/25. Janeiro, mês de férias, está em branco na base. Dezembro está incompleto: a rede parceira informou só 10 dias.]
+#nota[*Meses usados:* de fev a dez/25. Janeiro, mês de férias, está em branco na base. Em dezembro, a rede direta teve 15 dias letivos, e a parceira informou só 10; cada rede usa os seus dias.]
 
 = 5. Verificações
 O modelo só é gravado se passar em #m.testes.len() testes automáticos, e todos passaram. Eles conferem se:

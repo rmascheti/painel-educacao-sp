@@ -19,7 +19,7 @@ export function Alimentacao() {
       <h1>Alimentação</h1>
       <Faixa itens={[
         { nome: "Maior preço da refeição no fundamental", valor: `${numero(caro.preco / barato.preco, 1)} vezes o menor`, apoio: `${caro.nome} e ${barato.nome}` },
-        { nome: "Creches municipais abaixo de 3 refeições", valor: `${municipais.filter((m) => m.valor < MINIMO).length} meses`, apoio: "de fev a nov de 2025" },
+        { nome: "Creches municipais abaixo de 3 refeições", valor: `${municipais.filter((m) => m.valor < MINIMO).length} meses`, apoio: "de fev a dez de 2025" },
         { nome: "PNAE de 2026 ainda sem entrega", valor: reais(pnae.orcado - pnae.liquidado), apoio: `${porcento(100 - pnae.valor)} do previsto` },
       ]} />
       <PrecoRefeicao />

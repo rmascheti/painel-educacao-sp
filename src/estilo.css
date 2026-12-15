@@ -226,7 +226,6 @@ h2 em { color: var(--vermelho-texto); font-style: normal; }
 .com-marca li:not(.marca) > span { height: 1.6rem; }
 .com-marca li > div strong { position: relative; z-index: 1; padding: 0 .15rem; background: var(--cartao); line-height: 1.2; }
 .colunas .marca { position: absolute; left: 0; right: 0; bottom: calc(1.6rem + (100% - 1.6rem) * var(--altura)); border-top: 2px dashed var(--texto); pointer-events: none; }
-.colunas .marca span { position: absolute; right: 0; top: .15rem; padding: 0 .3rem; border-radius: 3px; background: var(--cartao); color: var(--texto); font-weight: 600; }
 
 .empilhada { display: flex; gap: 2px; height: 1.3rem; }
 .empilhada i { flex-basis: 0; min-width: 0; }

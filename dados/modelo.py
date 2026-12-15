@@ -294,17 +294,25 @@ def carregar_refeicoes() -> pd.DataFrame:
     r["medida"] = r.medida.fillna("")
     inteiro = lambda v: int(re.match(r"[\d.]+", v).group().replace(".", "")) if isinstance(v, str) else 0
     dias = r[r.medida.str.startswith("Nº DIAS")].iloc[0]
+
+    def dias_do_mes(celula: str, gestao: str) -> int:
+        """Dias úteis do mês. A célula pode trazer uma observação, como em dez/25:
+        "15 Obs: Parceiras - apontou referente 10 dias"; aí a rede parceira usa os dias da observação."""
+        obs = re.search(r"Parceiras\D*(\d+) dias", str(celula))
+        return int(obs[1]) if obs and gestao == "Parceira" else inteiro(celula)
     linhas, confere = [], True
     for prefixo, (tipo, gestao) in UNIDADES_REFEICAO.items():
         x = r[r.unidade.str.startswith(prefixo) & r.medida.str.contains("REFEIÇÕES SERVIDAS")]
         x = (x[x.medida.str.contains("TOTAL")] if len(x) > 1 else x).iloc[0]
         valores = [inteiro(x[m]) for m in MESES]
         confere &= sum(valores) == inteiro(x.total)
-        linhas += [{"mes": i, "tipo_unidade": tipo, "gestao": gestao, "dias_uteis": inteiro(dias[m]), "refeicoes": v}
+        linhas += [{"mes": i, "tipo_unidade": tipo, "gestao": gestao, "dias_uteis": dias_do_mes(dias[m], gestao), "refeicoes": v}
                    for i, (m, v) in enumerate(zip(MESES, valores), 1) if v]
     f = pd.DataFrame(linhas)
     geral = r[r.medida.str.startswith("TOTAL REFEIÇÕES SERVIDAS/MÊS")].iloc[0]
     testar("refeições 2025: meses = total anual de cada tipo", confere)
+    dez = f[f.mes == 12].groupby("gestao").dias_uteis.unique()
+    testar("refeições dez/25: 15 dias na rede direta e 10 na parceira", list(dez["Direta"]) == [15] and list(dez["Parceira"]) == [10])
     testar("refeições 2025: tipos = total geral publicado", f.refeicoes.sum() == inteiro(geral.total), f.refeicoes.sum())
     f.insert(0, "ano", 2025)
     return f

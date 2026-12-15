@@ -83,6 +83,11 @@
    "detalhe": ""
   },
   {
+   "teste": "refeições dez/25: 15 dias na rede direta e 10 na parceira",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
    "teste": "refeições 2025: tipos = total geral publicado",
    "ok": true,
    "detalhe": "440562598"
