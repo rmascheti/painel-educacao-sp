@@ -17,6 +17,8 @@ const TABELAS: Record<string, Tabela> = {
   etapa: { nome: "Etapa", linhas: ["creche, pré-escola,", "fundamental I e II e outras"] },
   tempo: { nome: "Tempo", linhas: ["data, mês e ano", "de cada base"] },
   classificacao: { nome: "Classificação", linhas: ["tipo de gasto, projeto", "e origem do dinheiro"] },
+  regiao: { nome: "Região", linhas: ["as 13 diretorias regionais", "de educação (DREs)"] },
+  tipo: { nome: "Tipo de unidade", linhas: ["creche, EMEI, EMEF e outros,", "como no relatório de refeições"] },
   macroetapa: { nome: "Macroetapa", linhas: ["infantil, fundamental e outras", "liga o gasto às etapas"] },
 };
 type Tema = { id: string; nome: string; fatos: string[]; dimensoes: string[]; ligacoes: [string, string][]; respostas: string[] };
@@ -30,11 +32,11 @@ const TEMAS: Tema[] = [
   { id: "orcamento", nome: "Orçamento", fatos: ["orcamento"], dimensoes: ["tempo", "classificacao", "macroetapa", "etapa"],
     ligacoes: [["orcamento", "tempo"], ["orcamento", "classificacao"], ["classificacao", "macroetapa"], ["macroetapa", "etapa"]],
     respostas: ["Taxa de entrega por tipo de gasto e ano", "Situação dos maiores projetos", "Mudança no previsto por etapa"] },
-  { id: "servidores", nome: "Servidores", fatos: ["servidor"], dimensoes: ["escola", "distrito", "tempo"],
-    ligacoes: [["servidor", "escola"], ["servidor", "tempo"], ["escola", "distrito"]],
+  { id: "servidores", nome: "Servidores", fatos: ["servidor"], dimensoes: ["escola", "distrito", "regiao", "tempo"],
+    ligacoes: [["servidor", "escola"], ["servidor", "regiao"], ["servidor", "tempo"], ["escola", "distrito"]],
     respostas: ["Professores sem cargo efetivo, até a escola", "Professores com 60 anos ou mais", "Mudança ano a ano"] },
-  { id: "alimentacao", nome: "Alimentação", fatos: ["preco", "refeicao", "turma", "orcamento"], dimensoes: ["escola", "tempo", "classificacao"],
-    ligacoes: [["preco", "escola"], ["preco", "tempo"], ["refeicao", "escola"], ["refeicao", "tempo"], ["turma", "escola"], ["turma", "tempo"], ["orcamento", "tempo"], ["orcamento", "classificacao"]],
+  { id: "alimentacao", nome: "Alimentação", fatos: ["preco", "refeicao", "turma", "orcamento"], dimensoes: ["regiao", "tipo", "tempo", "classificacao"],
+    ligacoes: [["preco", "regiao"], ["preco", "tempo"], ["refeicao", "tipo"], ["refeicao", "tempo"], ["turma", "tipo"], ["turma", "tempo"], ["orcamento", "tempo"], ["orcamento", "classificacao"]],
     respostas: ["Regiões que pagam mais por refeição", "Meses abaixo do mínimo de refeições na creche", "Dinheiro do PNAE ainda sem entrega"] },
 ];
 
@@ -57,7 +59,7 @@ export function Modelo({ aba }: { aba?: string }) {
         <h2>Como os dados se ligam</h2>
         <Abas pagina="metodologia" abas={TEMAS} atual={tema.id} />
       </div>
-      <Legenda itens={[{ nome: "O que é medido", cores: ["#e30513"] }, { nome: "Como filtrar e agrupar", cores: ["#05647d"] }]} />
+      <Legenda itens={[{ nome: "Fato", cores: ["#e30513"] }, { nome: "Dimensão", cores: ["#05647d"] }]} />
       <div className="por-tema">
         <div className="rolavel">
           <svg className="modelo" role="img" viewBox={`-2 -2 ${X2 + L + 4} ${ALTURA + 4}`} aria-label={`${tema.nome}: ${nomes(tema.fatos)}, com filtros por ${nomes(tema.dimensoes)}.`}>

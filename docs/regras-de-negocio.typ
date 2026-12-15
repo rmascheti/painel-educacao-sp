@@ -173,10 +173,10 @@ O modelo só é gravado se passar em #m.testes.len() testes automáticos, e todo
   ..pontos.pos().slice(1).map(p => curve.line(p.map(v => v * 1cm))),
 ))
 #let chave(cor, t) = box(baseline: 1pt, rect(width: 8pt, height: 8pt, radius: 2pt, fill: cor)) + h(4pt) + text(size: 9pt, t) + h(12pt)
-#let legenda = chave(vermelho, [Fato: o que é medido]) + chave(petroleo, [Dimensão: como filtrar e agrupar])
+#let legenda = chave(vermelho, [Fato]) + chave(petroleo, [Dimensão])
 
 = Anexo. Modelo dimensional
-São sete fatos e seis dimensões. *PK* é a chave que identifica cada linha da tabela, e *FK* é a chave que aponta para outra tabela. A linha cheia liga as tabelas por chave. A tracejada liga por um campo com o mesmo conteúdo.
+São sete fatos e oito dimensões, todos ligados por chave. *PK* é a chave que identifica cada linha da tabela, e *FK* é a chave que aponta para outra tabela.
 
 #legenda
 #let alt = 0.5
@@ -192,43 +192,48 @@ São sete fatos e seis dimensões. *PK* é a chave que identifica cada linha da 
         text(size: 7pt, weight: "bold", fill: cor, marca), text(size: 8pt, campo))))
     }
   }))
-// colunas: fatos em 0, dimensões em 6,15 e fatos em 12,3
+// colunas: fatos e dimensões ligadas só a eles em 0; dimensões em 6,15; fatos e região em 12,3
 #let (e, c, r) = (4.7, 6.15, 12.3)
 #let f = c + 4.7
+#let fora = r + 5.05
 #let (tempo, escola, distrito, etapa, macro, classe) = (0, 2.7, 7.4, 10.1, 13.3, 15.5)
-#let (turma, ambiente, orcamento) = (0.8, 5.6, 14.5)
-#let (servidor, demanda, preco, refeicao) = (0, 7.6, 3.5, 12)
+#let (turma, ambiente, tipo, refeicao, orcamento) = (0.8, 5.5, 7.75, 10.55, 14.5)
+#let (servidor, regiao, preco, demanda) = (0, 4.15, 6.3, 9.5)
 #block(width: 17cm, height: 20cm, breakable: false, {
   let cheia(a, ka, m, b, kb, xa, xb) = traco((xa, meio(a, ka)), (m, meio(a, ka)), (m, meio(b, kb)), (xb, meio(b, kb)))
-  let comum(a, ka, m, b, kb, xa, xb) = traco(tracejado: true, (xa, meio(a, ka)), (m, meio(a, ka)), (m, meio(b, kb)), (xb, meio(b, kb)))
   cheia(turma, 1, 5.2, tempo, 0, e, c)
   cheia(turma, 2, 5.65, escola, 0, e, c)
   cheia(turma, 3, 5.25, etapa, 0, e, c)
   cheia(ambiente, 0, 5.65, escola, 0, e, c)
   cheia(orcamento, 1, 5.4, classe, 0, e, c)
+  cheia(turma, 4, -0.35, tipo, 0, 0, 0)
+  cheia(refeicao, 1, -0.35, tipo, 0, 0, 0)
   cheia(servidor, 0, 11.6, tempo, 0, r, f)
   cheia(servidor, 1, 11.85, escola, 0, r, f)
+  cheia(escola, 2, 12.05, regiao, 0, f, r)
+  cheia(servidor, 2, fora, regiao, 0, r + 4.7, r + 4.7)
+  cheia(preco, 1, fora, regiao, 0, r + 4.7, r + 4.7)
   cheia(demanda, 0, 11.25, tempo, 0, r, f)
   cheia(demanda, 1, 11.6, distrito, 0, r, f)
   cheia(demanda, 2, 11.85, etapa, 0, r, f)
-  comum(preco, 1, 11.6, escola, 2, r, f)
-  comum(refeicao, 1, 12.05, escola, 3, r, f)
-  traco((c + 2.35, escola + 3), (c + 2.35, distrito))
+  traco((c + 2.35, escola + 4), (c + 2.35, distrito))
   traco((c + 2.35, etapa + 2), (c + 2.35, macro))
   traco((c + 2.35, macro + 1), (c + 2.35, classe))
-  tabela(0, turma, "fato_turma", (("PK", "id_turma"), ("FK", "data_ref"), ("FK", "id_escola"), ("FK", "id_etapa"), ("", "serie, turno"), ("", "vagas, matriculas")), vermelho)
+  tabela(0, turma, "fato_turma", (("PK", "id_turma"), ("FK", "data_ref"), ("FK", "id_escola"), ("FK", "id_etapa"), ("FK", "id_tipo_unidade"), ("", "serie, turno"), ("", "vagas, matriculas")), vermelho)
   tabela(0, ambiente, "fato_ambiente", (("FK", "id_escola"), ("", "ambiente, espaco")), vermelho)
+  tabela(0, tipo, "dim_tipo_unidade", (("PK", "id_tipo_unidade"), ("", "tipo_unidade"), ("", "gestao")), petroleo)
+  tabela(0, refeicao, "fato_refeicao", (("", "ano, mes"), ("FK", "id_tipo_unidade"), ("", "refeicoes, dias_uteis")), vermelho)
   tabela(0, orcamento, "fato_orcamento", (("", "ano"), ("FK", "id_classificacao"), ("", "vl_orcado_inicial"), ("", "vl_orcado_atualizado"), ("", "vl_congelado"), ("", "vl_empenhado"), ("", "vl_liquidado, vl_pago")), vermelho)
   tabela(c, tempo, "dim_tempo", (("PK", "data_ref"), ("", "ano, mes"), ("", "fechamento_ano")), petroleo)
-  tabela(c, escola, "dim_escola", (("PK", "id_escola"), ("FK", "id_distrito"), ("", "dre"), ("", "tipo"), ("", "nome, rede, cod_inep"), ("", "subprefeitura"), ("", "latitude, longitude")), petroleo)
+  tabela(c, escola, "dim_escola", (("PK", "id_escola"), ("FK", "id_distrito"), ("FK", "id_regiao"), ("", "tipo"), ("", "nome, rede, cod_inep"), ("", "subprefeitura"), ("", "latitude, longitude")), petroleo)
   tabela(c, distrito, "dim_distrito", (("PK", "id_distrito"), ("", "distrito"), ("", "latitude, longitude")), petroleo)
   tabela(c, etapa, "dim_etapa", (("PK", "id_etapa"), ("FK", "id_macroetapa"), ("", "etapa, ordem"), ("", "regular")), petroleo)
   tabela(c, macro, "dim_macroetapa", (("PK", "id_macroetapa"), ("", "macroetapa")), petroleo)
   tabela(c, classe, "dim_classificacao", (("PK", "id_classificacao"), ("FK", "id_macroetapa"), ("", "grupo_despesa, programa"), ("", "subfuncao"), ("", "projeto_atividade"), ("", "unidade_orcamentaria"), ("", "vinculo_recurso")), petroleo)
-  tabela(r, servidor, "fato_servidor", (("FK", "data_ref"), ("FK", "id_escola"), ("", "dre, cargo, vinculo"), ("", "faixa_idade"), ("", "cargos")), vermelho)
-  tabela(r, preco, "fato_preco_refeicao", (("", "ano, lote"), ("", "dre"), ("", "tipo_refeicao"), ("", "preco")), vermelho)
+  tabela(r, servidor, "fato_servidor", (("FK", "data_ref"), ("FK", "id_escola"), ("FK", "id_regiao"), ("", "cargo, vinculo"), ("", "faixa_idade"), ("", "cargos")), vermelho)
+  tabela(r, regiao, "dim_regiao", (("PK", "id_regiao"), ("", "regiao")), petroleo)
+  tabela(r, preco, "fato_preco_refeicao", (("", "ano, lote"), ("FK", "id_regiao"), ("", "tipo_refeicao"), ("", "preco")), vermelho)
   tabela(r, demanda, "fato_demanda", (("FK", "data_ref"), ("FK", "id_distrito"), ("FK", "id_etapa"), ("", "matriculas, fila_total"), ("", "fila por tipo de espera")), vermelho)
-  tabela(r, refeicao, "fato_refeicao", (("", "ano, mes"), ("", "tipo_unidade"), ("", "gestao"), ("", "refeicoes, dias_uteis")), vermelho)
 })
 
-*Linhas tracejadas:* o preço se liga à escola pela região (`dre`), e as refeições, pelo tipo de unidade. Orçamento, refeições e preços usam o ano, e não uma data.
+*Ano:* orçamento, refeições e preços não têm data de retrato e se ligam às outras tabelas pelo ano.
