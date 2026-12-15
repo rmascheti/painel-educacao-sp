@@ -24,15 +24,15 @@ await build({
   },
 });
 
+const icone = "data:image/svg+xml;base64," + readFileSync("public/icone.svg").toString("base64");
 const pasta = join(saida, "assets");
 const arquivos = readdirSync(pasta);
 const ler = (sufixo) => {
   const nome = arquivos.find((a) => a.endsWith(sufixo));
   return readFileSync(join(pasta, nome), "utf8");
 };
-const js = ler(".js").replace(/<\/script/gi, "<\\/script");
+const js = ler(".js").replace(/<\/script/gi, "<\\/script").replaceAll("./icone.svg", icone);
 const css = ler(".css");
-const icone = "data:image/svg+xml;base64," + readFileSync("public/icone.svg").toString("base64");
 
 let html = readFileSync(join(saida, "index.html"), "utf8")
   .replace(/<script type="module"[^>]*><\/script>\s*/, "")
