@@ -48,6 +48,7 @@ def ler_contornos(ids: dict[str, int]) -> pd.Series:
 def main() -> None:
     distrito = pd.read_csv(MODELO / "dim_distrito.csv")
     escola = pd.read_csv(MODELO / "dim_escola.csv")
+    escola["dre"] = escola.id_regiao.map(pd.read_csv(MODELO / "dim_regiao.csv").set_index("id_regiao").regiao)
     turma = pd.read_csv(MODELO / "fato_turma.csv", usecols=["data_ref", "id_escola"])
     atuais = escola[escola.id_escola.isin(turma[turma.data_ref == turma.data_ref.max()].id_escola)]
     dre = atuais.groupby("id_distrito").dre.agg(["first", "nunique"])

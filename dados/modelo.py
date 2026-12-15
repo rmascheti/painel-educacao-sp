@@ -52,6 +52,14 @@ UNIDADES_REFEICAO = {
     "EMEI": ("Pré-escola (EMEI)", "Direta"),
     "EMEF": ("Fundamental e outras", "Direta"),
 }
+# tipo de unidade no cadastro -> grupo do relatório de refeições (chave de fato_turma em dim_tipo_unidade).
+# Nos CEMEIs, a creche conta em "Creches municipais" e as demais etapas em "Pré-escola (EMEI)".
+TIPOS_REFEICAO = {
+    "Creches parceiras": ["CR.P.CONV", "CEI INDIR"],
+    "Creches municipais": ["CEI DIRET", "CEU CEI", "CCI/CIPS", "CEMEI", "CEU CEMEI"],
+    "Pré-escola (EMEI)": ["EMEI", "CEU EMEI", "EMEI P FOM", "CEMEI", "CEU CEMEI"],
+    "Fundamental e outras": ["EMEF", "CEU EMEF", "EMEFM", "EMEF P FOM", "CIEJA", "EMEBS", "CMCT"],
+}
 MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 PRECOS = {2024: "valorunitariorefeicoes24.csv", 2025: "valores-unitarios-2025.csv"}
 # início do rótulo na fonte -> nome no painel
@@ -373,12 +381,38 @@ def main() -> None:
     dim_tempo["fechamento_ano"] = dim_tempo.mes == 12
 
     fato_amb = carregar_ambientes(dim_escola.id_escola)
+    fato_preco = carregar_precos()
+
+    # região (DRE): dimensão comum a escola, servidores e preços
+    dim_regiao = pd.DataFrame({"regiao": sorted(DRE.values())})
+    dim_regiao.insert(0, "id_regiao", dim_regiao.index + 1)
+    id_regiao = dim_regiao.set_index("regiao").id_regiao
+    sem_regiao = (set(dim_escola.dre) | set(fato_preco.dre) | set(fato_serv.dre.dropna())) - set(id_regiao.index)
+    testar("dim_regiao: toda região das bases existe na dimensão", not sem_regiao, ", ".join(sorted(map(str, sem_regiao))))
+    dim_escola.insert(dim_escola.columns.get_loc("dre"), "id_regiao", dim_escola.pop("dre").map(id_regiao))
+    fato_preco.insert(fato_preco.columns.get_loc("dre"), "id_regiao", fato_preco.pop("dre").map(id_regiao))
+    fato_serv.insert(fato_serv.columns.get_loc("dre"), "id_regiao", fato_serv.pop("dre").map(id_regiao).astype("Int64"))
+
+    # tipo de unidade do relatório de refeições: dimensão comum a refeições e turmas
+    dim_tipo = fato_ref[["tipo_unidade", "gestao"]].drop_duplicates().reset_index(drop=True)
+    dim_tipo.insert(0, "id_tipo_unidade", dim_tipo.index + 1)
+    id_tipo = dim_tipo.set_index("tipo_unidade").id_tipo_unidade
+    fato_ref.insert(fato_ref.columns.get_loc("tipo_unidade"), "id_tipo_unidade", fato_ref.pop("tipo_unidade").map(id_tipo))
+    fato_ref = fato_ref.drop(columns="gestao")
+    tipo_escola = fato_turma.id_escola.map(dim_escola.set_index("id_escola").tipo)
+    grupo = pd.Series(pd.NA, index=fato_turma.index, dtype="object")
+    cemei, creche = tipo_escola.isin(["CEMEI", "CEU CEMEI"]), fato_turma.id_etapa == "CRECHE"
+    for nome, tipos in TIPOS_REFEICAO.items():
+        parte = {"Creches municipais": cemei & ~creche, "Pré-escola (EMEI)": cemei & creche}.get(nome, pd.Series(False, index=fato_turma.index))
+        grupo[tipo_escola.isin(tipos) & ~parte] = nome
+    fato_turma = fato_turma.assign(id_tipo_unidade=grupo.map(id_tipo).astype("Int64"))
+    testar("dim_tipo_unidade: todo grupo das turmas existe no relatório", set(grupo.dropna()) <= set(id_tipo.index))
 
     # integridade
     testar("fato_turma: turma única por data", not fato_turma.duplicated(["data_ref", "id_turma"]).any(), len(fato_turma))
     testar("fato_demanda: chave única", not fato_demanda.duplicated(["data_ref", "id_distrito", "id_etapa"]).any(), len(fato_demanda))
     testar("96 distritos, todos com coordenada", len(dim_distrito) == 96 and dim_distrito.notna().all().all())
-    testar("dim_escola sem rede/DRE/distrito nulos", dim_escola[["rede", "dre", "id_distrito"]].notna().all().all(), len(dim_escola))
+    testar("dim_escola sem rede/DRE/distrito nulos", dim_escola[["rede", "id_regiao", "id_distrito"]].notna().all().all(), len(dim_escola))
     testar("fato_turma: medidas sem nulos ou negativos", fato_turma[["vagas", "matriculas"]].ge(0).all().all())
     testar("fato_orcamento conserva o total", (fato_orc[medidas].sum() - orc[medidas].sum()).abs().max() < 1, len(fato_orc))
     testar("dim_macroetapa: nome único", dim_macro.macroetapa.is_unique, len(dim_macro))
@@ -399,7 +433,8 @@ def main() -> None:
     tabelas = {"dim_tempo": dim_tempo, "dim_etapa": dim_etapa, "dim_macroetapa": dim_macro, "dim_distrito": dim_distrito,
                "dim_escola": dim_escola, "dim_classificacao": dim_class, "fato_turma": fato_turma,
                "fato_demanda": fato_demanda, "fato_orcamento": fato_orc, "fato_ambiente": fato_amb,
-               "fato_servidor": fato_serv, "fato_refeicao": fato_ref, "fato_preco_refeicao": carregar_precos()}
+               "fato_servidor": fato_serv, "fato_refeicao": fato_ref, "fato_preco_refeicao": fato_preco,
+               "dim_regiao": dim_regiao, "dim_tipo_unidade": dim_tipo}
     falhas = [t for t in testes if not t["ok"]]
     (SAIDA / "_validacao.json").write_text(json.dumps(testes, ensure_ascii=False, indent=2), encoding="utf-8")
     if falhas:

@@ -5,7 +5,9 @@
   "dim_escola": 4695,
   "dim_etapa": 11,
   "dim_macroetapa": 7,
+  "dim_regiao": 13,
   "dim_tempo": 7,
+  "dim_tipo_unidade": 6,
   "fato_ambiente": 78786,
   "fato_demanda": 1152,
   "fato_orcamento": 3743,
@@ -84,6 +86,26 @@
    "teste": "refeições 2025: tipos = total geral publicado",
    "ok": true,
    "detalhe": "440562598"
+  },
+  {
+   "teste": "preços: 14 lotes nas 13 DREs, nos dois anos",
+   "ok": true,
+   "detalhe": "140"
+  },
+  {
+   "teste": "preços: valores plausíveis",
+   "ok": true,
+   "detalhe": "R$ 2.14 a 22.82"
+  },
+  {
+   "teste": "dim_regiao: toda região das bases existe na dimensão",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "teste": "dim_tipo_unidade: todo grupo das turmas existe no relatório",
+   "ok": true,
+   "detalhe": ""
   },
   {
    "teste": "fato_turma: turma única por data",
@@ -179,16 +201,6 @@
    "teste": "matrículas FUND2 2025-12: turmas e demanda (tol. 0,5%)",
    "ok": true,
    "detalhe": "180450 e 180679"
-  },
-  {
-   "teste": "preços: 14 lotes nas 13 DREs, nos dois anos",
-   "ok": true,
-   "detalhe": "140"
-  },
-  {
-   "teste": "preços: valores plausíveis",
-   "ok": true,
-   "detalhe": "R$ 2.14 a 22.82"
   }
  ]
 }

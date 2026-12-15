@@ -312,14 +312,6 @@ def servidores(t: dict[str, pd.DataFrame]) -> tuple[dict, list]:
     }, escolas
 
 
-# tipo de unidade no cadastro -> linha correspondente no relatório de refeições.
-# Nos CEMEIs, as crianças de creche contam em "Creches municipais" e as de pré-escola em "Pré-escola (EMEI)".
-TIPOS_REFEICAO = {
-    "Creches parceiras": ["CR.P.CONV", "CEI INDIR"],
-    "Creches municipais": ["CEI DIRET", "CEU CEI", "CCI/CIPS", "CEMEI", "CEU CEMEI"],
-    "Pré-escola (EMEI)": ["EMEI", "CEU EMEI", "EMEI P FOM", "CEMEI", "CEU CEMEI"],
-    "Fundamental e outras": ["EMEF", "CEU EMEF", "EMEFM", "EMEF P FOM", "CIEJA", "EMEBS", "CMCT"],
-}
 ORIGEM_MERENDA = {
     "Sem detalhamento": "prefeitura", "Ações Governamentais": "prefeitura",
     "PMSP-SME-FNDE/SALÁRIO EDUCAÇÃO": "salario", "PMSP-SME/FNDE-PNAE": "pnae",
@@ -328,13 +320,11 @@ ORIGEM_MERENDA = {
 
 
 def alunos_por_tipo(t: dict[str, pd.DataFrame]) -> dict[str, int]:
-    """Matrículas de dez/25 nas unidades de cada linha do relatório, sem atividades complementares."""
-    m = t["fato_turma"].merge(t["dim_escola"][["id_escola", "tipo"]], on="id_escola", validate="m:1")
+    """Matrículas de dez/25 em cada tipo de unidade do relatório de refeições, sem atividades complementares."""
+    m = t["fato_turma"]
     m = m[(m.data_ref.str[:7] == "2025-12") & (m.id_etapa != "COMPL")]
-    cemei, creche = m.tipo.isin(["CEMEI", "CEU CEMEI"]), m.id_etapa == "CRECHE"
-    nenhuma = pd.Series(False, index=m.index)
-    fora = {"Creches municipais": cemei & ~creche, "Pré-escola (EMEI)": cemei & creche}
-    return {n: int(m[m.tipo.isin(tipos) & ~fora.get(n, nenhuma)].matriculas.sum()) for n, tipos in TIPOS_REFEICAO.items()}
+    g = m.groupby("id_tipo_unidade").matriculas.sum()
+    return {n: int(g.get(i, 0)) for i, n in t["dim_tipo_unidade"].set_index("id_tipo_unidade").tipo_unidade.items()}
 
 
 def alimentacao(t: dict[str, pd.DataFrame]) -> dict:
@@ -382,6 +372,11 @@ def gravar(nome: str, conteudo: dict | list, **kw) -> None:
 
 def main() -> None:
     t = {p.stem: pd.read_csv(p) for p in MODELO.glob("*.csv")}
+    # nomes de região e de tipo de unidade, pelas chaves, para os textos do painel
+    regiao = t["dim_regiao"].set_index("id_regiao").regiao
+    for nome in ("dim_escola", "fato_servidor", "fato_preco_refeicao"):
+        t[nome]["dre"] = t[nome].id_regiao.map(regiao)
+    t["fato_refeicao"] = t["fato_refeicao"].merge(t["dim_tipo_unidade"], on="id_tipo_unidade", validate="m:1")
     classe = t["dim_classificacao"].merge(t["dim_macroetapa"], on="id_macroetapa", validate="m:1")
     vagas, escolas = matriculas_e_vagas(t)
     infra, sem_espaco = infraestrutura(t)
